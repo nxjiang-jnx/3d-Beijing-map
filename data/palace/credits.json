@@ -1,0 +1,215 @@
+{
+  "description": "故宫实景构件的摄影来源。裁切、透视校正、颜色调整及局部轮廓采样。每份衍生素材沿用下列原作许可。",
+  "changes": "Cropped, rectified, adjusted for exposure and sampled for relief where indicated. Each derivative retains its source licence.",
+  "sources": [
+    {
+      "id": "32793566",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%AA%E5%92%8C%E6%AE%BF%E6%A9%AB%E6%A8%91%E7%9A%84%E9%87%91%E9%BE%8D%E5%92%8C%E7%92%BD%E5%BD%A9%E7%95%AB.JPG",
+      "title": "File:太和殿橫樑的金龍和璽彩畫.JPG",
+      "author": "秋水平湖",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "width": 3648,
+      "height": 2736,
+      "derivatives": {
+        "tie": "上额枋双龙和玺彩画",
+        "tieLower": "下额枋及垫板",
+        "spandrel": "雀替木雕",
+        "cuff": "金龙柱头"
+      }
+    },
+    {
+      "id": "149519863",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%AA%E5%92%8C%E6%AE%BF_Hall_of_Supreme_Harmony_(Forbidden_City)_2009-06-21.jpg",
+      "title": "File:太和殿 Hall of Supreme Harmony (Forbidden City) 2009-06-21.jpg",
+      "author": "Kan Wu",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "width": 2816,
+      "height": 2112,
+      "derivatives": {
+        "dougong": "檐下斗拱及金饰",
+        "plaque": "太和殿匾额"
+      }
+    },
+    {
+      "id": "3016755",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Meridian_Gate_plaque.JPG",
+      "title": "File:Meridian Gate plaque.JPG",
+      "author": "BrokenSphere",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "width": 1920,
+      "height": 1440,
+      "derivatives": {
+        "meridian": "午门匾额",
+        "gateTie": "午门额枋"
+      }
+    },
+    {
+      "id": "32793548",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%AA%E5%92%8C%E6%AE%BF%E9%87%91%E7%AE%94%E5%BD%A9%E7%B9%AA%E6%A4%BD%E5%AD%90.JPG",
+      "title": "File:太和殿金箔彩繪椽子.JPG",
+      "author": "秋水平湖",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "width": 4000,
+      "height": 3000,
+      "derivatives": {
+        "rafter": "飞椽底花纹",
+        "rafterEnd": "飞椽端面"
+      }
+    },
+    {
+      "id": "32793545",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%AA%E5%92%8C%E6%AE%BF%E9%B4%9F%E5%90%BB.JPG",
+      "title": "File:太和殿鴟吻.JPG",
+      "author": "秋水平湖",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "width": 1920,
+      "height": 1440,
+      "derivatives": {
+        "ridge": "琉璃正脊",
+        "endTile": "勾头瓦当",
+        "chiwen": "正脊大吻的轮廓采样与龙鳞纹饰"
+      }
+    },
+    {
+      "id": "50828972",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Transmongolie-665_(27643739292).jpg",
+      "title": "File:Transmongolie-665 (27643739292).jpg",
+      "author": "Vaiz Ha",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "width": 1920,
+      "height": 1276,
+      "derivatives": {
+        "glaze": "太和殿筒瓦及板瓦"
+      }
+    },
+    {
+      "id": "62479718",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:ForbiddenCity13.jpg",
+      "title": "File:ForbiddenCity13.jpg",
+      "author": "Jklamo",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 1920,
+      "height": 1278,
+      "derivatives": {
+        "door": "金漆槅扇及裙板浮雕",
+        "lattice": "菱花格心"
+      }
+    },
+    {
+      "id": "53377146",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%C2%B7%CB%99%C2%B7ChinaUli2010%C2%B7.%C2%B7_Beijing_-_Door_in_the_Forbidden_Town_-_panoramio_(1).jpg",
+      "title": "File:·˙·ChinaUli2010·.· Beijing - Door in the Forbidden Town - panoramio (1).jpg",
+      "author": "·˙·ChinaUli2010·.·",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "width": 1920,
+      "height": 2560,
+      "derivatives": {
+        "bronze": "鎏金龙纹门饰"
+      }
+    },
+    {
+      "id": "128285020",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:20200110_Hall_of_Supreme_Harmony_close_up-3.jpg",
+      "title": "File:20200110 Hall of Supreme Harmony close up-3.jpg",
+      "author": "Balon Greyjoy",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 1920,
+      "height": 1280,
+      "derivatives": {
+        "column": "朱漆檐柱"
+      }
+    },
+    {
+      "id": "53670880",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Beijing_(November_2016)_-_334.jpg",
+      "title": "File:Beijing (November 2016) - 334.jpg",
+      "author": "Another Believer",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 1920,
+      "height": 1440,
+      "derivatives": {
+        "plaster": "午门红墙灰泥和雨痕",
+        "battlement": "午门灰砖雉堞"
+      }
+    },
+    {
+      "id": "32182386",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Inner_Courtyards_(6230825682).jpg",
+      "title": "File:Inner Courtyards (6230825682).jpg",
+      "author": "Francisco Anzola",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "width": 1920,
+      "height": 2317,
+      "derivatives": {
+        "base": "三台须弥座",
+        "post": "望柱云龙纹",
+        "panel": "汉白玉栏板",
+        "paver": "露台十六块石料的独立校正、色调匹配与排版"
+      }
+    },
+    {
+      "id": "198260172",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Citt%C3%A0_proibita,_piazzale_tianhedian,_con_padiglione_della_suprema_armonia,_rampa_con_draghi_in_volo_00.jpg",
+      "title": "File:Città proibita, piazzale tianhedian, con padiglione della suprema armonia, rampa con draghi in volo 00.jpg",
+      "author": "Francesco Bini",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 1920,
+      "height": 2818,
+      "derivatives": {
+        "carving": "御路石雕龙纹"
+      }
+    },
+    {
+      "id": "54826426",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Meridian_Gate_(Forbidden_City)_2015_August.jpg",
+      "title": "File:Meridian Gate (Forbidden City) 2015 August.jpg",
+      "author": "Morio",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 1920,
+      "height": 1280,
+      "derivatives": {
+        "slab": "午门前庭甬路石"
+      }
+    },
+    {
+      "id": "65222510",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Pekin_L03-1D.jpg",
+      "title": "File:Pekin L03-1D.jpg",
+      "author": "Roweromaniak",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "width": 17680,
+      "height": 3452,
+      "derivatives": {
+        "guardians": "仙人、十走兽及垂兽的轮廓采样与纹饰"
+      }
+    }
+  ]
+}

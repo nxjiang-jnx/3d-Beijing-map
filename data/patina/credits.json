@@ -1,0 +1,57 @@
+{
+  "description": "端门匾额、玻璃幕墙、彩画及石材与灰泥风化纹理。摄影作品来源于 Wikimedia Commons，依原作授权使用。",
+  "changes": "Perspective correction, cropping, tonal adjustment and local contrast masks. Each derivative retains its source licence.",
+  "references": [
+    "https://commons.wikimedia.org/?curid=196346867",
+    "https://commons.wikimedia.org/?curid=115348889",
+    "https://commons.wikimedia.org/?curid=70062834",
+    "https://commons.wikimedia.org/?curid=25889992",
+    "https://commons.wikimedia.org/?curid=9091387"
+  ],
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Duanmen_2.jpg",
+      "title": "File:Duanmen 2.jpg",
+      "author": "EditQ",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "use": "Glass screen and museum calligraphy, lattice leaves and painted beams"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Before_the_Duanmen.jpg",
+      "title": "File:Before the Duanmen.jpg",
+      "author": "Dquai",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "use": "Duanmen plaque and carved border"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bricks_on_ground_in_Forbidden_City.jpg",
+      "title": "File:Bricks on ground in Forbidden City.jpg",
+      "author": "Dquai",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "use": "Four chipped paving bricks, isolated wear and joint relief"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arch_bridge_in_the_Forbidden_City.jpg",
+      "title": "File:Arch bridge in the Forbidden City.jpg",
+      "author": "Dquai",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "use": "Staining of the white stone balustrade"
+    },
+    {
+      "id": "53670880",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Beijing_(November_2016)_-_334.jpg",
+      "title": "File:Beijing (November 2016) - 334.jpg",
+      "author": "Another Believer",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 1920,
+      "height": 1440,
+      "use": "Measured lime and runoff streaks below the merlons of Meridian Gate"
+    }
+  ]
+}

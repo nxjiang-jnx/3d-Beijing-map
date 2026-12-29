@@ -1,0 +1,579 @@
+import {buildPower,plantBounds} from './landmarks/power.js'
+import {applyPatina} from './landmarks/patina.js'
+import {buildTv,tvBounds} from './landmarks/tv.js'
+import {buildEast,eastBounds} from './landmarks/east.js'
+import {buildWest,westBounds} from './landmarks/west.js'
+import {initVegetation,addVegetation} from './vegetation.js'
+import {initSurfaces,loadSurfaceDetails,skyDome} from './surfaces.js'
+import {mirrorWater,clearMirror} from './water.js'
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
+import {xy,geo,size,combine,prepare,exclusions,blocks,distantBuildings,release,setMode} from './geometry.js'
+import {buildPalace,palaceBounds} from './landmarks/palace.js'
+import {buildSquare,squareBounds} from './landmarks/square.js'
+import {buildParks,parkBounds} from './landmarks/parks.js'
+import {buildQianmen,qianmenBounds} from './landmarks/qianmen.js'
+import {buildTemple,templeBounds} from './landmarks/temple.js'
+import {buildSkyline,skylineBounds} from './landmarks/skyline.js'
+import {buildDashi} from './landmarks/dashi.js'
+import {buildMiaoying,miaoyingBounds} from './landmarks/miaoying.js'
+import {buildStation,stationBounds} from './landmarks/station.js'
+import {buildYongding,yongdingBounds} from './landmarks/yongding.js'
+import {buildBroadcast,broadcastBounds} from './landmarks/broadcast.js'
+import {buildBNU,bnuBounds} from './landmarks/bnu.js'
+import {buildBUAA,buaaBounds} from './landmarks/buaa.js'
+import {buildTHU,thuBounds} from './landmarks/thu.js'
+import {buildWangfujing,wangfujingBounds} from './landmarks/wangfujing.js'
+import {cityFile,readJSON} from './data.js'
+import {buildNorth,northBounds} from './landmarks/north.js'
+import {interfaceFor, sites} from './ui.js'
+import {streamLandmarks} from './streamLandmarks.js'
+
+const $=id=>document.getElementById(id)
+const excluded=exclusions([palaceBounds,...[
+  squareBounds,parkBounds,qianmenBounds,templeBounds,plantBounds,tvBounds,eastBounds,
+  westBounds,skylineBounds,northBounds,miaoyingBounds,stationBounds,yongdingBounds,broadcastBounds,
+  bnuBounds,buaaBounds,thuBounds,wangfujingBounds
+].flat()])
+const params=new URLSearchParams(location.search)
+const scene=new T.Scene()
+scene.background=new T.Color(0xd3dfdf)
+const hazeButton=$('haze')
+let haze=params.get('fog')!=='0'
+scene.fog=new T.FogExp2(scene.background,0)
+const renderer=new T.WebGLRenderer({antialias:true, powerPreference:'high-performance'})
+const stillRatio=Math.min(devicePixelRatio,1.75)
+const motionRatio=Math.min(stillRatio*.8,matchMedia('(pointer: coarse)').matches?1:1.25)
+renderer.setPixelRatio(stillRatio)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.autoUpdate=false
+const canvas=renderer.domElement
+$('viewport').append(canvas)
+const camera=new T.PerspectiveCamera(41,1,.5,16000)
+const orbit=new OrbitControls(camera,canvas)
+orbit.screenSpacePanning=false
+orbit.maxPolarAngle=Math.PI*.48
+orbit.minDistance=12
+orbit.maxDistance=2600
+orbit.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN}
+const sky=new T.HemisphereLight(0xd4e1f1,0xd8bd9c,1.33)
+const sun=new T.DirectionalLight(0xffe7c1,2.65)
+sun.castShadow=true
+sun.shadow.mapSize.set(2048,2048)
+sun.shadow.bias=-.000055
+sun.shadow.normalBias=.14
+sun.shadow.camera.near=30
+sun.shadow.camera.far=8000
+scene.add(sky,sun,sun.target)
+const model=new T.Group(), ground=new T.Group(), world=new T.Group()
+scene.add(model,ground,world)
+const base=prepare(new T.Mesh(new T.PlaneGeometry(250000,300000,128,150),new T.MeshBasicMaterial({color:0x93998d,depthWrite:false})),'ground')
+base.rotation.x=-Math.PI/2
+base.position.y=-1
+base.renderOrder=-100
+scene.add(base)
+const textureLoader=new T.TextureLoader()
+const plane=new T.PlaneGeometry(size,size)
+const horizon=new Map(),tiles=new Map(), backgrounds=new Map()
+const outlines=new Map()
+const boundaryInk=new T.LineBasicMaterial({color:0xffdf7a,transparent:true,opacity:.94,depthTest:false,depthWrite:false})
+let month='06',showOutlines=false
+let manifest, ui, mode='model', focus, loaded=false, refreshTimer, angle,landmarks
+let frameId=0,moving=false,readyRevision=-1
+let focusPainted=false,firstRevision=-1,markPainted
+const painted=new Promise(resolve=>{markPainted=resolve})
+let flying=false,revision=0, flight=0, surfaces, skyMesh
+const request=readJSON
+function invalidate(shadow=false){
+  if(shadow&&!moving&&mode==='model')renderer.shadowMap.needsUpdate=true
+  if(loaded&&!frameId)frameId=requestAnimationFrame(frame)
+}
+function motion(value){
+  if(value===moving)return
+  moving=value
+  // Reuse the last settled shadow map. Toggling shadowMap.enabled during
+  // navigation would cause recompilation of every lit material.
+  if(value)renderer.shadowMap.needsUpdate=false
+  renderer.setPixelRatio(value?motionRatio:stillRatio)
+  invalidate(!value)
+}
+function updateSun(){
+  const d=orbit.getDistance()
+  const r=Math.min(2300,Math.max(110,d*.9))
+  sun.target.position.copy(orbit.target)
+  sun.position.copy(orbit.target).add(new T.Vector3(-1620,2490,1620))
+  Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r})
+  sun.shadow.camera.updateProjectionMatrix()
+  invalidate(true)
+}
+function resize(){
+  renderer.setSize(innerWidth,innerHeight)
+  camera.aspect=innerWidth/innerHeight
+  camera.updateProjectionMatrix()
+  if(loaded)viewUpdate()
+  else invalidate()
+}
+addEventListener('resize',resize)
+canvas.addEventListener('webglcontextrestored',()=>{
+  if(!loaded)return
+  motion(false)
+  viewUpdate()
+  invalidate(true)
+})
+resize()
+function viewUpdate(event){
+  if(loaded){
+    // Invalidate in-flight completions immediately, including during the
+    // debounce interval before the next tile selection.
+    revision++
+    window.viewerReady=false
+    if(event?.type==='change'&&!flying)motion(true)
+  }
+  clearMirror()
+  const d=orbit.getDistance(),p=orbit.target
+  camera.near=Math.max(.35,d*.005)
+  camera.far=Math.max(9000,d*4.5)
+  camera.updateProjectionMatrix()
+  // Keep the same atmospheric visibility in metres while zooming in and out.
+  // At 2 km this retains about 89% of the original contrast.
+  scene.fog.density=mode==='model' && haze ? 1/5800 : 0
+  hazeButton.hidden=mode!=='model'
+  hazeButton.setAttribute('aria-pressed',String(haze))
+  hazeButton.title=haze?'关闭薄雾':'开启薄雾'
+  $('north').style.transform='rotate('+orbit.getAzimuthalAngle()+'rad)'
+  const [lon,lat]=geo(p.x,p.z)
+  $('coords').textContent=lon.toFixed(5)+'° E  '+lat.toFixed(5)+'° N'
+  $('alt').textContent='视高 '+Math.round(camera.position.y).toLocaleString()+' m'
+  const pixel=d*2*Math.tan(camera.fov*Math.PI/360)/innerHeight
+  const metres=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000].filter(v=>v<110*pixel).at(-1)||1
+  $('scale').style.width=metres/pixel+'px'
+  $('scale').textContent=metres>=1000?(metres/1000)+' km':metres+' m'
+  ui?.map()
+  invalidate()
+  clearTimeout(refreshTimer)
+  if(loaded&&!flying)refreshTimer=setTimeout(refresh,180)
+}
+orbit.addEventListener('change',viewUpdate)
+hazeButton.onclick=()=>{
+  haze=!haze
+  if(haze)params.delete('fog')
+  else params.set('fog','0')
+  history.replaceState(null,'','?'+params)
+  viewUpdate()
+}
+orbit.addEventListener('start',()=>{if(flying){flying=false;refresh()}flight++})
+function frame(){
+  frameId=0
+  renderer.render(scene,camera)
+  if(!focusPainted&&firstRevision===revision){
+    focusPainted=true
+    performance.mark('beijing-focus')
+    requestAnimationFrame(()=>{markPainted();invalidate()})
+  }
+  if(readyRevision===revision&&!moving&&!flying)window.viewerReady=true
+}
+
+function surface(tex,i,j,span){
+  tex.colorSpace=T.SRGBColorSpace
+  tex.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4)
+  const mat=new T.MeshBasicMaterial({map:tex})
+  const mesh=prepare(new T.Mesh(plane,mat),'image')
+  mesh.rotation.x=-Math.PI/2
+  mesh.scale.setScalar(span)
+  mesh.position.set((i+span/2)*size,span===1?0:span===4?-.25:-.6,(j+span/2)*size)
+  mesh.visible=mode==='photo'
+  return mesh
+}
+function imageFor(key){
+  return textureLoader.loadAsync('./data/ortho/'+key+'.webp')
+}
+// Use ground-level footprint rings, including holes. Oblique satellite
+// views can displace a tall roof tens of metres from its own foundation.
+function footprintLayer(around,d,jobs){
+  const retain=new Set()
+  $('outlines').disabled=d>1700
+  $('outlines').title=d>1700?'放大后查看轮廓':'底库建筑轮廓，含内院，不含后加的地标细部'
+  if(showOutlines && mode==='photo' && d<=1700 && manifest.horizon){
+    const half=d*Math.tan(camera.fov*Math.PI/360)/size
+    for(const [i,j] of around(1,half*camera.aspect+.25,half+.25)){
+      const key=i+'_'+j
+      if(!manifest.tiles[key])continue
+      retain.add(key)
+      if(!outlines.has(key)){
+        const rec={}
+        outlines.set(key,rec)
+        rec.job=cityFile(manifest,key,true).then(data=>{
+          if(outlines.get(key)!==rec)return
+          const points=[]
+          for(const [,loops] of data.b??data)for(const ring of loops)
+            for(let a=ring.length-2,b=0;b<ring.length;a=b,b+=2)
+              points.push(ring[a]*.1,0,ring[a+1]*.1,ring[b]*.1,0,ring[b+1]*.1)
+          const geo=new T.BufferGeometry()
+          geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+          rec.mesh=new T.LineSegments(geo,boundaryInk)
+          rec.mesh.name='建筑基底 · '+key
+          rec.mesh.renderOrder=5
+          ground.add(rec.mesh)
+          invalidate()
+        }).catch(e=>{
+          if(outlines.get(key)===rec){outlines.delete(key);throw e}
+        })
+      }
+      jobs.push(outlines.get(key).job)
+    }
+  }
+  for(const [key,rec] of outlines)if(!retain.has(key)){
+    rec.mesh?.geometry.dispose()
+    rec.mesh?.removeFromParent()
+    outlines.delete(key)
+  }
+}
+async function loadTile(i,j,key,tile){
+  const data=await cityFile(manifest,key,false)
+  if(tiles.get(key)!==tile)return
+  blocks(tile,data,i,j,excluded,data.network,data.survey)
+  setMode(tile,mode)
+  invalidate(true)
+}
+async function loadImage(i,j,span,key,rec){
+  const tex=await imageFor(key)
+  if(backgrounds.get(key)!==rec){tex.dispose();return}
+  rec.mesh=surface(tex,i,j,span)
+  ground.add(rec.mesh)
+  invalidate()
+}
+// Prioritize the centre tile and interaction. Bound the number of distant
+// blocks simultaneously downloading, decoding and acquiring GPU buffers.
+const waiting=[]
+let rendering=0
+function runNext(){
+  while(rendering<4&&waiting.length){
+    const task=waiting.shift()
+    if(horizon.get(task.key)!==task.group){task.resolve();continue}
+    rendering++
+    task.load().then(task.resolve,task.reject).finally(()=>{rendering--;runNext()})
+  }
+}
+function enqueue(key,group,load){
+  return painted.then(()=>new Promise((resolve,reject)=>{
+    waiting.push({key,group,load,resolve,reject})
+    runNext()
+  }))
+}
+function distant(near,around,jobs){
+  const retain=new Set()
+  if(manifest.horizon && mode!=='photo'){
+    const radius=Math.min(7,Math.max(5.5,orbit.getDistance()*.003))
+    const frustum=new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    for(const [i,j,range] of around(1,radius)){
+      const key=i+'_'+j
+      if(near.has(key)||!(key in manifest.tiles)||(!manifest.context&&!manifest.tiles[key])||range>radius+.56)continue
+      const box=new T.Box3(new T.Vector3(i*size-60,-1,j*size-60),
+        new T.Vector3((i+1)*size+60,530,(j+1)*size+60))
+      if(!frustum.intersectsBox(box))continue
+      retain.add(key)
+      if(!horizon.has(key)){
+        const group=new T.Group()
+        horizon.set(key,group)
+        world.add(group)
+        group.userData.job=enqueue(key,group,async()=>{
+          const data=await cityFile(manifest,key,true)
+          if(horizon.get(key)!==group)return
+          distantBuildings(group,data,excluded,i,j)
+          setMode(group,mode)
+          invalidate()
+        }).catch(error=>{
+          if(horizon.get(key)===group){release(group);horizon.delete(key);throw error}
+        })
+      }
+      jobs.push(horizon.get(key).userData.job)
+    }
+  }
+  for(const [k,g] of horizon)if(!retain.has(k)){release(g);horizon.delete(k)}
+}
+function refresh(){
+  window.viewerReady=false
+  const rev=++revision
+  const active=()=>rev===revision&&!flying
+  motion(false)
+  const p=orbit.target,d=orbit.getDistance()
+  const x=p.x/size,z=p.z/size
+  const jobs=[],keep=new Set(),images=new Set()
+  camera.updateMatrixWorld()
+  const plan=mode==='photo'?null:landmarks(camera,p,d,active)
+  function around(span,r,vertical=r){
+    const list=[]
+    for(let i=Math.floor((x-r)/span)*span;i<x+r;i+=span)
+      for(let j=Math.floor((z-vertical)/span)*span;j<z+vertical;j+=span)
+        list.push([i,j,Math.hypot(i+span/2-x,j+span/2-z)])
+    return list.sort((a,b)=>a[2]-b[2])
+  }
+  if(mode!=='photo'){
+    for(const [i,j] of around(1,Math.min(1.55,Math.max(.88,d*.00115)))){
+      const key=i+'_'+j
+      if(!(key in manifest.tiles))continue
+      keep.add(key)
+      if(!tiles.has(key)){
+        const group=new T.Group()
+        tiles.set(key,group)
+        world.add(group)
+        group.userData.job=loadTile(i,j,key,group).catch(e=>{
+          if(tiles.get(key)===group){release(group);tiles.delete(key);throw e}
+        })
+      }
+      jobs.push(tiles.get(key).userData.job)
+    }
+  }
+  for(const [key,tile] of tiles)if(!keep.has(key)){release(tile);tiles.delete(key)}
+  if(!plan&&!focusPainted){firstRevision=rev;invalidate()}
+  if(plan){
+    // Hide the busy notice once the target and its nearest street tile are
+    // usable. viewerReady still means the whole current view has been drawn.
+    Promise.allSettled([plan.first,jobs[0]]).then(results=>{
+      if(!active())return
+      firstRevision=rev
+      invalidate()
+      if(results.every(job=>job.status==='fulfilled'))$('loading').hidden=true
+    })
+    jobs.push(plan.first,plan.remaining)
+  }
+  distant(keep,around,jobs)
+  footprintLayer(around,d,jobs)
+  const spans=mode!=='photo'?[]:d>4600?[16]:d>1700?[4]:[1,4]
+  const half=d*Math.tan(camera.fov*Math.PI/360)/size
+  for(const span of spans)for(const [i,j] of around(span,half*camera.aspect+.16*span,half+.16*span)){
+    if(i< -100||i>=110||j< -144||j>=64)continue
+    const key=(month==='12'?'winter/':'')+span+'_'+i+'_'+j
+    images.add(key)
+    if(!backgrounds.has(key)){
+      const rec={}
+      backgrounds.set(key,rec)
+      rec.job=loadImage(i,j,span,key,rec).catch(e=>{
+        if(backgrounds.get(key)===rec){backgrounds.delete(key);throw e}
+      })
+    }
+    jobs.push(backgrounds.get(key).job)
+  }
+  for(const [key,rec] of backgrounds)if(!images.has(key)){
+    const mesh=rec.mesh
+    if(mesh){
+      mesh.material.map.dispose()
+      mesh.material.dispose()
+      mesh.removeFromParent()
+    }
+    backgrounds.delete(key)
+  }
+  model.visible=mode!=='photo' && d<9000
+  world.visible=mode!=='photo'
+  ground.visible=mode==='photo'
+  if(skyMesh)skyMesh.visible=mode==='model'
+  base.visible=mode==='model'
+  updateSun()
+  Promise.all([surfaces,Promise.allSettled(jobs)]).then(([,results])=>{
+    if(!active())return
+    const missing=results.filter(job=>job.status==='rejected')
+    for(const job of missing)console.error('Scene load error',job.reason)
+    ui.stats([...tiles.values()].reduce((s,g)=>s+(g.userData.entries?.length||0),0))
+    $('loading').hidden=!missing.length
+    if(missing.length)$('loading').textContent='部分场景未能载入 · '+missing.length
+    if(mode==='model')mirrorWater(renderer,scene,camera,d)
+    if(!missing.length)readyRevision=rev
+    invalidate(true)
+  }).catch(error=>{if(active())reportError(error)})
+}
+
+function go(id,immediate=false){
+  const [name,area,ring,lon,lat,d,bearing,pitch,y=0]=sites[id]
+  const [x,z]=xy(lon,lat)
+  const target=new T.Vector3(x,mode==='photo'?0:y,z)
+  if(mode==='photo')angle=[(90-pitch)*Math.PI/180,bearing*Math.PI/180,y]
+  const phi=(mode==='photo'?.0001:90-pitch)*Math.PI/180
+  const theta=(mode==='photo'?0:bearing)*Math.PI/180
+  const pos=target.clone().add(new T.Vector3().setFromSphericalCoords(d,phi,theta))
+  const start=camera.position.clone(), from=orbit.target.clone(), t0=performance.now()
+  clearTimeout(refreshTimer)
+  flying=true
+  revision++
+  if(!immediate)motion(true)
+  const seq=++flight
+  focus=id
+  if(id!=='point' && params.get('view')!==id){
+    params.set('view',id)
+    history.replaceState(null,'','?'+params.toString())
+  }
+  $('loading').hidden=false
+  $('loading').textContent=mode==='photo'?'正在载入正射影像':'正在载入'+name
+  $('title').textContent=name
+  $('district').textContent=area
+  $('ring').textContent=ring
+  $('selection').hidden=true
+  ui.activate(id)
+  window.viewerReady=false
+  function advance(){
+    if(seq!==flight)return
+    const t=immediate?1:Math.min((performance.now()-t0)/820,1)
+    const k=t*t*(3-2*t)
+    camera.position.lerpVectors(start,pos,k)
+    camera.position.y+=Math.sin(t*Math.PI)*Math.min(1300,from.distanceTo(target)*.16)
+    orbit.target.lerpVectors(from,target,k)
+    orbit.update()
+    if(t<1)requestAnimationFrame(advance)
+    else { flying=false; clearTimeout(refreshTimer); refresh() }
+  }
+  advance()
+}
+
+function orient(phi,theta,distance=orbit.getDistance()){
+  flying=false
+  flight++
+  camera.position.setFromSphericalCoords(T.MathUtils.clamp(distance,orbit.minDistance,orbit.maxDistance),phi,theta).add(orbit.target)
+  orbit.update()
+}
+function updateDate(){
+  $('imageryDate').textContent=mode!=='photo'?'2025 年 6 月与 12 月':month==='12'?'2025 年 12 月':'2025 年 6 月'
+}
+for(const el of document.querySelectorAll('[data-month]'))el.onclick=()=>{
+  if(month===el.dataset.month)return
+  month=el.dataset.month
+  for(const b of document.querySelectorAll('[data-month]')){
+    b.classList.toggle('active',b===el)
+    b.setAttribute('aria-pressed',String(b===el))
+  }
+  updateDate()
+  $('loading').textContent='载入 '+$('imageryDate').textContent+' 影像'
+  $('loading').hidden=false
+  refresh()
+}
+$('outlines').onclick=()=>{
+  showOutlines=!showOutlines
+  $('outlines').setAttribute('aria-pressed',String(showOutlines))
+  $('outlines').classList.toggle('active',showOutlines)
+  refresh()
+}
+function switchMode(value){
+  if(value==='photo' && manifest.packed)return
+  if(value===mode)return
+  flying=false
+  flight++
+  const d=orbit.getDistance()
+  if(value==='photo')angle=[orbit.getPolarAngle(),orbit.getAzimuthalAngle(),orbit.target.y]
+  const wasPhoto=mode==='photo'
+  mode=value
+  $('survey').hidden=mode!=='photo'
+  updateDate()
+  $('selection').hidden=true
+  $('loading').hidden=false
+  $('loading').textContent=mode==='photo'?'正在载入正射影像':'正在组装三维街区'
+  orbit.maxDistance=mode==='photo'?28000:2600
+  orbit.enableRotate=mode!=='photo'
+  orbit.mouseButtons.LEFT=mode==='photo'?T.MOUSE.PAN:T.MOUSE.ROTATE
+  orbit.touches.ONE=mode==='photo'?T.TOUCH.PAN:T.TOUCH.ROTATE
+  if(mode==='photo'){
+    orbit.target.y=0
+    orient(.000001,0,d)
+  }else if(wasPhoto){
+    orbit.target.y=angle[2]
+    orient(angle[0],angle[1],d)
+  }
+  setMode(model,mode)
+  setMode(world,mode)
+  setMode(ground,mode)
+  scene.background=new T.Color(mode==='semantic'?0xc8c0ad:0xd3dfdf)
+  viewUpdate()
+  clearTimeout(refreshTimer)
+  refresh()
+}
+const raycaster=new T.Raycaster()
+let start
+canvas.addEventListener('pointerdown',event=>{start=[event.clientX,event.clientY]})
+canvas.addEventListener('pointerup',event=>{
+  if(!start || event.button!==0 || Math.hypot(start[0]-event.clientX,start[1]-event.clientY)>4)return
+  ui.close()
+  raycaster.setFromCamera(new T.Vector2(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2),camera)
+  if(mode!=='photo'){
+    const hits=raycaster.intersectObjects([...model.children,...world.children],true)
+    const hit=hits.find(h=>h.object.visible && h.object.userData.kind!=='tree')
+    if(hit){
+      const m=hit.object,idx=m.userData.ids?.[hit.faceIndex]
+      const entry=Array.isArray(idx)?{way:idx}:m.parent.userData.entries?.[idx]
+      ui.select(entry,hit)
+    }
+  }
+})
+canvas.addEventListener('dblclick',event=>{
+  raycaster.setFromCamera(new T.Vector2(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2),camera)
+  const point=raycaster.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
+  if(point)ui.locate(...geo(point.x,point.z),Math.max(50,orbit.getDistance()*.56))
+})
+
+async function init(){
+  $('loading').textContent='正在载入材质、树木和城市数据'
+  const initial=params.get('view')
+  const site=Object.hasOwn(sites,initial)?initial:'taihe'
+  // Only the Palace Museum uses the detailed OSM extract.
+  let palace
+  const palaceData=()=>palace??=request('palace.json.gz').catch(error=>{
+    palace=null
+    throw error
+  })
+  const metadata=Promise.all([request('progress.json'),request('rings.json')])
+  const vegetation=initVegetation(invalidate,()=>focusPainted&&!moving&&!flying)
+  if(['taihe','palace','meridian'].includes(site))palaceData().catch(()=>{})
+  const skyReady=new HDRLoader().loadAsync('./data/materials/sky.hdr').then(env=>{
+    env.mapping=T.EquirectangularReflectionMapping
+    scene.environment=env
+    scene.environmentIntensity=.26
+    skyMesh=skyDome(env,scene.fog.color)
+    skyMesh.visible=mode==='model'
+    scene.add(skyMesh)
+    invalidate()
+  }).catch(error=>console.warn('Sky unavailable',error))
+  const materials=initSurfaces(invalidate).catch(error=>console.warn('Material unavailable',error))
+  const [data,rings]=await metadata
+  manifest=data
+  $('loading').textContent='正在组装地标与街区'
+  const catalog=[
+    [buildPalace,[palaceBounds]],[buildSquare,squareBounds],[buildParks,parkBounds],
+    [buildTemple,templeBounds],[buildQianmen,qianmenBounds],[buildSkyline,skylineBounds],
+    [buildDashi,[[sites.dashi.slice(3,5)]],10],[buildMiaoying,miaoyingBounds],
+    [buildStation,stationBounds],[buildYongding,yongdingBounds],
+    [buildBNU,bnuBounds],[buildBUAA,buaaBounds],[buildTHU,thuBounds],
+    [buildWangfujing,wangfujingBounds],
+    [buildWest,westBounds,350],[buildEast,eastBounds,530],[buildTv,tvBounds,270],
+    [buildPower,plantBounds,260],[buildBroadcast,broadcastBounds,410],[buildNorth,northBounds]
+  ]
+  landmarks=streamLandmarks(catalog,xy,async build=>{
+    const group=new T.Group()
+    const points=[]
+    const osm=build===buildPalace?await palaceData():undefined
+    const redraw=shadow=>{if(group.parent===model&&model.visible)invalidate(shadow)}
+    await build({group,xy,osm,invalidate:redraw,trees:list=>{for(const item of list)points.push(item)}})
+    group.name=build.name
+    combine(group)
+    await applyPatina(group,build.name)
+    addVegetation(group,points)
+    return group
+  },group=>{
+    setMode(group,mode)
+    model.add(group)
+    invalidate(true)
+  })
+  const crossings=[]
+  const audit=data.audit&&request(data.audit.file).then(records=>{
+    for(const item of records)crossings.push(item)
+  }).catch(error=>console.warn('Road measurements unavailable',error))
+  surfaces=Promise.all([skyReady,materials,vegetation,audit,painted.then(loadSurfaceDetails)])
+  ui=interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossings,focus:()=>focus})
+  loaded=true
+  go(site,true)
+  window.beijing={go,orbit,scene,camera,renderer,tiles,horizon,manifest,mode:switchMode}
+}
+function reportError(error){
+  $('loading').hidden=false
+  $('loading').textContent='载入失败 · '+error.message
+  console.error(error)
+}
+init().catch(reportError)

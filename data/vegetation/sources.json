@@ -1,0 +1,33 @@
+{
+  "models": {
+    "creator": "Poly Haven",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "source": {
+      "shade": "https://polyhaven.com/a/jacaranda_tree",
+      "broadleaf": "https://polyhaven.com/a/island_tree_01",
+      "small": "https://polyhaven.com/a/tree_small_02",
+      "pine": "https://polyhaven.com/a/pine_tree_01",
+      "fir": "https://polyhaven.com/a/fir_tree_01",
+      "cypress": "https://polyhaven.com/a/fir_tree_01"
+    }
+  },
+  "cypressPhotographs": {
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "appliesTo": "cypress.webp, cypress-bark.webp, cypress-leaves.webp",
+    "foliage": {
+      "author": "yeowatzup at Flickr",
+      "title": "Platycladus orientalis Simatai",
+      "url": "https://commons.wikimedia.org/wiki/File:Platycladus_orientalis_Simatai.jpg",
+      "changes": "Cropped, masked and colour-balanced sprays distributed over the crown."
+    },
+    "bark": {
+      "author": "The Wandering Angel at Flickr",
+      "title": "Platycladus orientalis Forbiddencity",
+      "url": "https://commons.wikimedia.org/wiki/File:Platycladus_orientalis_Forbiddencity.jpg",
+      "changes": "Cropped bark with exposure correction, projected onto a CC0 conifer trunk."
+    }
+  },
+  "description": "Adapted tree forms. No species or individual tree identification is implied."
+}

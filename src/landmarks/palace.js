@@ -1,0 +1,459 @@
+import * as THREE from 'three'
+import {workshop} from './palaceSurface.js'
+import {imperialHall} from './palaceRoofs.js'
+import {palaceGround,threePlatforms,meridianGate,meridianDeck,balustrade} from './palaceCourts.js'
+
+// © OpenStreetMap contributors, ODbL. WGS84 outer masonry, ways 638176319,
+// 638252480, 1341826249/50. The southern projection belongs to Meridian Gate.
+export const palaceBounds = [
+  [116.3866043,39.9122127],[116.3902579,39.9123509],[116.3902847,39.9116214],
+  [116.3917480,39.9116527],[116.3917189,39.9124039],[116.3953903,39.9125310],
+  [116.3949763,39.9211913],[116.3862020,39.9208780]
+]
+
+// Coordinates in this file are east, north, height in metres along the imperial
+// axis. Measurements for the main halls follow the Palace Museum's architecture
+// catalogue (故宫博物院·古建), with platforms and centres checked against OSM.
+// Curvature, eave projections, colours and subsidiary heights are estimates.
+const cinnabar=0x903126, vermilion=0xb83724, stone=0xc3beb2, marble=0xdad8cf
+const gold=0xc28232, crest=0xefb653, jade=0x28554c, wood=0x672e25, slate=0x5b5c56
+const sides=[-1,1]
+const rect=(x,n,w,d)=>[[x-w/2,n-d/2],[x+w/2,n-d/2],[x+w/2,n+d/2],[x-w/2,n+d/2]]
+const centre=([x,n,w,d])=>[x+w/2,n+d/2]
+function extent(p) {
+  const u=p.map(v=>v[0]), v=p.map(v=>v[1]), x=Math.min(...u), n=Math.min(...v)
+  return [x,n,Math.max(...u)-x,Math.max(...v)-n]
+}
+function inside(x,n,p) {
+  let hit=false
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [a,b]=p[i], [c,d]=p[j]
+    if ((b>n)!==(d>n) && x<(c-a)*(n-b)/(d-b)+a) hit=!hit
+  }
+  return hit
+}
+
+export async function buildPalace(ctx) {
+  const [ox,oz]=ctx.xy(116.390987,39.91238)
+  const c=Math.cos(.0415), s=Math.sin(.0415)
+  function local(lon,lat){
+    const [x,z]=ctx.xy(lon,lat)
+    return [(x-ox)*c-(z-oz)*s,-(x-ox)*s-(z-oz)*c]
+  }
+  const shop=await workshop(ctx,ox,oz,c,s), planting=[]
+  const perimeter=palaceBounds.map(p=>local(...p))
+  palaceGround(shop,perimeter)
+  const ways=new Map(), nodes=new Map(), elements=ctx.osm?.elements||[]
+  for(const v of elements) if(v.type==='node')nodes.set(v.id,local(v.lon,v.lat))
+  for(const v of elements) if(v.type==='way') {
+    const p=v.nodes.map(k=>nodes.get(k)).filter(Boolean)
+    if(p.length<2)continue
+    const b=extent(p), [x,n]=centre(b)
+    if(inside(x,n,perimeter))ways.set(v.id,{id:v.id,t:v.tags||{},p,x,n,w:b[2],d:b[3]})
+  }
+
+  // The small ranges and belt walls share the measured glaze and stucco.
+  function face(kind,col,...v){
+    const [a,b]=v
+    const heights=v.map(t=>t[2]),height=Math.max(...heights)-Math.min(...heights)
+    const span=Math.hypot(b[0]-a[0],b[1]-a[1])
+    if(kind==='roof'&&col!==slate&&col!==0x343b40&&height>.18&&span>.25){
+      const u=Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?0:1
+      shop.face('glaze',v,col===gold?0xf6ebd8:col===0x98612b?0xd2bba5:0xe3cbb0,kind,
+        v.map(p=>[p[u]/2.85,p[2]/.96]))
+    }else if(v.length===4&&height>.4&&span>.8&&col===cinnabar){
+      shop.quad('plaster',v,0xdbb7ad,kind,Math.max(1,Math.round(span/12)),1)
+    }else if(v.length===4&&height>.45&&span>1.5&&col===stone){
+      shop.quad('base',v,0xe6e2d7,kind,Math.max(1,Math.round(span/7)),1)
+    }else if(v.length===4&&height>.7&&span>1.6&&col===wood){
+      shop.quad('door',v,0xafa197,kind,Math.max(2,Math.round(span/1.1)),1)
+    }else if(v.length===4&&height>.28&&span>2&&col===jade){
+      shop.quad('tie',v,0xe8dec8,kind,Math.max(1,Math.round(span/5)),1)
+    }else shop.face('plain',v,col,kind)
+  }
+  function prism(p,h,y,col,kind){
+    const poly=p.map(([x,n])=>new THREE.Vector2(x,n))
+    if(THREE.ShapeUtils.isClockWise(poly))poly.reverse()
+    const triangles=THREE.ShapeUtils.triangulateShape(poly,[])
+    const top=poly.map(v=>[v.x,v.y,h+y])
+    for(const tri of triangles)face(kind,col,...tri.map(i=>top[i]))
+    if(h)top.forEach((a,i)=>{
+      const b=top[(i+1)%top.length]
+      face(kind,col,[a[0],a[1],y],[b[0],b[1],y],b,a)
+    })
+  }
+  function box(x,n,w,d,y,h,col,kind='building') {
+    const p=rect(x,n,w,d), q=p.map(([a,b])=>[a,b,y+h])
+    face(kind,col,...q)
+    if(h)for(let i=0;i<4;i++){
+      const j=(i+1)%4
+      face(kind,col,[...p[i],y],[...p[j],y],q[j],q[i])
+    }
+  }
+  function line(a,b,width,y,h,col,kind){
+    const dx=b[0]-a[0], dn=b[1]-a[1], m=width/(2*Math.hypot(dx,dn))
+    if(!Number.isFinite(m))return
+    const pt=(p,k)=>[p[0]+k*m*dn,p[1]-k*m*dx]
+    prism([pt(a,1),pt(b,1),pt(b,-1),pt(a,-1)],h,y,col,kind)
+  }
+  function taper(x,n,y,r,R,h,col,kind,steps=7){
+    const point=(i,size,z)=>[x+size*Math.cos(i*2*Math.PI/steps),n+size*Math.sin(i*2*Math.PI/steps),z]
+    for(let i=0;i<steps;i++){
+      const a=point(i,r,y), b=point(i+1,r,y), upper=point(i,R,y+h)
+      if(R)face(kind,col,a,b,point(i+1,R,y+h),upper)
+      else face(kind,col,a,b,upper)
+    }
+  }
+  // Open the vaulted passages all the way through each platform.
+  function gate(x,n,w,d,h,vertical=false){
+    const pt=(a,b,z)=>vertical?[x-b,n+a,z]:[x+a,n+b,z]
+    const block=(a,width,y,height,col)=>{
+      const [u,v]=pt(a,0,0)
+      box(u,v,vertical?d:width,vertical?width:d,y,height,col,'wall')
+    }
+    const arches=[-11,0,11]
+    let cursor=-w/2
+    for(const centre of arches){
+      const r=centre===0?3.6:2.8, level=h*.32
+      const a=centre-r,b=centre+r
+      block((cursor+a)/2,a-cursor,0,h,cinnabar)
+      block(centre,2*r,level+r+.1,h-level-r-.1,cinnabar)
+      for(let i=0;i<12;i++){
+        const edge=(j,k)=>pt(centre-r*Math.cos(j*Math.PI/12),d*k/2,level+r*Math.sin(j*Math.PI/12))
+        const bearing=(j,k)=>pt(centre-r*Math.cos(j*Math.PI/12),d*k/2,level+r+.1)
+        face('wall',wood,edge(i,-1),edge(i,1),edge(i+1,1),edge(i+1,-1))
+        face('wall',cinnabar,edge(i,-1),edge(i+1,-1),bearing(i+1,-1),bearing(i,-1))
+        face('wall',cinnabar,edge(i+1,1),edge(i,1),bearing(i,1),bearing(i+1,1))
+      }
+      cursor=b
+    }
+    block((cursor+w/2)/2,w/2-cursor,0,h,cinnabar)
+    box(x,n,vertical?d+.6:w+.6,vertical?w+.6:d+.6,h-.36,.36,slate,'wall')
+  }
+  function garden(x,n,w,d,p,id){
+    // Seeded spacing within mapped planting beds. OSM does not give crown size.
+    shop.horizontal('slab',p,.102+(Math.abs(id)%31)*.00005,0x819762,'ground',2.5,2.6)
+    let seed=id
+    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+    for(let i=x-w/2+2;i<x+w/2;i+=7.5)for(let j=n-d/2+2;j<n+d/2;j+=7.5){
+      const a=i+random()*4-2,b=j+random()*4-2
+      if(!inside(a,b,p)||random()<.16)continue
+      const r=2.2+random()*2.3,z=2.2+random()*2
+      planting.push([ox+c*a-s*b,.108,oz-s*a-c*b,z+r*1.94,r])
+    }
+  }
+  // Canopy groups read from the June 2025 orthophoto in the palace frame.
+  // The outer courts are deliberately unplanted. Individual stems are inferred.
+  for(const [x,n,w,d] of [
+    [-254,440,44,103],[-274,470,21,89],[-198,499,17,28],
+    [-128,431,20,142],[-135,316,23,63],[-150,391,21,24],
+    [-170,144,59,107],[-149,187,30,135],[-281,206,68,15],
+    [-287,132,37,42],[-304,104,42,26],[-333,182,18,43],
+    [146,404,44,90],[146,246,26,146],[169,296,20,47],
+    [278,194,51,103],[321,194,59,101],[295,380,102,18],
+    [245,431,24,44],[273,459,20,30],[360,472,16,34],
+    [292,72,39,26],[269,48,15,46],[340,77,13,72],
+    [-21,853,27,46],[21,853,26,53],[-33,888,22,22],
+    [45,884,14,29],[-52,844,22,20],[-174,783,19,25],
+    [-279,845,44,31],[-264,875,21,40],[-205,862,32,18],
+    [262,755,28,65],[256,830,22,41],[327,875,19,39],
+    [138,928,157,13],[-97,928,112,10],[-340,877,18,55]
+  ])garden(x,n,w,d,rect(x,n,w,d),x*77+n)
+  function marbleBridge(x,n,w,d){
+    const pt=(side,i,t)=>[x+side*w/2,n+(i/12-.5)*d,.16+1.04*Math.sin(i*Math.PI/12)+t]
+    for(let i=0;i<12;i++){
+      shop.quad('path',[pt(-1,i,0),pt(1,i,0),pt(1,i+1,0),pt(-1,i+1,0)],0xfffdf5,'bridge',6,2,0,i*2)
+      for(const side of sides){
+        const a=pt(side,i,0), b=pt(side,i+1,0)
+        face('bridge',stone,pt(side,i,-.55),pt(side,i+1,-.55),b,a)
+        balustrade(shop,a,b,false,'bridge')
+      }
+    }
+  }
+  // Hip roofs in horizontal sections. At the corners the eave rises while
+  // the centre follows the concave profile of traditional raised rafters.
+  function roof(x,n,w,d,y,rise,col,detail=false,spire=false){
+    const vertical=d>w
+    const u=Math.max(w,d)/2, v=Math.min(w,d)/2
+    const ridge=spire ? .08 : Math.max(.1,u-v*.72)
+    const pt=(a,b,h)=>vertical?[x-b,n+a,h]:[x+a,n+b,h]
+    const sections=detail?[0,.23,.51,.77,1]:[0,.48,1]
+    const seg=detail?6:2
+    let last
+    for(const t of sections){
+      const a=u*(1-t)+ridge*t,b=v*(1-t)
+      const ring=[], h=y+rise*(.56*t+.44*t*t)
+      for(const side of sides)for(let i=0;i<seg;i++){
+        const f=1-2*i/(seg-1)
+        ring.push(pt(a*f*side,b*side,h+rise*.15*(1-t)**3*f**4))
+      }
+      if(last)for(let i=0;i<ring.length;i++){
+        const j=(i+1)%ring.length
+        const end=(i+1)%seg===0
+        const shade=col===gold ? (end?0x98612b:i<seg?gold:0xae7029) : col
+        if(t===1&&end)face('roof',shade,last[i],last[j],ring[i])
+        else face('roof',shade,last[i],last[j],ring[j],ring[i])
+        if(detail&&(i%seg===0||i%seg===seg-1)){
+          // Glazed diagonal hip caps follow the full curve to the raised eave.
+          const shift=(v,f)=>[v[0]+f*.18,v[1],v[2]+.11]
+          face('roof',crest,shift(last[i],-1),shift(last[i],1),shift(ring[i],1),shift(ring[i],-1))
+          face('roof',crest,shift(last[i],1),shift(last[i],-1),shift(ring[i],-1),shift(ring[i],1))
+        }
+      }
+      if(!last)for(let i=0;i<ring.length;i++){
+        const j=(i+1)%ring.length,low=k=>[ring[k][0],ring[k][1],y-.22]
+        face('roof',col===gold?0x7c4622:0x47433a,low(i),low(j),ring[j],ring[i])
+      }
+      last=ring
+    }
+    const cap=col===gold?crest:col
+    if(spire){
+      taper(x,n,y+rise-.4,.68,.3,1.15,crest,'roof',10)
+      taper(x,n,y+rise+.75,.3,0,.87,crest,'roof',10)
+    }else if(detail){
+      box(x,n,vertical ? .45 : ridge*2,vertical ? ridge*2 : .45,y+rise-.24,.63,cap,'roof')
+      for(const k of sides){
+        const [a,b]=pt(k*ridge,0,0)
+        taper(a,b,y+rise-.4,.65,.41,1.1,cap,'roof')
+        taper(a,b,y+rise+.7,.41,0,.55,cap,'roof')
+      }
+    }
+  }
+  function stairs(x,n,width,length,h,side=1,y=0) {
+    const count=Math.max(2,Math.round(h/.21)), step=length/count
+    for(let i=0;i<count;i++)box(x,n+side*step*(i+.5),width,step,y,h*(i+1)/count,stone)
+  }
+  function hall(x,n,w,d,y,H,tiers=1,col=gold,detail=true,spire=false){
+    const vertical=d>w, u=Math.max(w,d), v=Math.min(w,d)
+    function part(a,b,U,V,z,h,t){
+      if(vertical)box(x-b,n+a,V,U,z,h,t)
+      else box(x+a,n+b,U,V,z,h,t)
+    }
+    const wall=H*(tiers===1 ? .53 : .43), over=Math.min(2.4,v*.1)
+    const W=u-over*2,D=v-over*2
+    part(0,0,W+.7,D+.7,y,.48,stone)
+    part(0,0,W,D,y+.48,wall-.48,cinnabar)
+    if(detail){
+      const bays=Math.min(15,Math.max(3,Math.floor(W/10)*2+1))
+      for(const k of sides){
+        for(let i=0;i<=bays;i++){
+          const a=W*(i/bays-.5)
+          part(a,k*(D/2+.38),.55,.55,y+.4,wall-.4,vermilion)
+          if(i<bays){
+            part(a+W/bays/2,k*(D/2+.04),W/bays*.79,.14,y+wall*.23,wall*.52,wood)
+            part(a+W/bays/2,k*(D/2+.14),.13,.14,y+wall*.23,wall*.52,vermilion)
+          }
+        }
+        part(0,k*(D/2+.31),W+.5,.87,y+wall*.78,wall*.14,jade)
+        part(0,k*(D/2+.4),W+.6,.92,y+wall*.91,.14,crest)
+      }
+    }
+    const layer=(H-wall)/tiers
+    for(let i=0;i<tiers;i++){
+      const scale=1-.12*i, top=i===tiers-1,z=y+wall+i*layer
+      if(i){
+        part(0,0,W*scale,D*scale,z-layer*.91,layer*.91,wood)
+        part(0,0,W*scale+.2,D*scale+.2,z-layer*.38,layer*.19,cinnabar)
+      }
+      part(0,0,(u-over*.6)*scale,(v-over*.6)*scale,z-.48,.28,jade)
+      roof(x,n,w*scale,d*scale,z,layer, col,detail,spire&&top)
+    }
+  }
+  function terrace(x,n,w,d,y,h){
+    box(x,n,w,d,y,h,stone)
+    box(x,n,w+.3,d+.3,y+h-.26,.26,marble)
+    for(const k of sides){
+      box(x+k*(w/2-.4),n,.27,d,h+y,.8,marble)
+      for(let i=0;i<=d/3;i++)box(x+k*(w/2-.4),n-d/2+3*i,.42,.42,h+y,1.23,marble)
+      const span=(w-27)/2
+      if(span>0)for(const l of sides){
+        box(x+l*(span/2+13.5),n+k*(d/2-.4),span,.27,h+y,.8,marble)
+        for(let i=0;i<span/3;i++)box(x+l*(14+i*3),n+k*(d/2-.4),.42,.42,h+y,1.23,marble)
+      }
+    }
+  }
+  threePlatforms(shop)
+  // Palace Museum architectural catalogue, no. 236465. The measured height
+  // includes the 3.4 m high chiwen, and 8.13 m of marble beneath the hall.
+  imperialHall(shop,1.4,390.6,69.52,42.74,8.13,26.92,'taihe')
+  imperialHall(shop,1.8,455,27.7,27.7,8.13,19.5,'spire')
+  imperialHall(shop,2.74,513.83,54,28.3,8.13,21.37,'baohe')
+  // Gates and galleries around the first two courtyards.
+  for(const k of sides){
+    for(const [n,d] of [[43,60],[137,58],[218,64],[317,10],[427,148]])
+      hall(107*k,n,15,d,0,10,1,gold,false)
+    for(const [n,w,d,h] of [[91,22,36,15],[281,27,62,22],[337,20,31,14],[565,15,31,13]])
+      hall(k*108,n,w,d,0,h,n===281?2:1)
+    for(const n of [176,512])hall(k*109,n,19,19,0,18,2,gold,true,true)
+    for(const x of [40,87])hall(k*x,176,22,13,0,10,1,gold,false)
+    for(const [n,x] of [[176,63],[378,78],[514,78]]){
+      box(x*k,n,24,22,0,3.5,stone)
+      for(const l of sides)stairs(x*k,n-l*27,12,16,3.5,l)
+      hall(x*k,n,27,17,3.5,14)
+      if(n!==176){
+        box(k*49,n,33,2.5,0,10,cinnabar,'wall')
+        roof(k*49,n,33.6,3.1,10.15,1.15,gold,false)
+      }
+    }
+  }
+  // Stair widths and runs use the individual mapped approaches, not the
+  // combined gatehouse polygon (OSM 638308745 and 638807674).
+  for(const [x,n,w,d,h,H,style,front,rear] of [
+    [-1.63,175.77,57,29.64,3.2,20.6,'gate',[638308743,638308742,638308741],[638308728,638308729,638308727]],
+    [1.06,607.35,37,20.1,1.5,14.5,'qianqingmen',[638807589,638807594,638807583],[638807602,638807598]]
+  ]){
+    shop.block('base',x,n,0,w,d,h-.18,0xe7dfd1,'building',6)
+    shop.block('slab',x,n,h-.18,w+.28,d+.24,.18,0xeae5da,'building',1.6)
+    imperialHall(shop,x,n,w,d,h,H,style)
+    for(const k of sides){
+      balustrade(shop,[x+k*(w/2-.2),n-d/2,h],[x+k*(w/2-.2),n+d/2,h])
+      const v=n-k*d/2
+      let cursor=x-w/2
+      const flight=k>0?front:rear
+      for(const [index,id] of flight.entries()){
+        const q=ways.get(id)
+        if(!q)continue
+        const l=q.x-q.w/2,r=q.x+q.w/2,start=q.n-k*q.d/2
+        // The northern pair flanks the continuous raised walk.
+        if(!(k<0&&flight.length===2&&index===1))
+          balustrade(shop,[cursor,v,h],[l,v,h])
+        cursor=r
+        for(const u of [l,r])balustrade(shop,[u,start,.14],[u,v,h])
+        if(q.w>5){
+          const a=q.w*.18,b=q.w/2-a
+          const slope=(u,t,z)=>[q.x+u,start+(v-start)*t,.16+(h-.16)*t+z]
+          for(const sign of sides){
+            stairs(q.x+sign*(a+b/2),start,b,Math.abs(v-start),h,k)
+            const u=a*sign,w=(a+.14)*sign
+            shop.quad('panel',[slope(u,0,.14),slope(w,0,.14),slope(w,1,.14),slope(u,1,.14)],0xe4ddcd,'building',1,5)
+            for(const offset of [u,w])
+              shop.quad('base',[slope(offset,0,-.2),slope(offset,1,-.2),slope(offset,1,.14),slope(offset,0,.14)],0xe4ddcd,'building',4)
+          }
+          shop.quad('carving',[slope(-a,0,.04),slope(a,0,.04),slope(a,1,.04),slope(-a,1,.04)],0xe2d5bd,'building')
+        }else stairs(q.x,start,q.w,Math.abs(v-start),h,k)
+      }
+      balustrade(shop,[cursor,v,h],[x+w/2,v,h])
+    }
+  }
+  terrace(2,744,52,100,0,2.8)
+  terrace(2,683,46,22,0,2.8)
+  // The raised walk 638807607 rises continuously to the Qianqing terrace.
+  for(const k of sides){
+    const a=[.61+k*4.19,617.4,1.5],b=[1.55+k*4.19,672.25,2.8]
+    shop.quad('base',[[a[0],a[1],0],[b[0],b[1],0],b,a],0xe4ded2,'building',8)
+    balustrade(shop,a,b)
+  }
+  shop.quad('path',[[-3.58,617.4,1.5],[4.8,617.4,1.5],[5.74,672.25,2.8],[-2.64,672.25,2.8]],0xebe7df,'building',6,49)
+  // Catalogue no. 236472 specifies over 20 m *to the ridge*, excluding
+  // the terrace. The final fraction and ridge-end projection are estimated.
+  imperialHall(shop,1.92,707.58,52,28,2.8,21.15,'qianqing')
+  imperialHall(shop,2,745,22,22,2.8,13,'spire')
+  imperialHall(shop,2.7,777,50,24,2.8,16.4,'kunning')
+  // Four corner towers have cross-shaped roofs over a shared square bastion.
+  for(const [x,n] of [[-361,11],[364,15],[-356,945],[367,949]]){
+    box(x,n,29,29,0,10,cinnabar,'wall')
+    box(x,n,29.5,29.5,9.5,.8,slate,'wall')
+    hall(x,n,18,18,10.3,11,1)
+    for(const k of sides){
+      hall(x+7*k,n,9,10,10.3,8,1,gold,false)
+      hall(x,n+7*k,10,9,10.3,8,1,gold,false)
+    }
+    hall(x,n,14,14,18,9.5,1,gold,true,true)
+  }
+  for(const [x,n,v] of [[4,949,false],[366,132,true],[-360,132,true]]){
+    gate(x,n,52,25,10,v)
+    hall(x,n,v?23:43,v?43:23,10,20,2)
+  }
+  meridianGate(shop)
+  // Side galleries of Wufeng Lou are open on the inside. Their columns
+  // line up with the underside of the long hipped roofs between pavilions.
+  for(const k of sides){
+    const x=-1.25+51.1*k,deck=meridianDeck+.36
+    shop.block('path',x,-31,deck-.23,10.2,61,.23,0xcec4b5,'building',1.8)
+    shop.block('plaster',x+3.8*k,-31,deck,.5,61,4.75,0xd9ad99,'wall',13)
+    for(const j of sides){
+      const a=x+j*4.35
+      shop.block('tie',a,-31,deck+3.81,.62,61,.68,0xefe7ce,'building',4.7)
+      shop.block('dougong',a,-31,deck+4.49,.83,61,.69,0xbab29f,'building',3.2)
+      for(let i=0;i<=13;i++){
+        const b=-61.5+i*61/13
+        shop.drum('base',a,b,deck,.44,.36,.29,0xf0ede5,'building',10)
+        shop.drum('column',a,b,deck+.29,.263,.239,3.61,0xc0806f,'building',10)
+        shop.drum('cuff',a,b,deck+3.89,.26,.28,.59,0xead6c3,'building',10)
+      }
+    }
+    roof(x,-31,12.56,62.4,deck+5.19,4.04,gold,true)
+  }
+  const skip=new Set([638156366,40343947,40343948,638741722,638449347,638473398,
+    638981317,638981229,639012193,638807674,638807694,638981261,639012133,
+    156145604,156145763,156146468,156146621,638807748,638807749])
+  for(const {id,t,p,x,n,w,d} of ways.values()){
+    if(t.natural==='wood')garden(x,n,w,d,p,id)
+    // Centreline-only reaches of the Inner Golden Water River. Keep the
+    // narrower widths where it threads behind the palace compounds.
+    if(t.waterway==='drain' && ![40422109,40422113,40437997,41657457,41657459,638204007,649967254].includes(id)){
+      const width=x < -260 ? 5.4 : 4.8
+      for(let i=1;i<p.length;i++){
+        line(p[i-1],p[i],width+1.2,.12,0,stone,'bridge')
+        line(p[i-1],p[i],width,.17,0,0x3e6964,'water')
+        if(i>1)box(...p[i-1],width*.93,width*.93,.175,0,0x3e6964,'water')
+      }
+    }
+    if(t.natural==='water'){
+      prism(p,0,.18,0x3e6964,'water')
+      for(let i=1;i<p.length;i++)line(p[i-1],p[i],.6,.16,.31,stone,'bridge')
+    }
+    if(t.man_made==='bridge'){
+      if(t.name==='内金水桥')marbleBridge(x,n,w,d)
+      else prism(p,.55,.1,marble,'bridge')
+    }
+    if(!t.building||skip.has(id))continue
+    const name=t.name||''
+    if(t.building==='wall'||id===156196336){
+      const h=Number(t.height)||5
+      prism(p,h,0,cinnabar,'wall')
+      if(/^城墙/.test(name)||Math.min(w,d)>4.8)prism(p,.34,h,slate,'wall')
+      else roof(x,n,w+.23,d+.23,h+.2,Math.min(1.4,Math.min(w,d)*.5),0x99622e)
+      continue
+    }
+    if(Math.abs(x)<122&&n<528)continue
+    if(id===639048723||id===639048827||id===639108975||id===639108976){
+      const sign=Math.sign(x)
+      hall(x,n+Math.sign(n-700)*(d/2-5.5),w,11,0,9,1,gold,false)
+      hall(x+sign*(w/2-5.5),n-Math.sign(n-700)*5.5,11,d-11,0,8,1,gold,false)
+      continue
+    }
+    if(id===43512262||id===43519304){
+      hall(x,n-14,37,22,0,17)
+      hall(x,n+16,37,18,0,14)
+      hall(x,n+2,12,13,0,10,1,gold,false)
+      continue
+    }
+    if(id===40593163||id===40542466){
+      if(id===40593163){
+        for(const k of sides)hall(-286+k*21,638,8,56,0,8,1,0xb67c34,false)
+        hall(-286,670,50,9,0,9,1,0xb67c34,false)
+      }else{
+        hall(-176,337,9,58,0,7,1,slate,false)
+        for(const j of [314,345,362])hall(-162,j,26,10,0,7,1,slate,false)
+      }
+      continue
+    }
+    if(Math.min(w,d)<2.8){
+      prism(p,5,0,cinnabar,'wall')
+      roof(x,n,w+.2,d+.2,5.2,Math.max(.42,Math.min(w,d)*.44),0x9b6935)
+      continue
+    }
+    const major=/[宫殿阁楼堂]$/.test(name)
+    const H=Number(t.height)
+    const height=H>=4?H:Math.min(major?19:11,4+Math.min(w,d)*.48)
+    // Grey service ranges visible along the outer wall, and the black-tiled
+    // Wenyuan Library. Keep glazed roofs concentrated on ceremonial buildings.
+    const grey=(n>916||x<-323||(x>196&&n>249&&n<500)||(n<62&&x<-105))
+    const tone=name==='文渊阁'?0x343b40:major?gold:grey||/平房|小房|房子|厕所/.test(name)
+      ?slate:[0xb57931,0xa9682d,0xad7535,0xbe803d][id%4]
+    hall(x,n,w,d,0,height,/皇极殿|慈宁宫|奉先殿|文渊阁|雨花阁|畅音阁/.test(name)?2:1,tone,major,/亭$/.test(name))
+  }
+  ctx.trees?.(planting)
+  await shop.finish()
+}

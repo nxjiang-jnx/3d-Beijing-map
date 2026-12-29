@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>北京 · 三维城市图志</title>
+  <link rel="icon" href="data:,">
+  <link href="style.css" rel="stylesheet">
+  <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+</head>
+<body>
+  <main id="viewport" aria-label="北京三维场景"></main>
+  <div class="shade"></div>
+  <header>
+    <div class="identity">
+      <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="1" y="1" width="46" height="46" fill="#ae3f2d" rx="9"/>
+        <g fill="none" stroke="#fff7de" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M9 25Q15 24 18 19H30Q33 24 39 25Z M13 17Q18 16 20 12H28Q30 16 35 17Z M24 9V12 M14 26V33 M34 26V33 M9 36H39 M11 33H37 M19 26V33 M29 26V33 M24 26V33"/>
+        </g>
+      </svg>
+      <div><b>北京</b><span>三维城市图志</span></div>
+    </div>
+    <nav class="paper modes" aria-label="查看模式">
+      <button data-mode="model" class="active"><i data-icon="cube"></i>三维</button>
+      <button data-mode="semantic"><i data-icon="layers"></i>语义</button>
+    </nav>
+    <div class="actions">
+      <button class="paper" id="status"><em></em><span id="progress">载入数据</span><i data-icon="chart"></i></button>
+      <button class="paper single" id="help" aria-label="查看操作说明"><i data-icon="info"></i></button>
+    </div>
+  </header>
+  <nav id="survey" class="paper modes" aria-label="正射影像核对" hidden>
+    <button data-month="06" aria-pressed="true" class="active">2025 年 6 月</button>
+    <button data-month="12" aria-pressed="false">12 月</button>
+    <button id="outlines" aria-pressed="false" title="显示底库建筑轮廓，含内院，不含后加的地标细部"><i data-icon="layers"></i>建筑轮廓</button>
+  </nav>
+  <section class="paper panel" id="details" hidden></section>
+  <section class="paper panel" id="legend" hidden></section>
+  <aside>
+    <button id="north" title="朝北" aria-label="朝北"><b>N</b><svg viewBox="0 0 32 32"><path fill="#c34834" d="M16 1L23 17L16 14L9 17Z"/><path fill="#3c4541" d="M16 31L9 17L16 20L23 17Z"/></svg></button>
+    <div class="paper tools">
+      <button id="closer" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+      <button id="farther" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+      <button id="top" title="垂直俯视" aria-label="垂直俯视"><i data-icon="top"></i></button>
+      <button id="haze" title="关闭薄雾" aria-label="远景薄雾" aria-pressed="true"><i data-icon="haze"></i></button>
+      <button id="home" title="恢复视角" aria-label="恢复视角"><i data-icon="focus"></i></button>
+    </div>
+  </aside>
+  <section id="location">
+    <div class="eyebrow"><i data-icon="pin"></i><span id="district">东城区</span><span class="dot"></span><span id="ring">中轴线</span></div>
+    <div class="place"><h1 id="title">故宫博物院</h1><button class="circle" id="prev" aria-label="上一个地点"><i data-icon="left"></i></button><button class="circle" id="next" aria-label="下一个地点"><i data-icon="right"></i></button></div>
+    <div class="coords"><span id="coords"></span><span id="alt"></span><button id="evidence">核验依据</button></div>
+  </section>
+  <section id="catalog" class="paper" hidden>
+    <div class="catalog-title"><b>地点导航</b><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div id="sites"></div>
+    <form id="locate"><input name="point" aria-label="经纬度" placeholder="输入 WGS84 经度，纬度" required><button>定位</button></form>
+  </section>
+  <section class="paper" id="queue" aria-label="逐环精修台账" hidden>
+    <div class="catalog-title"><b>精修台账</b><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div id="ledger"></div>
+  </section>
+  <div id="rail">
+    <button class="paper" id="browse"><i data-icon="grid"></i>地标导航<i data-icon="up"></i></button>
+    <button class="paper" id="mapToggle" aria-label="展开环路地图"><i data-icon="map"></i>环路地图</button>
+    <button class="paper" id="queueToggle"><i data-icon="chart"></i>精修台账</button>
+  </div>
+  <section id="map" class="paper" hidden><div class="catalog-title"><b>北京环路</b><button data-close aria-label="关闭"><i data-icon="close"></i></button></div><canvas width="620" height="554" id="rings"></canvas><div class="hint">点击地图跳转 · 二环至六环</div></section>
+  <section id="selection" class="paper" hidden></section>
+  <div id="loading" role="status">正在组装三维街区</div>
+  <footer><span>北京三号 · <span id="imageryDate">2025 年 6 月与 12 月</span>　/　Overture Maps　/　© OpenStreetMap contributors</span><span id="scale"></span></footer>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
