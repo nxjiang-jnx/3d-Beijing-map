@@ -142,7 +142,7 @@ function loadDetail(asset) {
   }).catch(error => console.warn('Using tree atlas for ' + asset.name, error))
 }
 
-export function initVegetation(invalidate,canRefine=()=>true) {
+export function initVegetation(invalidate,canRefine=()=>true,start) {
   onLoad = invalidate
   canLoadDetails = canRefine
   return ready ??= Promise.all(forms.map(async name => {
@@ -153,6 +153,7 @@ export function initVegetation(invalidate,canRefine=()=>true) {
     map.colorSpace = T.SRGBColorSpace
     const asset = {...materialSet(map),name}
     library.set(name, asset)
+    if(start)await start
     if(!await load())return
     if (onLoad) onLoad(true)
     else await loadDetail(asset)

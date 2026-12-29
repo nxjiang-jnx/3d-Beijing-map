@@ -31,7 +31,7 @@ export function pendingMap(url,rgba){
   return {texture,load}
 }
 
-export function initSurfaces(invalidate){
+export function initSurfaces(invalidate,start){
   if(colorsReady)return invalidate?colorsReady:Promise.all([colorsReady,loadSurfaceDetails()])
   const waits=[]
   for(const [name,scale] of Object.entries(layers)){
@@ -42,7 +42,7 @@ export function initSurfaces(invalidate){
       t.wrapS=t.wrapT=T.RepeatWrapping
       t.repeat.setScalar(1/scale)
       const fetchMap=()=>load().then(changed=>{if(changed)invalidate?.()})
-      if(kind==='color')waits.push(fetchMap())
+      if(kind==='color')waits.push(start?start.then(fetchMap):fetchMap())
       else deferred.push(fetchMap)
       return t
     })

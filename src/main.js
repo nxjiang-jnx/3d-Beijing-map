@@ -403,7 +403,8 @@ function go(id,immediate=false){
   if(!immediate)motion(true)
   const seq=++flight
   focus=id
-  if(id!=='point' && params.get('view')!==id){
+  if(id!=='point' && (params.get('view')!==id||(!immediate&&params.has('block')))){
+    if(!immediate){params.delete('block');params.delete('queue')}
     params.set('view',id)
     history.replaceState(null,'','?'+params.toString())
   }
@@ -523,7 +524,9 @@ async function init(){
     throw error
   })
   const metadata=Promise.all([request('progress.json'),request('rings.json')])
-  const vegetation=initVegetation(invalidate,()=>focusPainted&&!moving&&!flying)
+  // Let the requested landmark and its own materials win the first network
+  // round. All background textures still load at their original resolution.
+  const vegetation=initVegetation(invalidate,()=>focusPainted&&!moving&&!flying,painted)
   if(['taihe','palace','meridian'].includes(site))palaceData().catch(()=>{})
   const skyReady=new HDRLoader().loadAsync('./data/materials/sky.hdr').then(env=>{
     env.mapping=T.EquirectangularReflectionMapping
@@ -534,7 +537,7 @@ async function init(){
     scene.add(skyMesh)
     invalidate()
   }).catch(error=>console.warn('Sky unavailable',error))
-  const materials=initSurfaces(invalidate).catch(error=>console.warn('Material unavailable',error))
+  const materials=initSurfaces(invalidate,painted).catch(error=>console.warn('Material unavailable',error))
   const [data,rings]=await metadata
   manifest=data
   $('loading').textContent='正在组装地标与街区'
@@ -570,7 +573,7 @@ async function init(){
   const audit=data.audit&&request(data.audit.file).then(records=>{
     for(const item of records)crossings.push(item)
   }).catch(error=>console.warn('Road measurements unavailable',error))
-  surfaces=Promise.all([skyReady,materials,vegetation,audit,painted.then(loadSurfaceDetails)])
+  surfaces=Promise.all([skyReady,materials,vegetation,audit,materials.then(loadSurfaceDetails)])
   ui=interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossings,focus:()=>focus})
   loaded=true
   go(site,true)

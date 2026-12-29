@@ -1,5 +1,5 @@
-import {readJSON} from './data.js'
-import {xy} from './geometry.js'
+import {cityFile,readJSON} from './data.js'
+import {geo,xy} from './geometry.js'
 
 function region(site,rings){
   const [x,z]=xy(site[3],site[4])
@@ -27,10 +27,38 @@ const modeled=new Map([
   ['cining',[40593735,40593737,40593738,40593739,40593741,40593742,40593743,40593744,650780269,650780270]],
   ['taihe',[638449347]],['meridian',[638156366]],
   ['palace',[638473398,638807674,638308745,638981317]],
-  ['gate',['gardens7/0_0/864']],['duanmen',[25097188]],['theatre',[4974233]]
+  ['gate',['gardens7/0_0/864']],['duanmen',[25097188]],['theatre',[4974233]],
+  ['xishiku',[442393124,654426433,654426434]],['wangfujing',[85902975]],
+  ['pku',[240825562]],['pkuGate',[226703926]],
+  ['ruc',[182855514,515161761,515161760,515161759,515161757,515161756]],
+  ['thuHall',[33457842]],['bnu',[267948584]],['buaa',[265004775]],
+  ['miaoying',[1021040770]],['yongding',[228041535]],['nest',[152301551]],
+  ['cube',[29201257]],['centralTV',[403383764]]
 ].flatMap(([site,ids])=>ids.map(id=>[id,site])))
 const names={'0_-1_-1':'武英殿 · 慈宁宫','0_-1_0':'武英门 · 熙和门','0_0_-1':'太和殿 · 文渊阁','0_0_0':'午门 · 太和门'}
 const updated=([tile,index,,,,,,oid])=>modeled.get(oid||'gardens7/'+tile+'/'+index)
+const curated=(a,b)=>Number(!!updated(b))-Number(!!updated(a))
+// Load one index chunk, then reuse the original source tiles for attributes.
+async function loadRows(manifest,id,index,grid){
+  const [band,x,z]=id.split('_').map(Number)
+  const chunk=await readJSON('register/'+band+'_'+Math.floor(index/256)+'.json.gz')
+  if(chunk.version!==manifest.version)throw Error('stale index')
+  const parts=await Promise.all(Object.entries(chunk.blocks[id]).map(async ([key,ids])=>{
+    const {b,survey}=await cityFile(manifest,key,false)
+    const checked=new Set(survey.check),omitted=new Set(survey.omit),entries=[]
+    for(let j=0;j<ids.length;j+=3){
+      const i=ids[j],[h,src,name]=b[i],[osm,photo]=survey.a[i]
+      const ll=geo(x*512+ids[j+1]/10,z*512+ids[j+2]/10)
+      const flags=(omitted.has(i)?2:checked.has(i)?1:0)|(photo?.[3]>=30?4:0)
+      entries.push([key,i,name||'',...ll,h,src,osm?.[0],flags])
+    }
+    return entries
+  }))
+  const rows=parts.flat()
+  if(rows.length!==grid[2]||rows.filter(r=>r[8]&1).length!==grid[4])
+    throw Error('inconsistent street register')
+  return rows.sort((a,b)=>curated(a,b)||(b[8]&1)-(a[8]&1)||Number(!!b[2])-Number(!!a[2])||b[5]-a[5])
+}
 function append(parent,tag,text,cls=''){
   const el=document.createElement(tag)
   el.className=cls
@@ -60,6 +88,8 @@ function pager(parent,at,total,visit){
 export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}){
   const root=document.getElementById('ledger'),panel=document.getElementById('queue')
   const params=new URLSearchParams(location.search)
+  let jump=params.get('block')
+  const cache=new Map()
   let band=0,page=0,block=-1,part=0,queue,scan,register,done=new Set(),failed=new Set()
   let revision=0
   let reviewCount=0
@@ -100,18 +130,21 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
         append(aim,'b',ordinal(k)+'　'+(names[id]||label||'街区 '+id))
         append(aim,'small',n+' 面 · '+est+' 估高 · '+check+' 道路待核')
         aim.title=id+' · '+green+' 面夏季绿像素占比 ≥ 30% · 点击定位'
-        if(band===0&&(!manifest.packed||manifest.register)){
-          const number=register?.blocks[id]?.filter(updated).length
-          button(item,(number?number+' 精修 · ':'')+'逐栋 ›',()=>{part=0;block=k;draw()},'drill')
+        if(!manifest.packed||manifest.faceIndex||register?.blocks[id]){
+          const number=(register?.blocks[id]||cache.get(id))?.filter(updated).length
+          button(item,(number?number+' 精修 · ':'')+'逐栋 ›',()=>{part=0;block=k;open()},'drill')
         }
         append(item,'small',done.has(id)?'已出图':failed.has(id)?'需重试':'待出图',done.has(id)?'ready':'')
       })
       pager(root,page,total,n=>{page=n;draw()})
     }else{
-      const id=idOf(band,b.blocks[block]),rows=register?.blocks[id]
+      const id=idOf(band,b.blocks[block]),rows=register?.blocks[id]||cache.get(id)
       const heading=append(root,'div','','queueLine')
       button(heading,'‹ 返回街区',()=>{block=-1;draw()},'back')
-      append(heading,'b','第 '+ordinal(block)+' 格　'+id)
+      append(heading,'b','第 '+ordinal(block)+' 格')
+      const permalink=append(heading,'a',id+' ↗')
+      permalink.href='?block='+id
+      permalink.title='打开此格台账固定链接'
       if(!rows||rows.length!==b.blocks[block][2]){
         append(root,'p','逐栋清单待同步，请稍后再查。')
       }else{
@@ -148,15 +181,34 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
     try{
       queue??=await readJSON('refine.json.gz')
       if(queue.version!==manifest.version)throw Error('version')
+      if(jump){
+        const area=Number(jump.split('_')[0])
+        const i=queue.bands[area]?.blocks.findIndex(r=>idOf(area,r)===jump)
+        if(i>=0){
+          band=area;page=Math.floor(i/limit);block=i
+          const lon=queue.bands[band].blocks[i][6],lat=queue.bands[band].blocks[i][7]
+          locate(lon,lat,850,'街区 '+ordinal(i),queue.bands[band].name,jump)
+          panel.hidden=false
+        }
+        jump=null
+      }
       if(!register&&(!manifest.packed||manifest.register)){
         register=await readJSON('register.json.gz').catch(()=>null)
         if(register?.version!==manifest.version)register=null
         if(register){
           reviewCount=0
           for(const rows of Object.values(register.blocks)){
-            rows.sort((a,b)=>Number(!!updated(b))-Number(!!updated(a)))
+            rows.sort(curated)
             reviewCount+=rows.filter(updated).length
           }
+        }
+      }
+      if(block>=0){
+        const grid=queue.bands[band].blocks[block],id=idOf(band,grid)
+        if(!register?.blocks[id]&&!cache.has(id)){
+          const rows=await loadRows(manifest,id,block,grid)
+          if(cache.size>=12)cache.delete(cache.keys().next().value)
+          cache.set(id,rows)
         }
       }
       if(!manifest.packed||manifest.scan){
@@ -177,5 +229,5 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
     toggle('queue')
     if(!panel.hidden)open()
   }
-  if(params.get('queue')==='1')document.getElementById('queueToggle').click()
+  if(jump||params.get('queue')==='1')document.getElementById('queueToggle').click()
 }
