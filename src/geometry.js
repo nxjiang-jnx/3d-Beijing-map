@@ -101,12 +101,12 @@ export class Batch {
     this.c.push(color.r,color.g,color.b)
     this.uv.push(u,v)
   }
-  quad(a,b,c,d,color,width=0,height=0,v0=0){
+  quad(a,b,c,d,color,width=0,height=0,v0=0,u0=0){
     const n = this.p.length/3
-    this.vertex(...a,color,0,v0)
-    this.vertex(...b,color,width,v0)
-    this.vertex(...c,color,width,v0+height)
-    this.vertex(...d,color,0,v0+height)
+    this.vertex(...a,color,u0,v0)
+    this.vertex(...b,color,u0+width,v0)
+    this.vertex(...c,color,u0+width,v0+height)
+    this.vertex(...d,color,u0,v0+height)
     this.idx.push(n,n+1,n+2,n,n+2,n+3)
   }
   flat(loops,y,color,i,j){
@@ -161,26 +161,81 @@ function bySide(loop,fn,hole=false){
     if(length>.05)fn(a,b,length)
   }
 }
-function addRidge(batch,face,loop,eave,peak,color,shape,wallTone){
-  const p=[]
-  bySide(loop,a=>p.push(a))
-  if(p.length!==4)return false
-  const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
-  if(distance(p[0],p[1])<distance(p[1],p[2]))p.push(p.shift())
+const distance=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
+// Some OSM rectangles have vertices where a path or adjacent building meets
+// an eave. Identify four nearly orthogonal turns, retaining every vertex
+// in the roof triangles. Reject setbacks, concave corners and short spurs.
+export function roofSides(points){
+  const n=points.length,starts=[]
+  if(n<5||n>64)return null
+  for(let j=0;j<n;j++){
+    const a=points[(j+n-1)%n],b=points[j],c=points[(j+1)%n]
+    const turn=((b.x-a.x)*(c.z-b.z)-(b.z-a.z)*(c.x-b.x))/(distance(a,b)*distance(b,c))
+    if(!Number.isFinite(turn))return null
+    if(turn>.86)starts.push(j)
+  }
+  if(starts.length!==4)return null
+  const edges=[]
+  for(let j=0;j<4;j++){
+    const start=starts[j],end=j<3?starts[j+1]:starts[0]+n
+    const a=points[start],b=points[end%n],dx=b.x-a.x,dz=b.z-a.z
+    const length=distance(a,b)
+    if(length<1.5)return null
+    const edge=[a]
+    let previous=0
+    for(let k=start+1;k<end;k++){
+      const p=points[k%n],x=p.x-a.x,z=p.z-a.z
+      const t=(x*dx+z*dz)/(length*length)
+      if(t<=previous||t>=1||Math.abs(x*dz-z*dx)>.12*length)return null
+      edge.push(p)
+      previous=t
+    }
+    edges.push([...edge,b])
+  }
+  return edges
+}
+function addRidge(batch,face,loop,eave,peak,color,shape,wallTone,documented){
+  const outline=[]
+  bySide(loop,a=>outline.push(a))
+  const edges=outline.length===4?null:documented&&roofSides(outline)
+  if(!edges&&outline.length!==4)return false
+  const p=edges?edges.map(e=>e[0]):outline
+  if(distance(p[0],p[1])<distance(p[1],p[2])){
+    p.push(p.shift())
+    if(edges)edges.push(edges.shift())
+  }
   const [a,b,c,d]=p, u=distance(a,b),v=distance(a,d)
   if(Math.abs(u-distance(c,d))>u*.23 || Math.abs(v-distance(b,c))>v*.23)return false
   const inset=shape==='pyramidal'?.5:shape==='hipped'?Math.min(.5,.5*v/u):shape==='half-hipped'?Math.min(.22,.23*v/u):0
   const mid=(a,b,c,d)=>[(a.x+b.x+inset*(c.x+d.x-a.x-b.x))/2,peak,(a.z+b.z+inset*(c.z+d.z-a.z-b.z))/2]
   const l=mid(a,d,b,c),r=mid(b,c,a,d)
-  for(const [s,t] of [[a,b],[d,c]])batch.quad([s.x,eave,s.z],[t.x,eave,t.z],r,l,color,u,v*.6)
-  for(const [s,t,m] of [[a,d,l],[b,c,r]]){
+  const runs=edges?[edges[0],edges[2].slice().reverse()]:[[a,b],[d,c]]
+  for(const path of runs){
+    if(path.length===2){
+      const [s,t]=path
+      batch.quad([s.x,eave,s.z],[t.x,eave,t.z],r,l,color,u,v*.6)
+      continue
+    }
+    const from=path[0],to=path.at(-1),length=distance(from,to)
+    const top=p=>{
+      const t=((p.x-from.x)*(to.x-from.x)+(p.z-from.z)*(to.z-from.z))/(length*length)
+      return [l[0]+t*(r[0]-l[0]),peak,l[2]+t*(r[2]-l[2])]
+    }
+    for(let j=1;j<path.length;j++){
+      const s=path[j-1],t=path[j]
+      batch.quad([s.x,eave,s.z],[t.x,eave,t.z],top(t),top(s),color,distance(s,t),v*.6,0,distance(from,s))
+    }
+  }
+  for(const [path,m] of [[edges?.[3]??[a,d],l],[edges?.[1]??[b,c],r]]){
     const end=inset?batch:face,tone=inset?color:wallTone
     if(!end)continue // Open gable on a mapped canopy.
-    const k=end.p.length/3
-    end.vertex(s.x,eave,s.z,tone)
-    end.vertex(t.x,eave,t.z,tone,v,0)
-    end.vertex(...m,tone,v*.5,Math.hypot(peak-eave,inset*u))
-    end.idx.push(k,k+1,k+2)
+    for(let j=1;j<path.length;j++){
+      const k=end.p.length/3,s=path[j-1],t=path[j]
+      end.vertex(s.x,eave,s.z,tone,distance(path[0],s),0)
+      end.vertex(t.x,eave,t.z,tone,distance(path[0],t),0)
+      end.vertex(...m,tone,v*.5,Math.hypot(peak-eave,inset*u))
+      end.idx.push(k,k+1,k+2)
+    }
   }
   if(inset===.5)return {a,b}
   const ridge=new T.Color(.32,.33,.33)
@@ -318,7 +373,7 @@ export function blocks(tile,data,i,j,excluded,network,survey) {
     const rise=measured<=limit?measured:Math.min(limit,.4*h,1.65,.239*span)
     let eave=h
     const angled=loops.length===1 && pitch && rise>0 &&
-      addRidge(hip,canopy?null:wall,outer,h-rise,h,shade,shape,color)
+      addRidge(hip,canopy?null:wall,outer,h-rise,h,shade,shape,color,trusted&&!!shape)
     if(angled)eave=h-rise
     else roof.flat(loops,h,shade,i,j)
     entries[id].eave=eave

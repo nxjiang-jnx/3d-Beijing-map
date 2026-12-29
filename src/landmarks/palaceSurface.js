@@ -76,10 +76,14 @@ class Batch {
   }
 }
 
+const sharedTextures=new Map()
+let profileJob
 export async function workshop({group},ox,oz,c,s){
-  const response=await fetch('./data/palace/profiles.json')
-  if(!response.ok)throw Error('Palace profiles '+response.status)
-  const profiles=await response.json(), layers=new Map(), colours=new Map()
+  const profiles=await (profileJob??=fetch('./data/palace/profiles.json').then(response=>{
+    if(!response.ok)throw Error('Palace profiles '+response.status)
+    return response.json()
+  }).catch(error=>{profileJob=null;throw error}))
+  const layers=new Map(), colours=new Map()
   const vertex=(a,[x,n,h],u,v,color=0xffffff)=>{
     if(!colours.has(color)){
       const t=new T.Color(color)
@@ -186,7 +190,9 @@ export async function workshop({group},ox,oz,c,s){
     await Promise.all([...new Set(entries.map(k=>k.split('-')[0]))].map(async mat=>{
       if(mat==='plain')return
       const id=mat==='court'?'paver':mat==='path'?'slab':mat
-      const tex=await loader.loadAsync('./data/palace/'+id+'.webp')
+      if(!sharedTextures.has(id))sharedTextures.set(id,
+        loader.loadAsync('./data/palace/'+id+'.webp').catch(error=>{sharedTextures.delete(id);throw error}))
+      const tex=await sharedTextures.get(id)
       tex.colorSpace=T.SRGBColorSpace
       tex.anisotropy=8
       if(!['chiwen','guardians','plaque','meridian'].includes(id)){

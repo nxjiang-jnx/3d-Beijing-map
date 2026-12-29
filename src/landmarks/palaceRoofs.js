@@ -44,12 +44,16 @@ export function palaceRoof(shop,x,n,w,d,h,rise,topW,topD,detail=0,spire=false,ga
       rows.push(row)
     }
     grid('glaze',rows)
-    // The underside of the projecting eave is independently modelled.
+    // Follow the hip in the same sections as the tiles. Scaling an upturned
+    // corner towards the hall centre pokes through shallow lower eaves.
+    const lining=(i,j)=>sample(half(side,j/steps)*(i/8-1),j/steps,-.22)
+    const segments=skirt||detail||gable?2:1
     for(let i=0;i<16;i++){
-      const low=(k,s)=>pt(width*(k/8-1)*s,depth*s,elevation(0,Math.abs(k/8-1))*s+h*(1-s)-.22)
       const rim=k=>sample(width*(k/8-1),0)
-      quad('plain',[low(i,1),low(i+1,1),rim(i+1),rim(i)],0x863e26,'roof')
-      quad('rafter',[low(i,.76),low(i+1,.76),low(i+1,1),low(i,1)],0xb79877,'roof',Math.round(count/16),1)
+      quad('plain',[lining(i,0),lining(i+1,0),rim(i+1),rim(i)],0x863e26,'roof')
+      for(let j=0;j<segments;j++)
+        quad('rafter',[lining(i,j+1),lining(i+1,j+1),lining(i+1,j),lining(i,j)],
+          0xb79877,'roof',Math.round(count/16),1/segments,0,1-(j+1)/segments)
     }
     if(detail)for(let i=0;i<count;i++){
       const u=(i+.5)*pitch-width,base=elevation(0,Math.abs(u)/width)

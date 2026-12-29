@@ -7,6 +7,8 @@ const palace=['故宫照片及许可','./data/palace/credits.json']
 const gate=['天安门照片及许可','./data/gate/credits.txt']
 const wear=['端门与风化材质来源','./data/patina/credits.json']
 const refs={
+  archive:['据底图核对九开间殿身长轴。南面五处拱券门、石台与黄琉璃庑殿顶参考公开模型图和夏冬正射。拱券、斗栱与屋脊标高按比例推算，配殿沿用底库。',wiki('皇史宬'),['皇史宬建筑模型','https://commons.wikimedia.org/wiki/File:皇史宬模型.JPG'],['大殿 · OSM','https://www.openstreetmap.org/way/258088839']],
+  dacheng:['大成殿面阔九间、进深五间，黄瓦重檐庑殿顶。地图屋檐范围与两季正射核对，台阶、檐下彩画、匾额和标高依实拍估计。其余院落待核。',wiki('北京孔庙'),['正面实拍','https://commons.wikimedia.org/wiki/File:BeijingConfuciusTemple2.jpg'],['大成殿 · OSM','https://www.openstreetmap.org/way/227782229']],
   wuying:['武英殿五开间，正面宽 33.4 米，明间六扇门。敬思殿进深较浅，两殿以工字廊相连。武英门正面宽 30.4 米。台阶、斗栱和标高按实拍估计。',wiki('武英殿'),['武英殿与敬思殿 · OSM','https://www.openstreetmap.org/way/43512262'],['武英门 · OSM','https://www.openstreetmap.org/way/40542454'],['门楼与梁架实拍','https://commons.wikimedia.org/wiki/Category:Hall_of_Military_Prowess']],
   cining:['慈宁宫正殿七开间，重檐歇山。慈宁门、徽音左右门与折角廊庑分别取位。标高和构件比例含估计，匾额与瑞兽为简化浮雕。',['故宫博物院 · 慈宁宫','https://www.dpm.org.cn/explore/building/236504.html'],['故宫博物院 · 慈宁门','https://www.dpm.org.cn/explore/building/236527.html'],['正殿 · OSM','https://www.openstreetmap.org/way/40593735']],
   wenyuan:['文渊阁六开间，黑瓦绿剪边、绿色檐柱和砖山墙。依据故宫图录还原立面分层，屋面坡度、局部彩画和暗层高度为估算。',['故宫博物院 · 文渊阁','https://www.dpm.org.cn/explore/building/236513.html'],['梁枋彩画小样','https://img.dpm.org.cn/Uploads/Picture/dc/1541[1024].jpg'],['阁楼 · OSM','https://www.openstreetmap.org/way/40478704']],
