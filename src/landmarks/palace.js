@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 import {workshop} from './palaceSurface.js'
 import {imperialHall} from './palaceRoofs.js'
+import {buildWuying} from './palaceWuying.js'
+import {buildCining} from './palaceCining.js'
+import {buildWenyuan} from './palaceWenyuan.js'
 import {palaceGround,threePlatforms,meridianGate,meridianDeck,balustrade} from './palaceCourts.js'
 
 // © OpenStreetMap contributors, ODbL. WGS84 outer masonry, ways 638176319,
@@ -387,6 +390,12 @@ export async function buildPalace(ctx) {
   const skip=new Set([638156366,40343947,40343948,638741722,638449347,638473398,
     638981317,638981229,639012193,638807674,638807694,638981261,639012133,
     156145604,156145763,156146468,156146621,638807748,638807749])
+  buildWuying(shop,ways,skip)
+  buildCining(shop,ways,skip)
+  buildWenyuan(shop,ways,skip)
+  // Two mature crowns either side of the approach, visible in both dates.
+  for(const [a,b,h,r] of [[-230.7,168,8.5,5.3],[-207.5,168.6,7.6,4.8]])
+    planting.push([ox+c*a-s*b,.11,oz-s*a-c*b,h,r])
   for(const {id,t,p,x,n,w,d} of ways.values()){
     if(t.natural==='wood')garden(x,n,w,d,p,id)
     // Centreline-only reaches of the Inner Golden Water River. Keep the
@@ -423,7 +432,7 @@ export async function buildPalace(ctx) {
       hall(x+sign*(w/2-5.5),n-Math.sign(n-700)*5.5,11,d-11,0,8,1,gold,false)
       continue
     }
-    if(id===43512262||id===43519304){
+    if(id===43519304){
       hall(x,n-14,37,22,0,17)
       hall(x,n+16,37,18,0,14)
       hall(x,n+2,12,13,0,10,1,gold,false)

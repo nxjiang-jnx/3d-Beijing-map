@@ -75,6 +75,7 @@ body:has(#selection:not([hidden])) #legend{display:none}
 .queueFacts span,#ledger p,.blockRow small{color:#606d67;font-size:11px}
 #ledger p{line-height:1.55;margin:6px 0 0}
 #ledger .scanNote{margin-bottom:9px}
+#ledger .modeled{margin:-2px 0 8px;color:#31624f;font-weight:600}
 .blockRow{border-top:1px solid #26363016;padding:3px 0;gap:8px}
 .blockRow .aim{flex:1;display:grid;text-align:left;gap:2px;min-width:0;padding:5px;justify-content:normal;border-radius:6px}
 .aim b,.aim small{overflow:hidden;text-overflow:ellipsis}

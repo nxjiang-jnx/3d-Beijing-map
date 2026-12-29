@@ -19,6 +19,18 @@ const idOf=(band,[x,z])=>[band,x,z].join('_')
 const count=n=>n.toLocaleString('zh-CN')
 const ordinal=i=>String(i+1).padStart(2,'0')
 const limit=6
+// A landmark can replace several source faces, and one source face can
+// describe two connected halls. Keep this separate from the photo queue.
+// Keys are OSM ways except for the versioned Tian'anmen source tile.
+const modeled=new Map([
+  ['wuying',[43512262,40542454]],['wenyuan',[40478704]],
+  ['cining',[40593735,40593737,40593738,40593739,40593741,40593742,40593743,40593744,650780269,650780270]],
+  ['taihe',[638449347]],['meridian',[638156366]],
+  ['palace',[638473398,638807674,638308745,638981317]],
+  ['gate',['gardens7/0_0/864']],['duanmen',[25097188]],['theatre',[4974233]]
+].flatMap(([site,ids])=>ids.map(id=>[id,site])))
+const names={'0_-1_-1':'武英殿 · 慈宁宫','0_-1_0':'武英门 · 熙和门','0_0_-1':'太和殿 · 文渊阁','0_0_0':'午门 · 太和门'}
+const updated=([tile,index,,,,,,oid])=>modeled.get(oid||'gardens7/'+tile+'/'+index)
 function append(parent,tag,text,cls=''){
   const el=document.createElement(tag)
   el.className=cls
@@ -50,6 +62,7 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
   const params=new URLSearchParams(location.search)
   let band=0,page=0,block=-1,part=0,queue,scan,register,done=new Set(),failed=new Set()
   let revision=0
+  let reviewCount=0
   const landmarks=Object.keys(sites).map(key=>[key,region(sites[key],rings)])
   const draw=()=>{
     const {bands}=queue
@@ -73,8 +86,9 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
     }
     const total=b.blocks.length
     const rendered=b.blocks.filter(r=>done.has(idOf(band,r))).length
-    const state=scan?.updated?' · '+(manifest.packed?'发布快照':'最近更新')+' '+new Date(scan.updated).toLocaleString('zh-CN',{hour12:false}):''
-    append(root,'p',count(total)+' 格 · 每格 512 米　已出图 '+count(rendered)+state,'scanNote')
+    const state=scan?.updated?' · '+(manifest.packed?'快照':'更新')+' '+new Date(scan.updated).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}):''
+    append(root,'p',count(total)+' 格 · 每格 512 米 · 已出图 '+count(rendered)+state,'scanNote')
+    if(!band&&register)append(root,'p','已关联精修模型 '+reviewCount+' 面 · 整格验收 0 / 24','modeled')
     if(block<0){
       const list=append(root,'div','','blockList')
       b.blocks.slice(page*limit,(page+1)*limit).forEach((r,i)=>{
@@ -83,11 +97,12 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
         const item=append(list,'div','','blockRow')
         const aim=button(item,'',()=>locate(lon,lat,850,'街区 '+ordinal(k),b.name,id),'aim')
         aim.dataset.block=id
-        append(aim,'b',ordinal(k)+'　'+(label||'街区 '+id))
+        append(aim,'b',ordinal(k)+'　'+(names[id]||label||'街区 '+id))
         append(aim,'small',n+' 面 · '+est+' 估高 · '+check+' 道路待核')
         aim.title=id+' · '+green+' 面夏季绿像素占比 ≥ 30% · 点击定位'
         if(band===0&&(!manifest.packed||manifest.register)){
-          button(item,'逐栋 ›',()=>{part=0;block=k;open()},'drill')
+          const number=register?.blocks[id]?.filter(updated).length
+          button(item,(number?number+' 精修 · ':'')+'逐栋 ›',()=>{part=0;block=k;draw()},'drill')
         }
         append(item,'small',done.has(id)?'已出图':failed.has(id)?'需重试':'待出图',done.has(id)?'ready':'')
       })
@@ -103,6 +118,7 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
         for(const [tile,index,name,lon,lat,h,src,oid,flags] of rows.slice(part*limit,(part+1)*limit)){
           const key=tile+' / '+index
           const row=append(root,'div','','blockRow')
+          const site=updated([tile,index,name,lon,lat,h,src,oid])
           const btn=button(row,'',()=>locate(lon,lat,Math.max(85,Math.min(450,h*4+65)),name?.slice(0,12)||'建筑面 '+index,b.name,key),'aim')
           append(btn,'b',name||'未命名建筑面')
           append(btn,'small',key+' · '+h.toFixed(1)+' m · '+(sources[src]||'估计'))
@@ -113,7 +129,8 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
             map.target='_blank'
             map.rel='noopener'
           }
-          append(row,'small',flags&2?'已隐藏':flags&1?'道路待核':flags&4?'绿覆待核':'待核')
+          if(site)button(row,'看精修',()=>{close();go(site)},'drill')
+          else append(row,'small',flags&2?'已隐藏':flags&1?'道路待核':flags&4?'绿覆待核':'待核')
         }
         pager(root,part,rows.length,n=>{part=n;draw()})
       }
@@ -131,9 +148,16 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
     try{
       queue??=await readJSON('refine.json.gz')
       if(queue.version!==manifest.version)throw Error('version')
-      if(block>=0&&!register){
+      if(!register&&(!manifest.packed||manifest.register)){
         register=await readJSON('register.json.gz').catch(()=>null)
         if(register?.version!==manifest.version)register=null
+        if(register){
+          reviewCount=0
+          for(const rows of Object.values(register.blocks)){
+            rows.sort((a,b)=>Number(!!updated(b))-Number(!!updated(a)))
+            reviewCount+=rows.filter(updated).length
+          }
+        }
       }
       if(!manifest.packed||manifest.scan){
         const current=await readJSON('scan.json').catch(()=>null)

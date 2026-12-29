@@ -101,12 +101,12 @@ export class Batch {
     this.c.push(color.r,color.g,color.b)
     this.uv.push(u,v)
   }
-  quad(a,b,c,d,color,width=0,height=0){
+  quad(a,b,c,d,color,width=0,height=0,v0=0){
     const n = this.p.length/3
-    this.vertex(...a,color)
-    this.vertex(...b,color,width,0)
-    this.vertex(...c,color,width,height)
-    this.vertex(...d,color,0,height)
+    this.vertex(...a,color,0,v0)
+    this.vertex(...b,color,width,v0)
+    this.vertex(...c,color,width,v0+height)
+    this.vertex(...d,color,0,v0+height)
     this.idx.push(n,n+1,n+2,n,n+2,n+3)
   }
   flat(loops,y,color,i,j){
@@ -144,23 +144,24 @@ const wood=new T.Color(0x5c372f)
 const wallHues=[0xf1e9de,0xfffaf4,0xf4efe6,0xe9eded,0xe1c8b9,0xc7cccb].map(c=>new T.Color(c))
 const metal=new T.Color(0x747a7f), edge=new T.Color(0x928e87)
 
-function row(batch,a,b,y,top,col,off=0) {
+function row(batch,a,b,y,top,col,off=0,v0=0) {
   const len=Math.hypot(b.x-a.x,b.z-a.z)
   const dx=off*(b.z-a.z)/len,dz=-off*(b.x-a.x)/len
-  batch.quad([a.x+dx,y,a.z+dz],[b.x+dx,y,b.z+dz],[b.x+dx,top,b.z+dz],[a.x+dx,top,a.z+dz],col,len,top-y)
+  batch.quad([a.x+dx,y,a.z+dz],[b.x+dx,y,b.z+dz],[b.x+dx,top,b.z+dz],[a.x+dx,top,a.z+dz],col,len,top-y,v0)
 }
-function bySide(loop,fn){
+function bySide(loop,fn,hole=false){
   let area=0
   for(let k=0;k<loop.length;k+=2)area+=loop[k]*loop[(k+3)%loop.length]-loop[k+1]*loop[(k+2)%loop.length]
   const p=[]
   for(let k=0;k<loop.length;k+=2)p.push({x:loop[k]*.1,z:loop[k+1]*.1})
-  if(area<0)p.reverse()
+  // Keep the open side on the right. For an inner ring this is the courtyard.
+  if((area<0)!==hole)p.reverse()
   for(let k=0;k<p.length;k++){
     const a=p[k],b=p[(k+1)%p.length], length=Math.hypot(a.x-b.x,a.z-b.z)
     if(length>.05)fn(a,b,length)
   }
 }
-function addRidge(batch,face,loop,eave,peak,color,shape){
+function addRidge(batch,face,loop,eave,peak,color,shape,wallTone){
   const p=[]
   bySide(loop,a=>p.push(a))
   if(p.length!==4)return false
@@ -173,7 +174,8 @@ function addRidge(batch,face,loop,eave,peak,color,shape){
   const l=mid(a,d,b,c),r=mid(b,c,a,d)
   for(const [s,t] of [[a,b],[d,c]])batch.quad([s.x,eave,s.z],[t.x,eave,t.z],r,l,color,u,v*.6)
   for(const [s,t,m] of [[a,d,l],[b,c,r]]){
-    const end=inset?batch:face,tone=inset?color:ash
+    const end=inset?batch:face,tone=inset?color:wallTone
+    if(!end)continue // Open gable on a mapped canopy.
     const k=end.p.length/3
     end.vertex(s.x,eave,s.z,tone)
     end.vertex(t.x,eave,t.z,tone,v,0)
@@ -187,7 +189,7 @@ function addRidge(batch,face,loop,eave,peak,color,shape){
     [r[0]+dz,peak+.08,r[2]-dx],[l[0]+dz,peak+.08,l[2]-dx],ridge,u,.26)
   return {a,b}
 }
-function addFloorBands(glass,border,a,b,length,height,old,levels){
+function addFloorBands(glass,border,a,b,length,height,old,levels,solid,color){
   if(length<2.4)return
   const n=levels??(old?1:Math.min(128,Math.max(1,Math.round(height/3.26))))
   const storey=height/n
@@ -196,6 +198,27 @@ function addFloorBands(glass,border,a,b,length,height,old,levels){
   const bays=Math.max(1,Math.round(length/bayWidth))
   const frames=old?wood:metal
   if (old && length<5.6)return
+  if(solid && !old){
+    const compact=n>=8||bays>=16
+    for(let j=0;j<bays;j++){
+      const left=point((j+.21)/bays),right=point((j+.79)/bays)
+      if(compact){
+        // One narrow strip per bay, broken into windows by the opaque wall
+        // between floors below. Keep the same 2*n + bays - 1 quads as glass towers.
+        row(glass,left,right,.28*storey,height-.21*storey,windowGray,.035)
+      }else for(let k=0;k<n;k++){
+        const sill=(k+.28)*storey
+        row(glass,left,right,sill,(k+.79)*storey,windowGray,.052)
+        row(border,left,right,sill-.12,sill,edge,.105)
+      }
+    }
+    if(compact)for(let k=0;k<n;k++){
+      const bottom=(k-.21)*storey,sill=(k+.28)*storey
+      if(k)row(solid,a,b,bottom,sill,color,.075,bottom)
+      row(border,a,b,sill-.12,sill,edge,.115)
+    }
+    return
+  }
   if (old || (n<8&&bays<16)){
     for(let k=0;k<n;k++){
       const sill=(k+.28)*storey,top=(k+.79)*storey
@@ -222,8 +245,34 @@ function addFloorBands(glass,border,a,b,length,height,old,levels){
   }
   for(let j=1;j<bays;j++)row(border,point((j-.045)/bays),point((j+.045)/bays),.05,height,metal,.1)
 }
-function attribColor(value,fallback){
-  return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?new T.Color(value):fallback
+const homes=new Set(['apartments','residential','house','detached','semidetached_house',
+  'terrace','bungalow','dormitory','duplex'])
+
+function attribColor(value){
+  if(typeof value!=='string')return
+  const tag=value.trim().toLowerCase()
+  if(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/.test(tag)||Object.hasOwn(T.Color.NAMES,tag))
+    return new T.Color(tag)
+}
+
+function roofTint(photo,fallback){
+  if(!photo || photo[3]>=30)return fallback
+  const [r,g,b]=photo
+  // Skip deep shade, empty samples and residual vegetation. The survey RGB
+  // already substitutes December pixels for green June pixels (evidence.py).
+  if(r+g+b<120 || g>Math.max(r,b)+10)return fallback
+  return new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace).lerp(fallback,.5)
+}
+
+function roofMetres(value){
+  if(typeof value!=='string')return
+  const tag=value.trim().toLowerCase()
+  const inches=/^(\d+)'\s*(\d+(?:\.\d+)?)"$/.exec(tag)
+  if(inches && Number(inches[2])<12)return Number(inches[1])*.3048+Number(inches[2])*.0254
+  const parts=/^(\d+(?:\.\d+)?|\.\d+)\s*(m|metres?|meters?|cm|ft|feet|foot|')?$/.exec(tag)
+  if(!parts)return
+  const unit=parts[2]
+  return Number(parts[1])*(unit==='cm'?.01:['ft','feet','foot',"'"].includes(unit)?.3048:1)
 }
 
 export function blocks(tile,data,i,j,excluded,network,survey) {
@@ -231,6 +280,7 @@ export function blocks(tile,data,i,j,excluded,network,survey) {
   const green=new Batch(),glass=new Batch(),bands=new Batch(),parapets=new Batch(),land=new Batch()
   const conflicts=new Set(survey?.check)
   const entries=[]
+  const tileKey=i+'_'+j
   const x0=i*size, z0=j*size
   land.quad([x0,0,z0],[x0+size,0,z0],[x0+size,0,z0+size],[x0,0,z0+size],walk,size,size)
   for(const [k,feature] of data.b.entries()){
@@ -244,30 +294,36 @@ export function blocks(tile,data,i,j,excluded,network,survey) {
     for(let n=0;n<outer.length;n+=2){x+=outer[n];z+=outer[n+1]}
     x*=.2/outer.length;z*=.2/outer.length
     if(excluded(x,z))continue
-    const hutong=Math.abs(x)<3550 && Math.abs(z)<3850 && h<10 && (!type||['bungalow','yes','house','hut','residential'].includes(type))
+    // A null photo identifies an independent OSM addition. A rounded IoU
+    // of zero alone can also identify a very small part of a larger parcel.
+    const trusted=!!osm && (overlap>.55 || (overlap===0 && photo===null))
+    const canopy=trusted && type==='roof'
+    const hutong=Math.abs(x)<3550 && Math.abs(z)<3850 && h<10 &&
+      (!type||['bungalow','yes','house','hut','residential'].includes(type)) &&
+      !(trusted && (shape==='flat'||wallType==='glass'||wallType==='concrete'))
     const levels=ref?.[2]??(src===1?Math.max(1,Math.round(h/3.15)):undefined)
-    const id=entries.push({h,src,name,x,z,oid,overlap,photo,loops,hutong,levels,ref,check:conflicts.has(k)})-1
+    const id=entries.push({h,src,name,x,z,oid,overlap,photo,loops,hutong,levels,ref,
+      sourceKey:tileKey+' / '+k,check:conflicts.has(k)})-1
     const wall=hutong||wallType==='brick'?oldWalls:walls
-    const color=attribColor(wallColor,hutong?white:wallHues[Math.floor(Math.abs(x+z))%wallHues.length])
-    let shade=hutong?ash:walk
-    if(photo && photo[0]>0){
-      const [r,g,b]=photo
-      const factor=1.48/Math.max(.55,(r+g+b)/390)
-      shade=new T.Color().setRGB(Math.min(250,(r+12)*factor)/255,Math.min(250,(g+10)*factor)/255,Math.min(250,(b+6)*factor)/255,T.SRGBColorSpace)
-    }
-    shade=attribColor(roofColor,shade)
+    const solid=trusted && wallType!=='glass' && (wallType==='brick'||homes.has(type)) ? wall : null
+    const color=(trusted && attribColor(wallColor)) || (hutong?white:wallHues[Math.floor(Math.abs(x+z))%wallHues.length])
+    const shade=(trusted && attribColor(roofColor)) || roofTint(photo,hutong?ash:walk)
     const pitch=shape?['gabled','hipped','half-hipped','pyramidal'].includes(shape):hutong||roofType==='roof_tiles'
     // Preserve explicit roof heights. On narrow courtyard wings avoid a
     // constant 1.65 m rise that used to leave less than 2 m below the eave.
     const span=outer.length===8?Math.min(...[0,2,4,6].map(k=>Math.hypot(
       outer[k]-outer[(k+2)%8],outer[k+1]-outer[(k+3)%8])))*.1:10
-    const rise=Math.min(.4*h,parseFloat(roofRise)||Math.min(1.65,.239*span))
+    const measured=trusted?roofMetres(roofRise):undefined
+    const limit=Math.max(0,h-2*(levels??1))
+    const rise=measured<=limit?measured:Math.min(limit,.4*h,1.65,.239*span)
     let eave=h
-    const angled=loops.length===1 && pitch && addRidge(hip,wall,outer,h-rise,h,shade,shape)
+    const angled=loops.length===1 && pitch && rise>0 &&
+      addRidge(hip,canopy?null:wall,outer,h-rise,h,shade,shape,color)
     if(angled)eave=h-rise
     else roof.flat(loops,h,shade,i,j)
     entries[id].eave=eave
-    for(const loop of loops)bySide(loop,(a,b,len)=>{
+    // building=roof supplies a roof outline, but no columns or perimeter walls.
+    if(!canopy)for(const [ring,loop] of loops.entries())bySide(loop,(a,b,len)=>{
       row(wall,a,b,0,eave,color)
       if(hutong&&angled){
         // Hard gables are closed at both ends. Keep doors and windows on
@@ -280,8 +336,9 @@ export function blocks(tile,data,i,j,excluded,network,survey) {
         row(bands,a,b,eave-.095,eave+.015,edge,.13)
       }
       if(!angled && h>5)row(parapets,a,b,h,h+.36,ash)
-      if(type!=='wall'&&type!=='roof'&&type!=='shed'&&eave>2.4) addFloorBands(glass,bands,a,b,len,eave,hutong,levels)
-    })
+      if(type!=='wall'&&type!=='roof'&&type!=='shed'&&eave>2.4)
+        addFloorBands(glass,bands,a,b,len,eave,hutong && (!solid||eave<=5.5),levels,solid,color)
+    },ring>0)
     for(const batch of [roof,hip,wall,glass,bands,parapets])
       while(batch.ids.length<batch.idx.length/3)batch.ids.push(id)
   }

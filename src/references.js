@@ -7,6 +7,13 @@ const palace=['故宫照片及许可','./data/palace/credits.json']
 const gate=['天安门照片及许可','./data/gate/credits.txt']
 const wear=['端门与风化材质来源','./data/patina/credits.json']
 const refs={
+  wuying:['武英殿五开间，正面宽 33.4 米，明间六扇门。敬思殿进深较浅，两殿以工字廊相连。武英门正面宽 30.4 米。台阶、斗栱和标高按实拍估计。',wiki('武英殿'),['武英殿与敬思殿 · OSM','https://www.openstreetmap.org/way/43512262'],['武英门 · OSM','https://www.openstreetmap.org/way/40542454'],['门楼与梁架实拍','https://commons.wikimedia.org/wiki/Category:Hall_of_Military_Prowess']],
+  cining:['慈宁宫正殿七开间，重檐歇山。慈宁门、徽音左右门与折角廊庑分别取位。标高和构件比例含估计，匾额与瑞兽为简化浮雕。',['故宫博物院 · 慈宁宫','https://www.dpm.org.cn/explore/building/236504.html'],['故宫博物院 · 慈宁门','https://www.dpm.org.cn/explore/building/236527.html'],['正殿 · OSM','https://www.openstreetmap.org/way/40593735']],
+  wenyuan:['文渊阁六开间，黑瓦绿剪边、绿色檐柱和砖山墙。依据故宫图录还原立面分层，屋面坡度、局部彩画和暗层高度为估算。',['故宫博物院 · 文渊阁','https://www.dpm.org.cn/explore/building/236513.html'],['梁枋彩画小样','https://img.dpm.org.cn/Uploads/Picture/dc/1541[1024].jpg'],['阁楼 · OSM','https://www.openstreetmap.org/way/40478704']],
+  xishiku:['双塔、尖拱窗、玫瑰窗与两座碑亭分开建模。双塔约 31 米，细部尺寸按实拍推算。',['国务院 · 第六批文保名录','https://www.gov.cn/zwgk/2006-06/02/content_297818.htm'],['实拍','https://commons.wikimedia.org/wiki/File:Church_of_the_Saviour,_Beijing_03.2025.jpg'],['教堂 · OSM','https://www.openstreetmap.org/way/442393124']],
+  ruc:['明德主楼、明德堂、商学楼、法学楼、国际楼和新闻楼按各自轮廓建模。主楼按 12 层估算，南广场据夏冬影像去除两座误建高楼。红砖、弧形转角和柱列参考实拍。屋顶、开窗尺寸和背面含估算。',['明德楼实景','https://commons.wikimedia.org/wiki/File:Mingde_Complex.JPG'],...[[182855514,'主楼'],[515161761,'商学楼'],[515161760,'法学楼'],[515161759,'新闻楼'],[515161757,'国际楼'],[515161756,'明德堂']].map(([id,n])=>[n+' · OSM','https://www.openstreetmap.org/way/'+id])],
+  pku:['八角形混凝土水塔，按学校文物档案采用 37 米和十三层密檐。地图原录高度 31 米，檐间距、角部起翘及基座收分依实拍估计，地势未复原。',['北京大学 · 博雅塔','https://fdcb.pku.edu.cn/yyww/wwxx/0322a24e16a748928a26e260ff721b76.htm'],['正侧立面','https://commons.wikimedia.org/wiki/File:Boya_Pagoda_at_Peking_University.jpg'],['博雅塔 · OSM','https://www.openstreetmap.org/way/240825562']],
+  pkuGate:['校友门坐东朝西，三开朱漆宫门。校方记载高不超过 8 米，模型脊顶约 7.78 米。侧窗格、门钉和匾额按照片简化，石狮和校友桥待补。',['北京大学 · 西校门','https://fdcb.pku.edu.cn/yyww/wwxx/045978a02a80498bb9748de2b67c8425.htm'],['西校门 · OSM','https://www.openstreetmap.org/way/226703926']],
   wangfujing:['东堂西立面三钟楼与拱廊按照片和地图定位。十字架顶约 27.36 米，来自照片比例估计。屋后附属房、纹饰尺寸待核。',['北京市文物局','https://wwj.beijing.gov.cn/bjww/362771/362779/dqpqgzdwwbhdw/523538/index.html'],['西立面实拍','https://commons.wikimedia.org/wiki/File:St._Joseph%27s_Cathedral,_Beijing.JPG'],['东堂 · OSM','https://www.openstreetmap.org/way/85902975']],
   bnu:['前主楼南立面和京师广场按校园图与地图定位。八层，估计檐高 34.5 米。后主楼图书馆沿用基础模型。',['校方校园图','https://www.bnu.edu.cn/map/images/map0.jpg'],['主楼 · OSM','https://www.openstreetmap.org/way/267948584'],['校方照片','https://english.bnu.edu.cn/images/content/2019-11/20191122163215885868.jpg'],['京师广场喷泉','https://www.bnu.edu.cn/xysh/xyfg/86749.htm']],
   buaa:['学院路校区主楼、主北、主中、主南分别定位。正面十一组窗轴与三门参考校方照片，中央檐高估计 30.35 米。背面开窗与屋顶设备为推算。',['校园图','https://www.buaa.edu.cn/images/xylxq20261013.jpg'],['主楼 · OSM','https://www.openstreetmap.org/way/265004775'],['主楼正面','https://www.buaa.edu.cn/__local/6/B3/FA/073CF4CD9EB639AF1ED4DA62FFC_23F9C36D_22294.jpg'],['主楼全景','https://graduate.buaa.edu.cn/xym/images/banner01.jpg']],
@@ -45,6 +52,7 @@ const refs={
   nanhu:['按湖岸、石阶、栈桥和两季影像核对院落。涵虚堂为卷棚顶，龙王庙与牌楼另建。山石、院墙、植物和高差含估算。',['涵虚堂实拍','https://commons.wikimedia.org/wiki/Category:Hanxu_Hall,_Summer_Palace,_Beijing'],['龙王庙实拍','https://commons.wikimedia.org/wiki/Category:Dragon_King_Temple,_Summer_Palace,_Beijing'],['南湖岛牌楼','https://commons.wikimedia.org/wiki/Category:Paifangs_on_Nanhu_Island'],['北侧石阶','https://www.openstreetmap.org/way/727044822']]
 }
 refs.hanxu=refs.nanhu
+refs.jingsi=refs.wuying
 refs.thuHall=refs.thu
 refs.finial=refs.miaoying
 refs.nest=refs.cube=refs.olympic

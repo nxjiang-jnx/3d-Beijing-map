@@ -25,6 +25,9 @@ import {buildBNU,bnuBounds} from './landmarks/bnu.js'
 import {buildBUAA,buaaBounds} from './landmarks/buaa.js'
 import {buildTHU,thuBounds} from './landmarks/thu.js'
 import {buildWangfujing,wangfujingBounds} from './landmarks/wangfujing.js'
+import {buildPKU,pkuBounds} from './landmarks/pku.js'
+import {buildRUC,rucBounds} from './landmarks/ruc.js'
+import {buildImperialWest,imperialWestBounds} from './landmarks/imperialWest.js'
 import {cityFile,readJSON} from './data.js'
 import {buildNorth,northBounds} from './landmarks/north.js'
 import {interfaceFor, sites} from './ui.js'
@@ -34,7 +37,7 @@ const $=id=>document.getElementById(id)
 const excluded=exclusions([palaceBounds,...[
   squareBounds,parkBounds,qianmenBounds,templeBounds,plantBounds,tvBounds,eastBounds,
   westBounds,skylineBounds,northBounds,miaoyingBounds,stationBounds,yongdingBounds,broadcastBounds,
-  bnuBounds,buaaBounds,thuBounds,wangfujingBounds
+  bnuBounds,buaaBounds,thuBounds,wangfujingBounds,pkuBounds,rucBounds,imperialWestBounds
 ].flat()])
 const params=new URLSearchParams(location.search)
 const scene=new T.Scene()
@@ -542,6 +545,8 @@ async function init(){
     [buildStation,stationBounds],[buildYongding,yongdingBounds],
     [buildBNU,bnuBounds],[buildBUAA,buaaBounds],[buildTHU,thuBounds],
     [buildWangfujing,wangfujingBounds],
+    [buildPKU,pkuBounds,38],
+    [buildRUC,rucBounds,43],[buildImperialWest,imperialWestBounds,33],
     [buildWest,westBounds,350],[buildEast,eastBounds,530],[buildTv,tvBounds,270],
     [buildPower,plantBounds,260],[buildBroadcast,broadcastBounds,410],[buildNorth,northBounds]
   ]
