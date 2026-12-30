@@ -6,7 +6,23 @@ const tower=(id,name,label)=>[label+' · '+id,'https://www.skyscrapercenter.com/
 const palace=['故宫照片及许可','./data/palace/credits.json']
 const gate=['天安门照片及许可','./data/gate/credits.txt']
 const wear=['端门与风化材质来源','./data/patina/credits.json']
+const museum=(label,id)=>['故宫博物院 · '+label,'https://www.dpm.org.cn/explore/building/'+id+'.html']
+const osm=(label,id)=>[label+' · OSM','https://www.openstreetmap.org/way/'+id]
+const commons=(label,file)=>[label+' · 实拍','https://commons.wikimedia.org/wiki/File:'+file]
 const refs={
+  junji:['隆宗门内值房分为北排十二间与南排五间，另建井亭。开门位置、前廊进深和屋脊标高参考实拍估算，井亭顶式待核。',wiki('军机处'),osm('北值房',40605848),osm('南值房',40605849),commons('值房','Grand_Council,_Forbidden_City_2018.jpg')],
+  ningdao:['武英殿东西配殿均为五间单檐悬山，按各自轮廓定位。明间前出廊，门窗、檐高和山面木构按资料推算。',wiki('武英殿'),osm('凝道殿',40542455),osm('焕章殿',40542456)],
+  youyi:['按两座翼门各自城台、踏步和坡道复核，中央三间留出门道。柱网、台高与彩画为形制比照和估算。',wiki('太和殿'),osm('右翼门',638590169),osm('左翼门',638590140),['太和殿广场影像','https://commons.wikimedia.org/wiki/Category:Hall_of_Supreme_Harmony_(Forbidden_City)']],
+  neiwu:['按夏冬正射与地图还原旧址现存的三臂院落和灰瓦房。开间、门窗和高度参照同类值房推算，尚缺同址立面实拍。',wiki('內務府公署'),osm('院落',40542466),['同类值房','https://img.dpm.org.cn/Uploads/Picture/dc/8007.jpg']],
+  shoukang:['五间正殿与后寝殿按故宫图录建模。门前月台、配殿和转角庑房按地图与夏冬两期正射定位。檐高、彩画和树冠尺寸含估计。',museum('寿康宫',236448),osm('正殿',40593166),osm('寝殿',40593167)],
+  yangxin:['正殿三开间，按故宫记录面阔 36 米、进深 12 米布置柱网，前出抱厦。补入穿堂、耳房、值房与照壁。附属屋顶、彩画、匾额与高度按实拍推算。',museum('养心殿',236442),commons('抱厦','Beijing_2006_2-57.jpg'),osm('正殿',40606461)],
+  xianruo:['咸若馆五开间，前出抱厦。三座楼阁绿琉璃瓦黄剪边，园中临溪亭跨池。已分开树冠和建筑，树位与遮挡处按两季正射估算。',museum('咸若馆',236534),museum('慈宁宫花园',236536),museum('临溪亭',236537),osm('咸若馆',40543884)],
+  westRanges:['两排各四座，南端曲尺形排房沿庭院转折。两处屋脊取自夏冬正射的坡面亮度分界。檐高、门窗、连房布置与其他屋脊位置为推算。',wiki('慈宁宫花园'),osm('西侧排房',40543889),osm('西侧南房',40543886),osm('曲尺形南房',40543893)],
+  hongyi:['按楼身、台基和踏步分别定位，首层九间、上层七间，平座四面出廊。两阁资料分别记载 23.8 米和 25 米，地图分部标高有差异，分层和屋脊高度为拟合。',wiki('弘义阁'),wiki('体仁阁'),osm('弘义阁',638590123),osm('体仁阁',638590122),commons('弘义阁','Hong_Yi_Ge.jpg'),commons('体仁阁','Beijing_forbidden_city_Belvedere_of_Embodying_Benevolence-20071018-RM-142403.jpg')],
+  longzong:['面阔五间，中央三道可通行，两侧设槛窗，黄琉璃瓦单檐歇山顶。门扉、彩画与慢道尺寸按照片估计。',wiki('隆宗门'),wiki('景运门'),osm('隆宗门',638807749),osm('景运门',638807748),commons('门道','Beijing_(November_2016)_-_386.jpg')],
+  dafotang:['慈宁宫后院大佛堂，七开间单檐歇山，复核隔扇、台阶与两侧廊道。檐高及装饰尺寸含估计。',museum('大佛堂',236533),['正立面','https://img.dpm.org.cn/Uploads/Picture/dc/8035.jpg'],osm('大佛堂',40593736)],
+  xihua:['城台、门楼和内侧马道按地图分部定位，三道拱券分开建模。两座护城河桥按平桥处理，门洞尺寸和桥面标高含估计。',museum('西华门',236501),museum('东华门',236502),osm('西华门',40343948),osm('东华门',40343947),commons('西华门','West_Glorious_Gate_(20220213150635).jpg'),commons('东华门','East_Glorious_Gate_(20220318163423).jpg')],
+  yude:['浴德堂三开间，后室穹顶开圆天窗。结合正射恢复抱厦、北房与相邻恒寿斋，外顶颜色与附属房门窗比例待核。',museum('浴德堂',236482),museum('建筑图录',236500),osm('浴德堂',40542457),osm('恒寿斋',40542458)],
   archive:['据底图核对九开间殿身长轴。南面五处拱券门、石台与黄琉璃庑殿顶参考公开模型图和夏冬正射。拱券、斗栱与屋脊标高按比例推算，配殿沿用底库。',wiki('皇史宬'),['皇史宬建筑模型','https://commons.wikimedia.org/wiki/File:皇史宬模型.JPG'],['大殿 · OSM','https://www.openstreetmap.org/way/258088839']],
   dacheng:['大成殿面阔九间、进深五间，黄瓦重檐庑殿顶。地图屋檐范围与两季正射核对，台阶、檐下彩画、匾额和标高依实拍估计。其余院落待核。',wiki('北京孔庙'),['正面实拍','https://commons.wikimedia.org/wiki/File:BeijingConfuciusTemple2.jpg'],['大成殿 · OSM','https://www.openstreetmap.org/way/227782229']],
   wuying:['武英殿五开间，正面宽 33.4 米，明间六扇门。敬思殿进深较浅，两殿以工字廊相连。武英门正面宽 30.4 米。台阶、斗栱和标高按实拍估计。',wiki('武英殿'),['武英殿与敬思殿 · OSM','https://www.openstreetmap.org/way/43512262'],['武英门 · OSM','https://www.openstreetmap.org/way/40542454'],['门楼与梁架实拍','https://commons.wikimedia.org/wiki/Category:Hall_of_Military_Prowess']],
@@ -54,6 +70,17 @@ const refs={
   nanhu:['按湖岸、石阶、栈桥和两季影像核对院落。涵虚堂为卷棚顶，龙王庙与牌楼另建。山石、院墙、植物和高差含估算。',['涵虚堂实拍','https://commons.wikimedia.org/wiki/Category:Hanxu_Hall,_Summer_Palace,_Beijing'],['龙王庙实拍','https://commons.wikimedia.org/wiki/Category:Dragon_King_Temple,_Summer_Palace,_Beijing'],['南湖岛牌楼','https://commons.wikimedia.org/wiki/Category:Paifangs_on_Nanhu_Island'],['北侧石阶','https://www.openstreetmap.org/way/727044822']]
 }
 refs.hanxu=refs.nanhu
+refs.huanzhang=refs.ningdao
+refs.zuoyi=refs.youyi
+refs.shoukangCourt=refs.shoukang
+refs.xianruoGarden=refs.xianruo
+refs.yangxinFront=refs.yangxin
+refs.westLane=refs.westRanges
+refs.tiren=refs.hongyi
+refs.jingyun=refs.longzong
+refs.dafotangCourt=refs.dafotang
+refs.donghuaRamp=refs.donghua=refs.xihua
+refs.yudeFront=refs.hengshou=refs.yude
 refs.jingsi=refs.wuying
 refs.thuHall=refs.thu
 refs.finial=refs.miaoying

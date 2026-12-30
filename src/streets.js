@@ -183,6 +183,50 @@ function signal(batch,a,b,half,one,dir,id,inside){
   }
 }
 
+// The two outer moat bridges meet the gate plazas at grade. OSM layer=1
+// orders the deck above the water. The network's 6.4 m flyover clearance
+// propagates through the adjoining junctions, including both service lanes.
+// Correct just those connected profiles, before both junction and mesh work.
+const gateApproaches=new Set([
+  189612873,1031650603,43534201,9779352,30802296,173229517,178749684,
+  588327418,1031650606,1031650607,43534249,148100042,588327412,
+  1359799715,1359799716,1359799717,1359799718,1359799719,1359799720,
+  25081384,127843743,1011023638
+])
+function gateProfile(record){
+  const [props,v,detail]=record
+  if(!gateApproaches.has(props[8]))return record
+  let corrected
+  for(let i=0;i<v.length;i+=3){
+    const x=v[i]/10,z=v[i+1]/10
+    if(v[i+2]>0 && ((x>=-525&&x<=-360&&z>=-10&&z<=130)||
+      (x>=386&&x<=545&&z>=-35&&z<=95))){
+      corrected??=v.slice()
+      corrected[i+2]=0
+    }
+  }
+  return corrected?[props,corrected,detail]:record
+}
+
+// © OpenStreetMap contributors, ways 1031650602 / 1031650605, and stone
+// guard rails 1031650608–11. Both sidewalks in the east share the road deck.
+// Corner positions in world metres. Stone sections and heights are estimates.
+function moatDeck(batch,east){
+  const [x,z,u,v,depth]=east?[407.74,8.75,460.90,7.11,43.76]:[-438.51,44.40,-383.22,42.17,42.05]
+  const length=Math.hypot(u-x,v-z),nx=(z-v)/length,nz=(u-x)/length
+  const a={x,z,y:.074,nx,nz},b={...a,x:u,z:v}
+  strip(batch,a,b,0,depth,0,0,edge)
+  for(const s of [0,depth]){
+    strip(batch,a,b,s,s,-.36,.13,edge)
+    const count=Math.round(length/2.7)
+    for(let i=0;i<=count;i++)block(batch,between(a,b,i/count),s,.143,.14,0,.91,beam)
+    for(const y of [0,.48,.75]){
+      strip(batch,a,b,s-.104,s+.104,y+.125,y+.125,beam)
+      for(const k of [-.104,.104])strip(batch,a,b,s+k,s+k,y,y+.125,edge)
+    }
+  }
+}
+
 function section(pts,detail){
   const out=[]
   for(let k=0;k<pts.length;k+=3) {
@@ -273,6 +317,7 @@ function exposed(a,b,L,side,id,inside){
 export function streetGeometry(group,records,excluded){
   const road=new Batch(),concrete=new Batch(),paint=new Batch(),walk=new Batch(),bridge=new Batch()
   const hardware=new Batch()
+  if(records.some(([props])=>gateApproaches.has(props[8])))records=records.map(gateProfile)
   const inside=deckIndex(records)
   for(const [props,values,detail] of records){
     const [width,lanes,one,isBridge,tunnel,main,link,name,osmId,,,markings,kind]=props
@@ -280,6 +325,7 @@ export function streetGeometry(group,records,excluded){
     // are rebuilt by the gate model, including their true shallow deck profiles.
     if(tunnel || name==='外金水桥' || [637831966,637830320,637831969,637831967,
       477732141,477732143,535550676,29241124,637830324].includes(osmId))continue
+    if(osmId===189612873||osmId===588327418)moatDeck(concrete,osmId===588327418)
     const chain=section(values,detail)
     const half=width/2
     const depth=isBridge&&width>=6?1.12:.48

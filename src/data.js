@@ -1,4 +1,5 @@
 import {decodeCity,farCity} from './cityCodec.js'
+import {farGateRoads} from './farGateRoads.js'
 
 // Pages serves static gzip members as ordinary files. Local preview.py sets
 // Content-Encoding so fetch will already have decoded those same bytes.
@@ -41,7 +42,9 @@ async function packet(path,far){
 }
 
 export async function cityFile(manifest,key,far){
-  if(!manifest.packed)return readJSON((far?manifest.horizon:manifest.version)+'/'+key+'.json.gz')
-  const data=await decodeCity(await packet('packed/'+key+'.bin?v='+manifest.version,far))
-  return far?farCity(data):data
+  const data=manifest.packed
+    ?await decodeCity(await packet('packed/'+key+'.bin?v='+manifest.version,far))
+    :await readJSON((far?manifest.horizon:manifest.version)+'/'+key+'.json.gz')
+  if(!far)return data
+  return farGateRoads(key,manifest.packed?farCity(data):data)
 }

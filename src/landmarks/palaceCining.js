@@ -19,7 +19,7 @@ const B='building',R='roof',pi=Math.PI
 
 // Reuse the workshop's existing material batches, including the tile grids,
 // in the local frame of each range. The side gates face across the court.
-function frame(shop,x,n,angle){
+export function frame(shop,x,n,angle){
   const c=Math.cos(angle),s=Math.sin(angle)
   const pt=([a,b,z])=>[x+a*c-b*s,n+a*s+b*c,z]
   const quad=(mat,p,...args)=>shop.quad(mat,p.map(pt),...args)
@@ -181,7 +181,7 @@ function plaque({block,quad},x,n,h,w,gate){
 
 // Local origin below the ridge. The seven- and five-bay spacings are
 // proportional to the column centres in the Museum's frontal views.
-function roofKit(shop,scale){
+export function roofKit(shop,scale){
   // Keep the photographic silhouette but sample the small ridge figures
   // more sparsely than the 3.4 m figures of the main imperial hall.
   const sample=p=>p.filter((_,i)=>!(i%2)).map(r=>r.filter((_,i)=>!(i%2)))

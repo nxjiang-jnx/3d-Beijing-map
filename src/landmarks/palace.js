@@ -4,6 +4,18 @@ import {imperialHall} from './palaceRoofs.js'
 import {buildWuying} from './palaceWuying.js'
 import {buildCining} from './palaceCining.js'
 import {buildWenyuan} from './palaceWenyuan.js'
+import {buildFlanks} from './palaceFlanks.js'
+import {buildShoukang,shoukangTrees} from './palaceShoukang.js'
+import {buildXianruo,xianruoTrees} from './palaceXianruo.js'
+import {buildYangxin} from './palaceYangxin.js'
+import {buildDafotang} from './palaceDafotang.js'
+import {buildSideGates} from './palaceSideGates.js'
+import {buildWestRanges} from './palaceWestRanges.js'
+import {buildYude} from './palaceYude.js'
+import {buildNeiwu,neiwuTrees} from './palaceNeiwu.js'
+import {buildNingdao} from './palaceNingdao.js'
+import {buildWings} from './palaceWings.js'
+import {buildJunji} from './palaceJunji.js'
 import {palaceGround,threePlatforms,meridianGate,meridianDeck,balustrade} from './palaceCourts.js'
 
 // © OpenStreetMap contributors, ODbL. WGS84 outer masonry, ways 638176319,
@@ -142,14 +154,17 @@ export async function buildPalace(ctx) {
       const a=i+random()*4-2,b=j+random()*4-2
       if(!inside(a,b,p)||random()<.16)continue
       const r=2.2+random()*2.3,z=2.2+random()*2
+      // The wooded area outside the east wall stops at Ningdao Hall.
+      // The two courtyard crowns are placed separately below.
+      if(a>-257-r&&a<-185+r&&b>147-r&&b<179+r)continue
       planting.push([ox+c*a-s*b,.108,oz-s*a-c*b,z+r*1.94,r])
     }
   }
   // Canopy groups read from the June 2025 orthophoto in the palace frame.
   // The outer courts are deliberately unplanted. Individual stems are inferred.
   for(const [x,n,w,d] of [
-    [-254,440,44,103],[-274,470,21,89],[-198,499,17,28],
-    [-128,431,20,142],[-135,316,23,63],[-150,391,21,24],
+    [-198,499,17,28],
+    [-128,431,20,142],[-135,316,23,63],
     [-170,144,59,107],[-149,187,30,135],[-281,206,68,15],
     [-287,132,37,42],[-304,104,42,26],[-333,182,18,43],
     [146,404,44,90],[146,246,26,146],[169,296,20,47],
@@ -285,8 +300,7 @@ export async function buildPalace(ctx) {
   for(const k of sides){
     for(const [n,d] of [[43,60],[137,58],[218,64],[317,10],[427,148]])
       hall(107*k,n,15,d,0,10,1,gold,false)
-    for(const [n,w,d,h] of [[91,22,36,15],[281,27,62,22],[337,20,31,14],[565,15,31,13]])
-      hall(k*108,n,w,d,0,h,n===281?2:1)
+    hall(k*108,91,22,36,0,15)
     for(const n of [176,512])hall(k*109,n,19,19,0,18,2,gold,true,true)
     for(const x of [40,87])hall(k*x,176,22,13,0,10,1,gold,false)
     for(const [n,x] of [[176,63],[378,78],[514,78]]){
@@ -363,10 +377,8 @@ export async function buildPalace(ctx) {
     }
     hall(x,n,14,14,18,9.5,1,gold,true,true)
   }
-  for(const [x,n,v] of [[4,949,false],[366,132,true],[-360,132,true]]){
-    gate(x,n,52,25,10,v)
-    hall(x,n,v?23:43,v?43:23,10,20,2)
-  }
+  gate(4,949,52,25,10,false)
+  hall(4,949,43,23,10,20,2)
   meridianGate(shop)
   // Side galleries of Wufeng Lou are open on the inside. Their columns
   // line up with the underside of the long hipped roofs between pavilions.
@@ -393,8 +405,14 @@ export async function buildPalace(ctx) {
   buildWuying(shop,ways,skip)
   buildCining(shop,ways,skip)
   buildWenyuan(shop,ways,skip)
-  // Two mature crowns either side of the approach, visible in both dates.
-  for(const [a,b,h,r] of [[-230.7,168,8.5,5.3],[-207.5,168.6,7.6,4.8]])
+  buildFlanks(shop,ways)
+  for(const build of [buildShoukang,buildXianruo,buildYangxin,buildDafotang,buildSideGates,
+    buildWestRanges,buildYude,buildNeiwu,buildNingdao,buildWings,buildJunji])
+    for(const id of build(shop,ways))skip.add(id)
+  // Individually positioned canopy groups, including the Wu Ying approach.
+  for(const [a,b,h,r] of [[-230.7,168,8.5,5.3],[-207.5,168.6,7.6,4.8],
+    [-113.8,652,8,3.6],[-98.8,650.6,8.4,4.2],[-130.5,672,8.7,4.4],[-130.5,678,9.1,3.9],
+    ...shoukangTrees,...xianruoTrees,...neiwuTrees])
     planting.push([ox+c*a-s*b,.11,oz-s*a-c*b,h,r])
   for(const {id,t,p,x,n,w,d} of ways.values()){
     if(t.natural==='wood')garden(x,n,w,d,p,id)
@@ -436,16 +454,6 @@ export async function buildPalace(ctx) {
       hall(x,n-14,37,22,0,17)
       hall(x,n+16,37,18,0,14)
       hall(x,n+2,12,13,0,10,1,gold,false)
-      continue
-    }
-    if(id===40593163||id===40542466){
-      if(id===40593163){
-        for(const k of sides)hall(-286+k*21,638,8,56,0,8,1,0xb67c34,false)
-        hall(-286,670,50,9,0,9,1,0xb67c34,false)
-      }else{
-        hall(-176,337,9,58,0,7,1,slate,false)
-        for(const j of [314,345,362])hall(-162,j,26,10,0,7,1,slate,false)
-      }
       continue
     }
     if(Math.min(w,d)<2.8){
