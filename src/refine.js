@@ -1,5 +1,6 @@
 import {cityFile,readJSON} from './data.js'
 import {geo,xy} from './geometry.js'
+import {harnessPanel,variantButton} from './harness.js'
 
 function region(site,rings){
   const [x,z]=xy(site[3],site[4])
@@ -21,7 +22,7 @@ const ordinal=i=>String(i+1).padStart(2,'0')
 const limit=6
 // A landmark can replace several source faces, and one source face can
 // describe two connected halls. Keep this separate from the photo queue.
-// Keys are OSM ways except for the versioned Tian'anmen source tile.
+// A source without a way ID uses its version, tile and stable face index.
 const modeled=new Map([
   ['junji',[40605848,40605849,638807768,638807563]],
   ['youyi',[638590169]],['zuoyi',[638590140]],['ningdao',[40542455]],['huanzhang',[40542456]],
@@ -52,7 +53,11 @@ const modeled=new Map([
   ['yude',[40542457,650971293,40542542]],['hengshou',[40542458]],
   ['wuying',[43512262,40542454]],['wenyuan',[40478704]],
   ['cining',[40593735,40593737,40593738,40593739,40593741,40593742,40593743,40593744,650780269,650780270]],
-  ['taihe',[638449347]],['meridian',[638156366]],
+  ['taihe',[638449347,638449433]],['meridian',[638156366]],
+  ['zhonghe',['gardens7/-1_-1/641','gardens7/-1_-1/640']],
+  ['baoheNorth',[638467894]],['qianqingWay',[638807694,638981261]],
+  ['jiaotai',[638981229,638981206,638981215,638981227,638981228]],
+  ['kunning',[639012193,639012133,639012159,639012166]],
   ['palace',[638473398,638807674,638308745,638981317]],
   ['gate',['gardens7/0_0/864']],['duanmen',[25097188]],['theatre',[4974233]],
   ['xishiku',[442393124,654426433,654426434]],['wangfujing',[85902975]],
@@ -155,6 +160,7 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
     const state=scan?.updated?' · '+(manifest.packed?'快照':'更新')+' '+new Date(scan.updated).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}):''
     append(root,'p',count(total)+' 格 · 每格 512 × 512 米 · 已出图 '+count(rendered)+state,'scanNote')
     if(!band&&register)append(root,'p','本区已关联精修模型 '+count(reviewCount)+' 面 · 整格验收 0 / '+total,'modeled')
+    harnessPanel(root,manifest,readJSON)
     if(block<0){
       const list=append(root,'div','','blockList')
       b.blocks.slice(page*limit,(page+1)*limit).forEach((r,i)=>{
@@ -184,6 +190,7 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
       const r=b.blocks[block],title=blockTitle(id,r)
       const focus=button(root,title+'　定位此格 ↗',()=>locate(r[6],r[7],850,title,b.name,id),'back')
       focus.title='每格按本区复核顺序编号'
+      variantButton(root,manifest,id,locate,r[6],r[7])
       if(rows)append(root,'p','本格 '+count(rows.length)+' 个源建筑面，已有 '+count(rows.filter(updated).length)+' 面关联精修模型。格号表示本区复核顺序。')
       if(!rows||rows.length!==b.blocks[block][2]){
         append(root,'p','逐栋清单待同步，请稍后再查。')

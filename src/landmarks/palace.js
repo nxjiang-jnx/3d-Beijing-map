@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import {workshop} from './palaceSurface.js'
+import {innerDeck} from './palaceInnerDeck.js'
 import {imperialHall} from './palaceRoofs.js'
 import {buildWuying} from './palaceWuying.js'
 import {buildCining} from './palaceCining.js'
@@ -281,19 +282,6 @@ export async function buildPalace(ctx) {
       roof(x,n,w*scale,d*scale,z,layer, col,detail,spire&&top)
     }
   }
-  function terrace(x,n,w,d,y,h){
-    box(x,n,w,d,y,h,stone)
-    box(x,n,w+.3,d+.3,y+h-.26,.26,marble)
-    for(const k of sides){
-      box(x+k*(w/2-.4),n,.27,d,h+y,.8,marble)
-      for(let i=0;i<=d/3;i++)box(x+k*(w/2-.4),n-d/2+3*i,.42,.42,h+y,1.23,marble)
-      const span=(w-27)/2
-      if(span>0)for(const l of sides){
-        box(x+l*(span/2+13.5),n+k*(d/2-.4),span,.27,h+y,.8,marble)
-        for(let i=0;i<span/3;i++)box(x+l*(14+i*3),n+k*(d/2-.4),.42,.42,h+y,1.23,marble)
-      }
-    }
-  }
   threePlatforms(shop)
   // Palace Museum architectural catalogue, no. 236465. The measured height
   // includes the 3.4 m high chiwen, and 8.13 m of marble beneath the hall.
@@ -346,20 +334,6 @@ export async function buildPalace(ctx) {
       balustrade(shop,[cursor,v,h],[x+w/2,v,h])
     }
   }
-  terrace(2,744,52,100,0,2.8)
-  terrace(2,683,46,22,0,2.8)
-  // The raised walk 638807607 rises continuously to the Qianqing terrace.
-  for(const k of sides){
-    const a=[.61+k*4.19,617.4,1.5],b=[1.55+k*4.19,672.25,2.8]
-    shop.quad('base',[[a[0],a[1],0],[b[0],b[1],0],b,a],0xe4ded2,'building',8)
-    balustrade(shop,a,b)
-  }
-  shop.quad('path',[[-3.58,617.4,1.5],[4.8,617.4,1.5],[5.74,672.25,2.8],[-2.64,672.25,2.8]],0xebe7df,'building',6,49)
-  // Catalogue no. 236472 specifies over 20 m *to the ridge*, excluding
-  // the terrace. The final fraction and ridge-end projection are estimated.
-  imperialHall(shop,1.92,707.58,52,28,2.8,21.15,'qianqing')
-  imperialHall(shop,2,745,22,22,2.8,13,'spire')
-  imperialHall(shop,2.7,777,50,24,2.8,16.4,'kunning')
   // Four corner towers have cross-shaped roofs over a shared square bastion.
   for(const [x,n] of [[-361,11],[364,15],[-356,945],[367,949]]){
     box(x,n,29,29,0,10,cinnabar,'wall')
@@ -397,6 +371,7 @@ export async function buildPalace(ctx) {
   const skip=new Set([638156366,40343947,40343948,638741722,638449347,638473398,638467894,
     638981317,638981229,639012193,638807674,638807694,638981261,639012133,
     156145604,156145763,156146468,156146621,638807748,638807749])
+  for(const id of innerDeck(shop,ways,roof))skip.add(id)
   buildWuying(shop,ways,skip)
   buildCining(shop,ways,skip)
   buildWenyuan(shop,ways,skip)

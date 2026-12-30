@@ -1,4 +1,4 @@
-// tools/pack_city.py writes a gzip member containing BJC1, two signed
+// tools/deploy/pack_city.py writes a gzip member containing BJC1, two signed
 // tile indices, JSON length and tree count (little-endian 32-bit words).
 // The JSON retains everything except survey.t and survey.planting.
 const utf8 = new TextDecoder('utf-8', {fatal:true})

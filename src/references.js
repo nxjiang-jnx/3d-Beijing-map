@@ -10,6 +10,11 @@ const museum=(label,id)=>['故宫博物院 · '+label,'https://www.dpm.org.cn/ex
 const osm=(label,id)=>[label+' · OSM','https://www.openstreetmap.org/way/'+id]
 const commons=(label,file)=>[label+' · 实拍','https://commons.wikimedia.org/wiki/File:'+file]
 const refs={
+  zhonghe:['中和殿攒尖顶居工字形台基中央。两处原始面采用地图关系组，按底库版本、切片和面序号定位。栏杆与石作局部尺寸为估算。',wiki('中和殿'),['中和殿 · OSM','https://www.openstreetmap.org/relation/8854349'],['工字台 · OSM','https://www.openstreetmap.org/relation/8854306']],
+  baoheNorth:['从北面看保和殿与连续三层台阶。北阶按石台处理，栏杆间距和坡度按轮廓推算。',wiki('保和殿'),osm('北阶',638467894)],
+  qianqingWay:['乾清门北侧高台甬路连至乾清宫月台。依据故宫图录布置四座香炉，南面两梯和东西踏跺对齐各自轮廓。栏板、踏步数与香炉细部为推算。',museum('乾清门',236473),museum('乾清宫',236472),osm('御路',638807694),osm('月台',638981261)],
+  jiaotai:['后三宫共用约 2 米高的工字形台基。交泰殿四面明间各四扇隔扇门，南面次间槛窗。东西踏跺两旁各有五间小房。门扇角度、小房檐高和墙顶装饰为推算。',museum('交泰殿',236467),wiki('交泰殿'),osm('交泰殿',638981229),osm('东阶',638981192),osm('西阶',638981193)],
+  kunning:['坤宁宫面阔九间、进深三间。南面东次间双扇板门，其余窗按直棂吊搭窗表现。北阶和东西暖殿围墙按地图定位，北窗、五金与屋顶高度为推算。',wiki('坤宁宫'),osm('坤宁宫',639012193),osm('北阶',639012133),osm('西侧围墙',639012166)],
   baoyun:['故宫记录北楼每层 376.8 平方米，东西楼各 118.2 平方米。三楼均有两层和半地下室。按实拍分设白色连廊、入口雨棚、石匾山花和侧楼双向台阶。檐高、背面开窗、石雕与咸安门木构为推算。',['故宫博物院 · 修缮记录','https://www.dpm.org.cn/classify_detail/180962.html'],['北楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/60278.jpg'],['侧楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/60282.jpg'],museum('咸安宫',236576),osm('宝蕴楼',40586549),osm('咸安门',40542452)],
   fanglue:['旧图的方略馆等轮廓与现状有出入。按故宫公布的工字形布局及夏冬两季影像合并旧面，保留两排长屋脊、中部连接和南侧突出部。开间、铺装和高度含估计。',['故宫博物院 · 北区改造','https://www.dpm.org.cn/classify_detail/236625.html'],osm('旧图轮廓',40586556)],
   westOffices:['内金水河西岸的灰顶院落、北侧折角浅屋面及窄条房按两期正射定位。旧图与现状不完全一致，沿河屋高、开间及门向为推算，建筑用途待核。',osm('北房',40586551),osm('西北院',650787467),osm('北条房',650787466),museum('咸安宫旧址',236576)],

@@ -193,11 +193,12 @@ function plaque(shop,pt,key,y,b,w,h){
 // is deliberately independent of the door modules and of the tile pitch.
 export function imperialHall(shop,x,n,w,d,z,height,style){
   const {quad,drum,block}=shop
-  const main=style==='taihe',gate=style==='meridian',small=style==='pavilion'||style==='spire'
+  const jiaotai=style==='jiaotai',kunning=style==='kunning'
+  const main=style==='taihe',gate=style==='meridian',small=style==='pavilion'||style==='spire'||jiaotai
   const inner=style==='qianqingmen',gable=inner||style==='gate'||style==='baohe'
-  const single=style==='spire'||inner,detail=main?2:gate?1:0
+  const single=style==='spire'||jiaotai||inner,detail=main?2:gate?1:0
   // Catalogue no. 236439 counts four bays in depth at Taihemen.
-  const count=main?11:small?3:inner?5:9,depth=small||inner?3:style==='gate'?4:5
+  const count=main?11:small?3:inner?5:9,depth=small||inner||kunning?3:style==='gate'?4:5
   const overhang=main?2.78:gate?2.55:1.85
   const W=gate?60.05:w-overhang*2,D=gate?25:d-overhang*2,retreat=small?2.1:3.76
   const eave=main?9.62:gate?8.2:height*(single?.51:.37)
@@ -246,7 +247,89 @@ export function imperialHall(shop,x,n,w,d,z,height,style){
       drum('plain',a,b,z+step+.23,r*1.4,r*1.17,.14,0xc7c0af,'building',12)
       drum('column',a,b,z+step+.37,r,r*.942,top-z-step-.32,color,'building',detail?18:10)
       drum('cuff',a,b,top-.12,r*.99,r*1.1,truss*.59,0xffffff,'building',detail?18:10)
-      if(passage&&axial&&Math.abs(i-Math.floor(bays/2))<=1){
+      // https://www.dpm.org.cn/explore/building/236467.html
+      // Four central leaves on each face of Jiaotai. Only the two
+      // southern flanks have sill windows. Keep the other six solid.
+      if(jiaotai&&!front&&i!==1){
+        panel('plaster',Math.max(-wide,l),Math.min(wide,t),wallPos+.08,z+step+.45,
+          eave-step-.45,0xe0aaa0,.24)
+      }else if(jiaotai||(kunning&&axial&&i>0&&i<bays-1)){
+        // https://zh.wikipedia.org/wiki/坤宁宫#建筑
+        // Both end bays are passages. Looking north, the
+        // sixth bay is east of centre. The rear sash layout is inferred.
+        const screen=jiaotai&&i===1,boards=kunning&&front&&i===5
+        const start=Math.max(-wide,l)+.15,end=Math.min(wide,t)-.15,span=end-start
+        const centre=(start+end)/2,floor=z+step,head=floor+.825*doorH,cap=floor+doorH
+        const wood=0x862c22,gilt=0xc99146
+        const rail=(u,y,width,H,v=.19)=>local(pt,u,wallPos+v,y,width,.22,H,'plain',wood)
+        for(const u of [start,end])rail(u,floor,.18,doorH)
+        rail(centre,cap-.07,span,.14)
+        if(screen||boards){
+          panel('plain',start,end,wallPos+.09,floor,doorH,0x201514)
+          local(pt,centre,wallPos+.24,floor,span,.49,.13,'base',0xd7c7af)
+          rail(centre,head-.03,span,.14)
+          panel(boards?'tieLower':'lattice',start,end,wallPos+.15,head+.06,cap-head-.1,
+            0xf4ded0,boards?1:4)
+          if(screen){
+            // The paired central leaves turn clear of a stationary transom.
+            // Hinge angles, carved relief and joinery dimensions are fitted.
+            const width=span/4,base=floor+.14,H=head-base-.04
+            for(let j=0;j<4;j++){
+              const low=start+width*j,high=low+width
+              const angle=j===1?.98:j===2?-.98:0,pivot=j===2?high:low
+              const c=Math.cos(angle),s=Math.sin(angle)
+              // Hinge at the outer moulding to clear the adjacent leaf.
+              const turn=(u,v,y)=>pt(pivot+(u-pivot)*c-(v-.1)*s,wallPos+.28+(u-pivot)*s+(v-.1)*c,y)
+              leaf(shop,turn,low,high,0,base,H,true)
+              for(const u of [low,high]){
+                const edge=(v,h)=>turn(u,v,base+h)
+                quad('plain',[edge(0,0),edge(.09,0),edge(.09,H),edge(0,H)],wood,'building')
+              }
+            }
+          }else{
+            // Cinnabar plank leaves, centre joint and paired bronze pulls.
+            for(const k of signs){
+              const u=centre+k*span/4
+              local(pt,u,wallPos+.17,floor+.14,span/2-.026,.13,head-floor-.18,'column',0xeec2a8)
+              for(let j=-2;j<=2;j++){
+                const seam=u+j*span/12
+                panel('plain',seam-.007,seam+.007,wallPos+.24,floor+.15,head-floor-.2,0x69241d)
+              }
+              const knob=centre+k*.22,y=floor+doorH*.4
+              const ring=(a,r)=>pt(knob+Math.sin(a)*r,wallPos+.31,y-.12+Math.cos(a)*r)
+              for(let j=0;j<16;j++){
+                const a=tau*j/16,b=tau*(j+1)/16
+                quad('plain',[ring(a,.085),ring(b,.085),ring(b,.114),ring(a,.114)],gilt,'building')
+              }
+              local(pt,knob,wallPos+.265,y-.05,.14,.12,.12,'plain',gilt)
+            }
+          }
+        }else{
+          const sill=floor+.295*doorH
+          panel('plaster',start,end,wallPos+.085,floor+.38,sill-floor-.38,0xe1a592,.3)
+          rail(centre,sill-.09,span+.1,.14,.23)
+          if(jiaotai){
+            panel('lattice',start,end,wallPos+.14,sill,head-sill,0xffffff,4)
+            panel('lattice',start,end,wallPos+.15,head,cap-head,0xeadbd0,4)
+            for(let j=1;j<4;j++)rail(start+span*j/4,sill,.1,doorH*.705)
+            rail(centre,head-.05,span,.13)
+            panel('plain',start,end,wallPos+.31,head,.027,gilt)
+          }else{
+            // Two stacked, separately framed 吊搭窗 sashes. Straight bars
+            // stand forward of the paper and the upper sash overlaps the lower.
+            const joint=sill+(cap-sill)*.47,bars=Math.round(span/.145)
+            for(const [low,high,v] of [[sill,joint,.14],[joint,cap,.195]]){
+              panel('plain',start,end,wallPos+v,low,high-low,0x716762)
+              for(let j=1;j<bars;j++){
+                const u=start+j*span/bars
+                local(pt,u,wallPos+v+.032,low,.047,.06,high-low,'plain',0x913427)
+              }
+            }
+            rail(centre,joint-.06,span,.14,.22)
+            rail(centre,sill,.105,cap-sill,.235)
+          }
+        }
+      }else if(passage&&axial&&Math.abs(i-Math.floor(bays/2))<=1){
         const a=i===Math.floor(bays/2)?2.24:1.8
         const y=z+step+doorH*.81
         panel('tie',mid-a,mid+a,wallPos+.12,y,doorH*.19)
@@ -298,8 +381,9 @@ export function imperialHall(shop,x,n,w,d,z,height,style){
     if(single)continue
     const b=outer-retreat+.91,len=span-2*retreat+1.8
     const y=z+eave+(upper-eave)*.376,space=z+upper-y
-    panel('tie',-len/2,len/2,b,y,space*.523,0xffffff,bays-2)
-    panel('dougong',-len/2,len/2,b+.06,y+space*.523,space*.477,0xfffaf5,(bays-2)*1.5)
+    const repeats=kunning&&!axial?3:bays-2
+    panel('tie',-len/2,len/2,b,y,space*.523,0xffffff,repeats)
+    panel('dougong',-len/2,len/2,b+.06,y+space*.523,space*.477,0xfffaf5,repeats*1.5)
     if(detail)for(let j=0;j<=(bays-2)*5;j++){
       const u=len*(j/((bays-2)*5)-.5)
       local(pt,u,b+.13,y+space*.61,.34,.19,.35,'dougong',0xfffbf5)

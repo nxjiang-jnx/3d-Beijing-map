@@ -3,7 +3,7 @@ import {gateArchitecture} from './gateArchitecture.js'
 import {gatePaving} from './gatePaving.js'
 
 // The south face uses rectified photographic measurements and materials.
-// Source, licensing and transformation details in tools/gate.py and
+// Source, licensing and transformation details in tools/assets/gate.py and
 // /data/gate/credits.txt. Positions below are in squareKit's local metres.
 const sides = [-1, 1]
 const white = 0xddd2ba, brass = 0xc49451

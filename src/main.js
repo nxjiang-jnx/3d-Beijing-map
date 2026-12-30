@@ -30,6 +30,7 @@ import {buildRUC,rucBounds} from './landmarks/ruc.js'
 import {buildImperialWest,imperialWestBounds} from './landmarks/imperialWest.js'
 import {buildArchive,buildDacheng,archiveBounds,dachengBounds} from './landmarks/historicHalls.js'
 import {cityFile,readJSON} from './data.js'
+import {variantPreview} from './harness.js'
 import {buildNorth,northBounds} from './landmarks/north.js'
 import {interfaceFor, sites} from './ui.js'
 import {streamLandmarks} from './streamLandmarks.js'
@@ -86,6 +87,7 @@ const outlines=new Map()
 const boundaryInk=new T.LineBasicMaterial({color:0xffdf7a,transparent:true,opacity:.94,depthTest:false,depthWrite:false})
 let month='06',showOutlines=false
 let manifest, ui, mode='model', focus, loaded=false, refreshTimer, angle,landmarks
+let clearVariants
 let frameId=0,moving=false,readyRevision=-1
 let focusPainted=false,firstRevision=-1,markPainted
 const painted=new Promise(resolve=>{markPainted=resolve})
@@ -391,6 +393,7 @@ function refresh(){
 }
 
 function go(id,immediate=false){
+  clearVariants?.()
   const [name,area,ring,lon,lat,d,bearing,pitch,y=0]=sites[id]
   const [x,z]=xy(lon,lat)
   const target=new T.Vector3(x,mode==='photo'?0:y,z)
@@ -462,6 +465,7 @@ $('outlines').onclick=()=>{
 function switchMode(value){
   if(value==='photo' && manifest.packed)return
   if(value===mode)return
+  clearVariants?.()
   flying=false
   flight++
   const d=orbit.getDistance()
@@ -549,6 +553,13 @@ async function init(){
   const materials=initSurfaces(invalidate,painted).catch(error=>console.warn('Material unavailable',error))
   const [data,rings]=await metadata
   manifest=data
+  if(!manifest.packed){
+    const variants=new T.Group()
+    variants.name='屋脊候选预览'
+    variants.visible=false
+    scene.add(variants)
+    clearVariants=variantPreview(variants,T,manifest,readJSON,invalidate)
+  }
   $('loading').textContent='正在组装地标与街区'
   const catalog=[
     [buildPalace,[palaceBounds]],[buildSquare,squareBounds],[buildParks,parkBounds],
