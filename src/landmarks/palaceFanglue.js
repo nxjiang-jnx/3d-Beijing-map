@@ -208,6 +208,16 @@ function lowRun(g,w,d,h){
 }
 
 function westService(shop,ways,ids){
+  // The two 2025 surveys show a small hardstand directly west of the
+  // channel. Car positions change. Only the ground and bay edges persist.
+  const lot=frame(shop,-318.58,303.41,-.015)
+  lot.block('slab',0,0,.096,18.86,29.61,0,0xc5bfb4,G,3.24)
+  for(const side of signs){
+    for(let i=-5;i<=5;i++){
+      const n=i*2.57
+      lot.block('plain',side*6.81,n,.113,4.84,.073,0,0xd8d3bd,P)
+    }
+  }
   const long=ways.get(650787466)
   if(long){
     range(frame(shop,long.x,long.n,-.016),25.29,5.57,7,[1,5],3.17,1.33)

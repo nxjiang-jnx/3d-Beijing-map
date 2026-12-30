@@ -5,6 +5,26 @@ import {imperialHall} from './palaceRoofs.js'
 import {buildWuying} from './palaceWuying.js'
 import {buildCining} from './palaceCining.js'
 import {buildWenyuan} from './palaceWenyuan.js'
+import {buildWenyuanBridge} from './palaceWenyuanBridge.js'
+import {buildJiuqing} from './palaceJiuqing.js'
+import {buildHuangjimen} from './palaceHuangjimen.js'
+import {buildWestGarden,westGardenTrees} from './shejiWestGarden.js'
+import {buildNansansuo} from './palaceNansansuo.js'
+import {buildNingshou} from './palaceNingshou.js'
+import {buildChangyin} from './palaceChangyin.js'
+import {buildNingGarden,ningGardenTrees} from './palaceNingGarden.js'
+import {buildNingWings} from './palaceNingWings.js'
+import {buildEastStores,eastStoresTrees} from './palaceEastStores.js'
+import {buildWenhua,wenhuaTrees} from './palaceWenhua.js'
+import {buildFengxian,fengxianTrees} from './palaceFengxian.js'
+import {buildNorthStreet,northStreetTrees} from './palaceNorthStreet.js'
+import {buildYanxi,yanxiTrees} from './palaceYanxi.js'
+import {buildEastMoat,eastMoatTrees} from './eastMoat.js'
+import {buildEastMoatSouth,eastMoatSouthTrees} from './eastMoatSouth.js'
+import {buildChuanxin,chuanxinTrees} from './palaceChuanxin.js'
+import {buildZhaiYuqing,zhaiYuqingTrees} from './palaceZhaiYuqing.js'
+import {buildJianting} from './palaceJianting.js'
+import {buildNanStreet,nanStreetTrees} from './nanStreet.js'
 import {buildFlanks} from './palaceFlanks.js'
 import {buildShoukang,shoukangTrees} from './palaceShoukang.js'
 import {buildXianruo,xianruoTrees} from './palaceXianruo.js'
@@ -17,7 +37,7 @@ import {buildNeiwu,neiwuTrees} from './palaceNeiwu.js'
 import {buildNingdao} from './palaceNingdao.js'
 import {buildWings} from './palaceWings.js'
 import {buildJunji} from './palaceJunji.js'
-import {buildMiddleGates,buildFrontGates} from './palaceMiddleGates.js'
+import {buildMiddleGates,buildFrontGates,buildForecourt} from './palaceMiddleGates.js'
 import {buildMaoqin} from './palaceMaoqin.js'
 import {buildKitchens} from './palaceKitchens.js'
 import {buildWestCourts} from './palaceWestCourts.js'
@@ -25,6 +45,27 @@ import {buildNanShufang} from './palaceNanShufang.js'
 import {buildYuehua} from './palaceYuehua.js'
 import {buildFanglue} from './palaceFanglue.js'
 import {buildBaoyun} from './palaceBaoyun.js'
+import {buildWestMoat,moatTrees} from './westMoat.js'
+import {buildFuyouRear,fuyouRearTrees} from './fuyouRear.js'
+import {buildWestWall} from './palaceWestWall.js'
+import {buildInnerLanes} from './palaceInnerLanes.js'
+import {buildGardenEast} from './palaceGardenEast.js'
+import {buildChonglou} from './palaceChonglou.js'
+import {buildDuanning} from './palaceDuanning.js'
+import {buildWestInfill} from './palaceWestInfill.js'
+import {buildXiehe} from './palaceXiehe.js'
+import {buildNanxun} from './palaceNanxun.js'
+import {buildSheji,shejiTrees} from './sheji.js'
+import {buildShejiConcert,concertTrees} from './shejiConcert.js'
+import {buildTaimiao,taimiaoTrees} from './taimiao.js'
+import {buildRamparts} from './palaceRamparts.js'
+import {buildTurrets} from './palaceTurrets.js'
+import {buildTurretHouses} from './turretHouses.js'
+import {buildShenwu} from './palaceShenwu.js'
+import {northDeck,bridgeEnd,deckTrees,exposedDrain} from './moatCrossings.js'
+import {buildChaofang} from './palaceChaofang.js'
+import {buildShejiCourts,shejiCourtTrees} from './shejiCourts.js'
+import {buildWestMoatSouth,southMoatTrees} from './westMoatSouth.js'
 import {palaceGround,threePlatforms,meridianGate,meridianDeck,balustrade} from './palaceCourts.js'
 
 import {palaceBounds} from './palaceBounds.js'
@@ -63,12 +104,14 @@ export async function buildPalace(ctx) {
   const perimeter=palaceBounds.map(p=>local(...p))
   palaceGround(shop,perimeter)
   const ways=new Map(), nodes=new Map(), elements=ctx.osm?.elements||[]
+  const approaches=new Set([638170121,638170124,42740572,42740569,638741716,638741717])
   for(const v of elements) if(v.type==='node')nodes.set(v.id,local(v.lon,v.lat))
   for(const v of elements) if(v.type==='way') {
     const p=v.nodes.map(k=>nodes.get(k)).filter(Boolean)
     if(p.length<2)continue
     const b=extent(p), [x,n]=centre(b)
-    if(inside(x,n,perimeter))ways.set(v.id,{id:v.id,t:v.tags||{},p,x,n,w:b[2],d:b[3]})
+    if(inside(x,n,perimeter)||approaches.has(v.id))
+      ways.set(v.id,{id:v.id,t:v.tags||{},p,x,n,w:b[2],d:b[3],nodes:v.nodes})
   }
 
   // The small ranges and belt walls share the measured glaze and stucco.
@@ -123,32 +166,6 @@ export async function buildPalace(ctx) {
       else face(kind,col,a,b,upper)
     }
   }
-  // Open the vaulted passages all the way through each platform.
-  function gate(x,n,w,d,h,vertical=false){
-    const pt=(a,b,z)=>vertical?[x-b,n+a,z]:[x+a,n+b,z]
-    const block=(a,width,y,height,col)=>{
-      const [u,v]=pt(a,0,0)
-      box(u,v,vertical?d:width,vertical?width:d,y,height,col,'wall')
-    }
-    const arches=[-11,0,11]
-    let cursor=-w/2
-    for(const centre of arches){
-      const r=centre===0?3.6:2.8, level=h*.32
-      const a=centre-r,b=centre+r
-      block((cursor+a)/2,a-cursor,0,h,cinnabar)
-      block(centre,2*r,level+r+.1,h-level-r-.1,cinnabar)
-      for(let i=0;i<12;i++){
-        const edge=(j,k)=>pt(centre-r*Math.cos(j*Math.PI/12),d*k/2,level+r*Math.sin(j*Math.PI/12))
-        const bearing=(j,k)=>pt(centre-r*Math.cos(j*Math.PI/12),d*k/2,level+r+.1)
-        face('wall',wood,edge(i,-1),edge(i,1),edge(i+1,1),edge(i+1,-1))
-        face('wall',cinnabar,edge(i,-1),edge(i+1,-1),bearing(i+1,-1),bearing(i,-1))
-        face('wall',cinnabar,edge(i+1,1),edge(i,1),bearing(i,1),bearing(i+1,1))
-      }
-      cursor=b
-    }
-    block((cursor+w/2)/2,w/2-cursor,0,h,cinnabar)
-    box(x,n,vertical?d+.6:w+.6,vertical?w+.6:d+.6,h-.36,.36,slate,'wall')
-  }
   function garden(x,n,w,d,p,id){
     // Seeded spacing within mapped planting beds. OSM does not give crown size.
     shop.horizontal('slab',p,.102+(Math.abs(id)%31)*.00005,0x819762,'ground',2.5,2.6)
@@ -161,7 +178,11 @@ export async function buildPalace(ctx) {
       // The wooded area outside the east wall stops at Ningdao Hall.
       // The two courtyard crowns are placed separately below.
       if(a>-257-r&&a<-185+r&&b>147-r&&b<179+r)continue
+      if(a>-191-r&&a<-185+r&&b>176-r&&b<200+r)continue
       if(a>-312-r&&a<-288+r&&b>141-r&&b<158+r)continue
+      // The mapped grove spans the paving outside Nanxun's east wicket.
+      // Leave the entrance walk clear, keeping the neighbouring crowns.
+      if(id===41659558&&a>-268&&a<-258&&b>75&&b<83)continue
       planting.push([ox+c*a-s*b,.108,oz-s*a-c*b,z+r*1.94,r])
     }
   }
@@ -179,7 +200,6 @@ export async function buildPalace(ctx) {
     [-21,853,27,46],[21,853,26,53],[-33,888,22,22],
     [45,884,14,29],[-52,844,22,20],[-174,783,19,25],
     [-279,845,44,31],[-264,875,21,40],[-205,862,32,18],
-    [262,755,28,65],[256,830,22,41],[327,875,19,39],
     [138,928,157,13],[-97,928,112,10],[-340,877,18,55]
   ])garden(x,n,w,d,rect(x,n,w,d),x*77+n)
   function marbleBridge(x,n,w,d){
@@ -288,13 +308,6 @@ export async function buildPalace(ctx) {
   imperialHall(shop,1.4,390.6,69.52,42.74,8.13,26.92,'taihe')
   imperialHall(shop,1.8,455,27.7,27.7,8.13,19.5,'spire')
   imperialHall(shop,2.74,513.83,54,28.3,8.13,21.37,'baohe')
-  // Gates and galleries around the first two courtyards.
-  for(const k of sides){
-    for(const [n,d] of [[43,60],[137,58],[218,64],[317,10]])
-      hall(107*k,n,15,d,0,10,1,gold,false)
-    hall(k*108,91,22,36,0,15)
-    for(const n of [176,512])hall(k*109,n,19,19,0,18,2,gold,true,true)
-  }
   // Stair widths and runs use the individual mapped approaches, not the
   // combined gatehouse polygon (OSM 638308745 and 638807674).
   for(const [x,n,w,d,h,H,style,front,rear] of [
@@ -334,19 +347,7 @@ export async function buildPalace(ctx) {
       balustrade(shop,[cursor,v,h],[x+w/2,v,h])
     }
   }
-  // Four corner towers have cross-shaped roofs over a shared square bastion.
-  for(const [x,n] of [[-361,11],[364,15],[-356,945],[367,949]]){
-    box(x,n,29,29,0,10,cinnabar,'wall')
-    box(x,n,29.5,29.5,9.5,.8,slate,'wall')
-    hall(x,n,18,18,10.3,11,1)
-    for(const k of sides){
-      hall(x+7*k,n,9,10,10.3,8,1,gold,false)
-      hall(x,n+7*k,10,9,10.3,8,1,gold,false)
-    }
-    hall(x,n,14,14,18,9.5,1,gold,true,true)
-  }
-  gate(4,949,52,25,10,false)
-  hall(4,949,43,23,10,20,2)
+  northDeck(shop)
   meridianGate(shop)
   // Side galleries of Wufeng Lou are open on the inside. Their columns
   // line up with the underside of the long hipped roofs between pavilions.
@@ -368,18 +369,37 @@ export async function buildPalace(ctx) {
     roof(x,-31,12.56,62.4,deck+5.19,4.04,gold,true)
   }
   // 638467894 is the north apron of Baohe, included in threePlatforms.
-  const skip=new Set([638156366,40343947,40343948,638741722,638449347,638473398,638467894,
+  const skip=new Set([638156366,40343947,40343948,638449347,638473398,638467894,
     638981317,638981229,639012193,638807674,638807694,638981261,639012133,
-    156145604,156145763,156146468,156146621,638807748,638807749])
+    // The old short roof at the south edge of the parking area is not
+    // discernible in either 2025 survey. Do not generate a palace hall.
+    638807748,638807749,650788160])
   for(const id of innerDeck(shop,ways,roof))skip.add(id)
   buildWuying(shop,ways,skip)
   buildCining(shop,ways,skip)
   buildWenyuan(shop,ways,skip)
+  buildWenyuanBridge(shop,ways)
   buildFlanks(shop,ways)
+  buildWestMoat(shop)
+  buildFuyouRear(shop)
+  buildSheji(shop)
+  buildShejiConcert(shop)
+  buildTaimiao(shop)
+  buildShejiCourts(shop)
+  buildWestGarden(shop)
+  buildWestMoatSouth(shop)
+  buildEastMoat(shop)
+  for(const id of buildEastMoatSouth(shop))skip.add(id)
+  buildNanStreet(shop)
+  buildTurretHouses(shop)
   for(const build of [buildShoukang,buildXianruo,buildYangxin,buildDafotang,buildSideGates,
     buildWestRanges,buildYude,buildNeiwu,buildNingdao,buildWings,buildJunji,
     buildMiddleGates,buildKitchens,buildWestCourts,buildNanShufang,buildYuehua,buildFanglue,
-    buildBaoyun,buildFrontGates,buildMaoqin])
+    buildBaoyun,buildFrontGates,buildMaoqin,buildWestWall,buildInnerLanes,buildGardenEast,
+    buildChonglou,buildDuanning,buildWestInfill,buildXiehe,buildNanxun,buildForecourt,buildRamparts,
+    buildTurrets,buildChaofang,buildShenwu,buildWenhua,buildFengxian,buildNorthStreet,buildChuanxin,
+    buildZhaiYuqing,buildJianting,buildJiuqing,buildHuangjimen,buildNingshou,buildChangyin,
+    buildYanxi,buildNansansuo,buildEastStores,buildNingGarden,buildNingWings])
     for(const id of build(shop,ways))skip.add(id)
   // Individually positioned canopy groups, including the Wu Ying approach.
   for(const [a,b,h,r] of [[-230.7,168,8.5,5.3],[-207.5,168.6,7.6,4.8],
@@ -390,13 +410,19 @@ export async function buildPalace(ctx) {
     [-282.3,235.3,8.1,3.8],[-280.8,219.7,7.5,3.1],[-268.7,246.4,9.3,4.7],
     [-261.2,243.8,8.6,3.9],[-251,242.4,9.2,4.2],[-240.1,242.7,8.3,3.8],
     [-229.7,242.6,8.5,4.3],[-216.9,242.2,7.8,3.5],[-207,242.1,8.4,3.6],[-191.3,241.7,8.7,4.1],
-    ...shoukangTrees,...xianruoTrees,...neiwuTrees])
+    ...shoukangTrees,...xianruoTrees,...neiwuTrees,...moatTrees,...fuyouRearTrees,...shejiTrees,
+    ...shejiCourtTrees,...southMoatTrees,...deckTrees,...nanStreetTrees,...wenhuaTrees,...chuanxinTrees,
+    ...zhaiYuqingTrees,...fengxianTrees,...northStreetTrees,...yanxiTrees,...eastMoatTrees,
+    ...eastStoresTrees,...westGardenTrees,...eastMoatSouthTrees,...concertTrees,...ningGardenTrees,...taimiaoTrees])
     planting.push([ox+c*a-s*b,.11,oz-s*a-c*b,h,r])
-  for(const {id,t,p,x,n,w,d} of ways.values()){
+  for(const {id,t,p,x,n,w,d,nodes:refs} of ways.values()){
+    // The rectangular pond and the stone bridge share a single frame.
+    if((id===685378542||id===41657452)&&
+      ways.has(41657452)&&ways.has(685378542))continue
     if(t.natural==='wood')garden(x,n,w,d,p,id)
     // Centreline-only reaches of the Inner Golden Water River. Keep the
     // narrower widths where it threads behind the palace compounds.
-    if(t.waterway==='drain' && ![40422109,40422113,40437997,41657457,41657459,638204007,649967254].includes(id)){
+    if(exposedDrain(id,t)){
       const width=x < -260 ? 5.4 : 4.8
       for(let i=1;i<p.length;i++){
         line(p[i-1],p[i],width+1.2,.12,0,stone,'bridge')
@@ -405,8 +431,12 @@ export async function buildPalace(ctx) {
       }
     }
     if(t.natural==='water'){
-      prism(p,0,.18,0x3e6964,'water')
-      for(let i=1;i<p.length;i++)line(p[i-1],p[i],.6,.16,.31,stone,'bridge')
+      const moat=id===4845030
+      if(!moat)prism(p,0,.18,0x3e6964,'water')
+      for(let i=1;i<p.length;i++){
+        if(moat&&bridgeEnd(refs[i-1],refs[i]))continue
+        line(p[i-1],p[i],.6,moat?.029:.16,moat?.441:.31,stone,'bridge')
+      }
     }
     if(t.man_made==='bridge'){
       if(t.name==='内金水桥')marbleBridge(x,n,w,d)
@@ -426,12 +456,6 @@ export async function buildPalace(ctx) {
       const sign=Math.sign(x)
       hall(x,n+Math.sign(n-700)*(d/2-5.5),w,11,0,9,1,gold,false)
       hall(x+sign*(w/2-5.5),n-Math.sign(n-700)*5.5,11,d-11,0,8,1,gold,false)
-      continue
-    }
-    if(id===43519304){
-      hall(x,n-14,37,22,0,17)
-      hall(x,n+16,37,18,0,14)
-      hall(x,n+2,12,13,0,10,1,gold,false)
       continue
     }
     if(Math.min(w,d)<2.8){

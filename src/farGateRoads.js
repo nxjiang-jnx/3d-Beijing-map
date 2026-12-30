@@ -22,6 +22,17 @@ export function farGateRoads(key,data){
   const r=data.r.map(record=>{
     const [width,v]=record
     const a=v[0]+','+v[1],b=v.at(-3)+','+v.at(-2)
+    if(key==='-1_-1'){
+      // A 48 m paved square straddles the moat here. Flatten the two
+      // connected approaches as well as the embedded service centreline.
+      const isEnd=p=>p==='-205,-8009'||p==='-224,-8548'
+      if(isEnd(a)&&isEnd(b)&&a!==b)return [48.28,[-187,-8014,0,-209,-8547,0]]
+      if(isEnd(a)||isEnd(b)){
+        const points=v.slice()
+        for(let i=2;i<points.length;i+=3)points[i]=0
+        return [width,points]
+      }
+    }
     if(!gate.ends.has(a)&&!gate.ends.has(b))return record
     // Represent each broad moat deck by a single quad in the far view.
     // © OpenStreetMap contributors, ways 1031650602 and 1031650605.

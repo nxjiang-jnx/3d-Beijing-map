@@ -9,7 +9,127 @@ const wear=['端门与风化材质来源','./data/patina/credits.json']
 const museum=(label,id)=>['故宫博物院 · '+label,'https://www.dpm.org.cn/explore/building/'+id+'.html']
 const osm=(label,id)=>[label+' · OSM','https://www.openstreetmap.org/way/'+id]
 const commons=(label,file)=>[label+' · 实拍','https://commons.wikimedia.org/wiki/File:'+file]
+const pano=(label,region,area,id)=>[label+' · 故宫全景',
+  'https://pano.dpm.org.cn/#/panorama?regionId='+region+'&secondAreaId='+area+'&vpId='+id]
+const parkMap=['中山公园 · 导览图','https://www.zhongshan-park.cn/Uploads/Picture/2026/09/24/s6ab4e68e53c91_compress.jpg']
+const museumPhoto=(label,path)=>[label+' · 院方实拍','https://img.dpm.org.cn/Uploads/Picture/'+path+'.jpg']
+const apmSite=['新鸿基地产 · 北京 apm','https://www.shkp.com/en-US/our-business/mainland-and-other-properties/Beijing-apm']
+const apmPhoto=['发展商 · 2026 年立面','https://www.shkp.com/sites/assets/files/2026-05/BeijingAPM_banner_20260529.JPG']
+const wfStreet=commons('王府井大街 · 2025 年 10 月','Wangfujing_Street_from_north_to_south_20251002150439.jpg')
+const wfArcade=['街道历史照片 · 澎湃新闻','https://www.thepaper.cn/newsDetail_forward_1874085']
+const wfApple=['Apple 王府井 · 门店照片','https://www.apple.com.cn/retail/wangfujing/']
+const wfDongan=['东安市场改造后实景 · 界面新闻','https://www.jiemian.com/article/7034368.html']
+const wfJunior=['新中国儿童用品商店 · 北京日报','https://xinwen.bjd.com.cn/content/s6a5d8e04d5de97bd747a3431.html']
+const wfDanyao=['丹耀大厦 · 立面实拍','https://www.dcdyds.cn/images/0loupantu/1.jpg']
 const refs={
+  beijingHotel:['按酒店实景和夏冬影像区分北京饭店东楼、诺金、金色大厅、贵宾楼与屋面网球场。各座的层高、阳台进深、后楼设备和店招仍为推算，室内未建模。',['北京饭店 · 建筑实景','https://www.chinabeijinghotel.com.cn/'],['北京贵宾楼饭店 · 外观','https://www.grandhotelbeijing.com/'],osm('北京饭店',33459001),osm('金色大厅',909380173)],
+  taimiaoHall:['对照实拍和两季影像，按十一开间、六进深和三层月台复原享殿。寝殿与祧庙分设单檐。台阶、门扇、脊兽和彩画含估算，匾额装饰简化。',osm('享殿',684772333),osm('寝殿',684772314),osm('祧庙',60540211),['太庙三大殿 · 形制资料','https://finance.sina.com.cn/jjxw/2023-08-26/doc-imzinwff7895825.shtml'],['三殿与石栏实拍','https://www.meipian.cn/3wnj6pec']],
+  taimiaoGate:['太庙南部复原琉璃门三券、七座石桥、戟门五开间和东西六角井亭。结合两季影像区分铺地与植被。洞口净高、栏板形制和木构配色为近似。',osm('戟门',60540212),osm('东井亭',649544517),osm('西井亭',625783852),['太庙门楼、院落和石阶实拍','https://www.meipian.cn/3djj1ogk']],
+  lushunGate:['宁寿宫外围东西两翼结合地图墙线和夏冬两季屋脊分段，单独制作门楼、排屋、夹道和墙垣。院落背面、开间、木作颜色及标高仍为估算。',osm('履顺门',43525074),osm('东翼短墙',41657461),museum('宁寿门',236520),museum('皇极殿',236476)],
+  oriental:['依照东方广场分区图、酒店及商场实拍和两季屋顶影像，分开建立八座写字楼、酒店、公寓和商业裙房。不同楼翼的层间高、连桥、室外设备和窗格仍含估计。',['东方广场 · 官方分区图','https://www.orientalplaza.com/upfile/202502/67aad1fe82cc9.png'],['东方广场 · 项目照片','https://www.orientalplaza.com/Menu/view/id/15.html'],osm('东长安街沿线楼体',59174481)],
+  ningshouGarden:['依据故宫图录和两季屋顶影像分别制作花园四进院落、楼阁、廊房与假山。部分路径、山石和树位受遮挡，形制、标高与装饰比例含估计。',museum('宁寿宫花园',236440),museum('符望阁',236495),museum('遂初堂',236512),museum('倦勤斋',236478),museum('禊赏亭',236514),museumPhoto('院内实拍','dc/2656%5B1024%5D')],
+  leshouTang:['据院方图录建立乐寿堂前后七开间、六列门柱间的槛窗和三路台阶。以 18.12 米总高约束檐口与屋面，彩画、玻璃、灯具和细部比例含估计。',museum('乐寿堂',236470),museum('养性殿',236458),museum('颐和轩',236516),museum('景祺阁',236480),osm('乐寿堂',40629276)],
+  jingfuGong:['按故宫资料分出三道卷棚屋面、五开间正立面和两侧配房。屋脊标高、门扇开合和院中树位为估算。',museum('景福宫',236571),osm('景福宫',40628843)],
+  changyin:['据故宫博物院资料，畅音阁通高 20.71 米，台面约 210 平方米。按三层戏台和对面阅是楼分别制作卷棚、剪边与门窗，楼层分界和彩画形制为近似。',museum('畅音阁',236437),museum('阅是楼',236461),museumPhoto('戏台','dc/2604%5B1024%5D'),museumPhoto('观戏楼','dc/1492%5B1024%5D')],
+  concertMain:['根据音乐堂入口实拍、背面照片和两期屋面定位五跨前厅、舞台塔与扇形厅。主女儿墙约 18.5 米，其他标高、背部开口与设备间分隔按图估算。',osm('中山音乐堂',149216919),['中山公园音乐堂 · 正门','https://cdn.polyt.cn/jpg/2023-03-29/f59e6bd0e85299d05289499b23807e17.jpg'],['北京旅游网 · 音乐堂','https://s.visitbeijing.com.cn/gallery/5218'],['后侧外观','https://www.visitbeijing.com.cn/article/47Ql0D3Izau']],
+  laijinyu:['按公园景点图录、地图轮廓与影像位置还原来今雨轩、投壶亭和南侧附房。部分屋檐在树下，开间、山墙细节与标高含估算。',osm('来今雨轩',468870446),['中山公园 · 景点介绍','https://www.zhongshan-park.cn/scenic_spot_detail/211.html'],['中山公园 · 园内景观','https://www.zhongshan-park.cn/scenic_spot_detail/213.html']],
+  ningFront:['皇极殿九间，宁寿宫后殿七间，宁寿门五间。按院方照片、馆藏图录和地图调整开间、月台、连廊及后殿东次间入口。石刻、匾额、脊饰与高度为近似。',museum('皇极殿',236476),museum('宁寿宫',236471),museum('宁寿门',236520),osm('皇极殿',40592355),osm('宁寿宫',40592356),osm('宁寿门',40592357)],
+  eastCourtBank:['东筒子河南段按两季影像中分开的屋脊制作长房、短房和院角。街道照片用于核对灰砖墙和树列，后排门窗、标高及棚沿仍有推算。',osm('临水院落',419838136),osm('南池子大街',127843743),osm('南院',625784922),['街道实拍','https://www.sohu.com/a/685741281_121724817'],['南池子大街照片','https://www.douban.com/note/811792368/']],
+  wfUnion:['圆庭、连廊及其东端楼身逐一定位。两期影像里圆庭的中心有约 9 米偏移，按两次位置折中放样。未找到圆庭楼名的可靠标注。连廊高度、窗格和屋面设备均为估算。',['协和医院 · 院区指引','https://www.pumch.cn/azimuth.html'],['东单院区分布图','https://www.pumch.cn/Uploads/Picture/2022/04/11/u62538309d7fcd.jpg'],osm('外科楼',1302974653),osm('圆庭南侧楼',368736893)],
+  wfUnionMuseum:['根据院方老楼导向图、院区照片和两季影像区分砖墙绿瓦老楼与后侧现代楼。牌匾、台阶、门窗开间和屋脊高度含估计。',['老楼导向图','https://www.pumch.cn/Uploads/Picture/2025/02/26/u67be6a80afd1d.jpg'],['医院导览','https://www.pumch.cn/azimuth.html'],osm('院史馆',258088745)],
+  chnConference:['依据设计方建筑照片、地图分件和两季屋面影像，分跨建立弧形挑檐、展厅屋顶、入口及玻璃墙。曲面控制点取自地图分件，玻璃分格、门高和收边含推算。',osm('国家会议中心',55884004),['RMJM · 建筑设计和实景','https://rmjm.com/portfolio/china-national-convention-centre/']],
+  chnScience:['根据馆方西南航拍与两季影像修正白色悬挑、南面退台和球幕比例。按照片和阴影推算主檐约 45 米、球冠约 31 米，标高、开窗和格栅密度待核。',osm('中国科学技术馆',161298694),['中国科学技术馆 · 场馆概况','https://www.cstm.org.cn/cgzn/cggk/index.html'],['科技馆官网 · 首页航拍','https://www.cstm.org.cn/']],
+  pkuEducation:['此处底库面与地图分件重叠不完整，保留底库几何。立面开间按校舍用途推算，尚待实景核查。',osm('教育学院',240832249)],
+  pkuRemote:['源面与地图标注的遥感楼只有局部重合，未用分件替换。层高、窗格与材质尚待实拍。',osm('遥感楼',104345641)],
+  pkuYiyuan:['多处底库轮廓关联同一地图标记。暂不把它们合并为同一栋，现状与开窗待核。',osm('艺园餐厅',188712163)],
+  aviation:['按地图楼层和底库轮廓生成体量，分件需与原轮廓吻合后方可采用。玻璃横梃和层高待实景复核。',osm('中航国际大厦',1488541412)],
+  wfMacao:['依两季影像定位 T 形楼翼、切角裙房与中部连廊。地图标出酒店九层，驻京办地址使用十六层，两个楼翼的层号无法直接对应。层高、设备与转角开窗为估算。',['希尔顿酒店 · 项目介绍','http://www.hilton.com.cn/zh-cn/hotel/beijing/hilton-beijing-wangfujing-BJSWFHI/index.html'],['澳门特区驻京办 · 地址','https://www.draemp.gov.mo/'],['酒店外景','https://hilton-wangfujing.beijing-hotels-china.com/en/'],osm('澳门中心',986528990),osm('酒店',368736558)],
+  wfWaldorf:['沿街面依照片分十开间，制作铜色竖格栅、门廊雨篷和上部退台。底库估高 29.4 米，依照片比例和客房层间距调整到约 48 米，仍待实测。',['希尔顿 · 北京华尔道夫','https://www.hilton.com/en/hotels/bjswawa-waldorf-astoria-beijing/'],['南立面实拍','https://s.wsj.net/public/resources/images/AW-AO054_STAYS_J_20140604033922.jpg'],osm('酒店楼体',457743832)],
+  wfCourt:['两季影像可辨西堂子胡同北侧相邻两院。参照外观照片制作门楼、灰瓦坡屋面与廊柱，院内分隔、窗棂和绿化位置为推算。',['酒店图集','https://www.hilton.com/en/hotels/bjswawa-waldorf-astoria-beijing/'],['庭院实拍','https://images.travelandleisureasia.com/wp-content/uploads/sites/3/2025/03/09201928/Waldorf-Astoria-Beijing-Courtyard.jpg'],osm('四合院',476128734)],
+  wfBaihuo:['王府井百货大楼主楼与北面的百货街角分别建模，主楼按历史照片和两季屋面影像核对红色窗间墙、正门及檐口。窗深、展陈及设备标高为估计。',osm('百货大楼',258088834),['百货大楼老照片 · 北京市政府','https://www.beijing.gov.cn/tsbj/sys/zwm/202108/W020210823365805575468.jpg'],['沿街照片','https://www.sina.cn/news/detail/5313721086772294.html']],
+  wfWorks:['两季影像均显示原址已施工，按冬季气膜与保护棚表现。参考照片用于判别建筑与围挡，施工界面会改变。',osm('原地块',521024099),['施工气膜 · 2026 年 3 月','http://news.e23.cn/caijing/2026-03-04/2026030400238.html'],wfStreet],
+  wfAnnex:['仅能在街道照片和施工现场侧边辨出浅色临街段，结合两季影像缩减原底库高度。体量与背街开口仍需近照核实。',osm('北段长楼',1393470225),wfStreet,['施工地北邻实景','http://news.e23.cn/caijing/2026-03-04/2026030400238.html']],
+  wfTaohui:['按地图轮廓、冬夏影像和项目照片重建转角与商场沿街立面。灯箱画面、门窗分格和当前店铺仅作示意。',osm('淘汇新天',262848828),['项目照片 · 橙色空间','http://www.orange100.cn/Place/supDetail/id/213'],['沿街照片 · 链家','https://m.lianjia.com/news/hui/xiaoqu/1111027377516.html']],
+  wfCentral:['按建筑事务所项目资料和沿街实景，分别复原裙房、上部退台、玻璃连桥和西侧庭院。以 2025 年两季屋面影像和地图定位，开窗、店铺陈列、绿化和标高为近似。',['KPF · 建筑设计','https://www.kpf.com/project/wf-central'],['王董建筑师事务所 · 项目实景','https://www.wongtung.com/en/projects/wf-central/'],['街角外立面 · 2024','https://image.luxe.co/wp-content/uploads/2024/09/WFC-2024-approved-new-photo_nightfall.jpg'],osm('王府中環',476128760)],
+  wfIn88:['以开发商 2021 年实拍核对波浪形外墙、转角招牌和底层橱窗。2025 年两季正射用于校准屋面与东侧附楼。外立面标高、品牌陈列和后勤立面为估计，北侧按施工地处理。',['银泰商业 · 项目实景','https://www.china-yintai.com/zh-CN/business/commercial-group/in77'],osm('王府井银泰 in88',476128739),wfStreet],
+  apm:['综合体按 2025 年 6 月与 12 月屋面影像分为裙楼、三座塔楼和南翼，参照发展商资料取六层商业、五层写字楼。西立面参考 2026 年照片，设备高度和背街开窗为近似。',apmSite,apmPhoto,osm('裙楼',216729654),osm('塔楼',368736892)],
+  apmCorner:['参考 2026 年立面与店方照片分开建弧形幕墙、竖肋、双层橱窗、转角屏和顶檐。室内仅表现临窗展台。屏幕画面、门扇间距和灯光含推算。',wfApple,apmPhoto,wfStreet,osm('建筑轮廓',216729654)],
+  apmGlass:['以 2025 年街景照片与 2026 年项目图片复核玻璃分段、雨篷、弧屏和檐上小亭。招牌及橱窗展陈按照片简化，商户与屏幕内容会变动。',wfStreet,apmPhoto,apmSite],
+  apmStreet:['2025 年两季影像用于定位步道、树池与井字铺装，结合街道照片校对沿街店面、路灯和街具。树高、铺装模数和招牌图案为估计。',wfStreet,wfArcade,['北京市政府 · 王府井','https://www.beijing.gov.cn/tsbj/sys/zwm/202108/t20210823_2473820.html']],
+  apmDongan:['东安市场按更新后的入口门廊、铜色立柱、灯箱和沿街橱窗分别制作，结合 2025 年影像定位。立柱截面、牌匾尺寸和橱窗陈列为近似。',wfDongan,apmPhoto,wfStreet],
+  apmKids:['依据 2026 年北京日报实拍还原沿街门头与波浪形入口。屋面参考 2025 年影像，入口进深、商户和灯箱内容为估计。',wfJunior,wfStreet],
+  apmDanyao:['外立面以项目楼盘照片和街道实拍为据。门头展开宽度、竖框间距、楼层标高与商户状态含推算。',wfDanyao,wfStreet],
+  apmSouth:['由北向南分开处理东安市场、儿童用品商店与丹耀大厦。屋面参考 2025 年影像，沿街入口按各处不同年份照片复原，租户与招牌有变化。',wfDongan,wfJunior,wfDanyao,wfStreet],
+  apmMuslim:['独立轮廓取自地图。拱窗、屋顶穹顶与金色招牌参照历年照片，当前商户、外墙颜色和背街开口待核。',osm('穆斯林大厦',784165274),wfArcade,['临街立面 · 2025 年','https://dingyue.ws.126.net/2025/0728/2dadca8ej00t03qb601fod000v900pvp.jpg']],
+  apmRetail:['以两季影像核对西侧商场体量及屋面设备。钟楼、转角灯箱与窗间墙参照沿街照片，钟面尺寸、灯箱内容和店铺分界为近似。',osm('西侧商场',1393470224),wfArcade,['街角照片 · 北京市政府','https://www.beijing.gov.cn/tsbj/sys/zwm/202108/W020210823365804767101.jpg'],['沿街实景 · 新华网','https://www.news.cn/info/20240924/8133965f45d242d791507c47726b8d2c/c.html']],
+  shenwu:['按院方资料取通高 31 米，设三券、五间楼身与四面围廊。两侧马道分段折返。檐高、洞宽与题字为近似，匾额满文待核。',museum('神武门',236456),museumPhoto('北立面','dc/1531%5B1024%5D'),osm('城台及马道',638741722)],
+  rampartNW:['北墙两段分别接角楼与神武门城台，内外两侧墙线独立放样。砖石、垛口间距与墙顶标高按照片推算。',museum('角楼',236522),museum('神武门',236456),osm('北墙西段',156148390),osm('北墙东段',156148328)],
+  changEast:['夏冬影像可见连续灰瓦屋面。门外东围房原估高 17.7 米，与屋脊及阴影不符，参照西侧按约 6 米单层建模。开间、门窗和树位为估计。',museum('神武门',236456),osm('东长房',40606309),osm('西长房',40606306),osm('东围房',42740572),osm('西围房',42740569)],
+  shenwuDeck:['按筒子河岸线和两季正射还原约 48 米宽的跨河广场，保留两侧树列。路网中心线仅表示通路。树池、护栏和路面高差为估算。',museum('神武门',236456),osm('跨河铺装',1031563877),osm('筒子河',4845030)],
+  westDeck:['东西两座平桥按铺装外缘与河岸衔接，桥头留出通路。桥面标高、栏板与坡度据照片估计。',museum('西华门',236501),museum('东华门',236502),osm('桥面一',1031650602),osm('桥面二',1031650605),commons('西华门桥','West_Glorious_Gate_(20220213150635).jpg')],
+  donghuaBank:['依照临水墙线和两季影像的屋脊断点划分约 150 米的主段及约 48 米的北段。桥头铺装、树列和门房红山墙参照实拍，开间与标高为推算。',museum('东华门',236502),osm('临水排房',42740564),osm('门房',42740565),commons('东华门夏景','East_Glorious_Gate_2015_August.jpg'),commons('东华门桥头','East_Glorious_Gate_(Forbidden_City)2022.jpg')],
+  donghuaStreet:['两季影像和地图轮廓用于区分临水房舍、方院和街巷。遮树部分按能辨认的屋脊分段，坡度、背面窗式与高度为估计。',osm('北段大院',419838319),osm('方院',419838273),osm('北院',649454407),osm('南院',419838199)],
+  wenhua:['文华殿五间、进深三间，正面六扇门、四扇窗。主敬殿与前殿由穿廊相接。两配殿和文华门分别定位，台阶、标高和门扇开合按照片推算。',wiki('文华殿'),osm('工字形轮廓',43519304),commons('文华殿','文华殿.JPG'),commons('文华门','Gate_of_Literary_Glory_2015_December.jpg')],
+  wenyuanBridge:['方池、石桥和六跨池栏依地图及实拍复原。桥面微拱，栏板留双菱孔，水生纹样简化。高差和雕纹为估算，地下暗渠不在地面显示。',museum('文渊阁',236513),osm('方池',41657452),osm('石桥',685378542),commons('文渊阁前方池','Wen_Yuan_Chamber.JPG')],
+  chuanxin:['约 100 米长、25 米宽的院落内，治牲所朝北，景行门三间悬山，传心殿五间硬山。井位按门前偏东推测，后院用途与遮挡处立面待核。',wiki('传心殿'),osm('传心殿',40478703),osm('景行门',40478707),osm('治牲所',40478706)],
+  jianting:['依据院方资料布置五间、进深三间的亭身，二十柱环绕四面廊，南开五间、北开三间。门前五牛和石阶参照实拍，陈设位置及尺度为推算。',museum('箭亭',236578),museumPhoto('箭亭南面','2020/04/20/s5e9d4c87b554a'),commons('箭亭','Forbiddencity_notopen09.jpg')],
+  fengxian:['前殿九间四进深，中五间开门。寝殿九间二进深，两殿以穿堂相接。月台约 40 × 12 米，设五道踏跺。铜缸、日晷、嘉量和题字为近似。',museum('奉先殿',236430),museumPhoto('殿前','2021/11/01/s617f4ed051855'),museumPhoto('匾额细节','2021/11/01/s617f4ed042f53'),osm('月台',685500211)],
+  jiuqing:['九卿值房按地图分件取 5 米檐高、7 米脊高。井亭顶心开口参照宫内同类井亭，开间、柱数和门罩为推断。',museum('景运门',236497),museum('井亭',236530),osm('九卿房',40605846),osm('井亭',638807769)],
+  yuchashan:['参考《内务府册》相关记述及两季影像，取东向入口，区分南北长房和东侧附属。现状屋面颜色取影像，间数、檐高及局部轮廓含估计。',wiki('御茶膳房'),osm('御茶膳房',40544887),osm('北段',40544888)],
+  xiqing:['门洞与地面铺装边线对齐，南侧同名步道标为地下。旁侧小亭依据六角轮廓和屋顶中心小孔推测为井亭，尚无独立题名依据。',wiki('寧壽宮'),osm('锡庆门',43519299),osm('地面通道',523763695),osm('六角小亭',685500189)],
+  zhaigong:['斋宫、抱厦和诚肃殿依馆方图录及两季屋脊分段布置。仁祥门的门罩、彩画和灯笼参考实拍。开口宽度、树冠、遮挡处标高和门扇位置为估算。',museum('斋宫',236463),museumPhoto('正殿','2020/04/16/s5e98392602dde'),museumPhoto('仁祥门','2020/04/16/s5e983cdb06739'),osm('斋宫',40605850)],
+  yuqing:['毓庆宫、惇本殿和前星门按图录与各自轮廓定位，区分宫门、院墙和两侧厢房。檐高、门窗、树木和铺地细节为估计。',museum('毓庆宫',236570),museumPhoto('毓庆宫','dc/2402'),osm('惇本殿',40605852),osm('前星门',42623338)],
+  jingren:['正殿前月台、石影壁、东西配殿及后院分别建模。间数和院落布局参照院方图录，标高、树冠和门窗细节由照片推算。',museum('景仁宫',236509),museumPhoto('前院','2020/04/20/s5e9d167f9a32e'),museumPhoto('院内','2020/04/20/s5e9d169d6117a')],
+  yanxi:['灵沼轩保留现存石拱和铁架，四角小亭按存留切角轮廓塑形，后设库房。沟底深度、铁架残损程度和色彩为估算。',museum('延禧宫',236535),museumPhoto('灵沼轩','2020/07/03/s5efefedcae475'),museumPhoto('水殿近景','2020/07/03/s5efefedcac36c'),osm('环沟',642568395)],
+  duanku:['缎库、茶库和南果房分院排列，祭神库在东侧窄巷。平面及标注高度取自地图，屋脊方向和树位参照两季影像，间数、门窗与遮挡处为估算。',osm('缎库',40629557),osm('茶库',40629564),osm('南果房',40629558),osm('祭神库',40629549)],
+  chengqian:['前院正殿五间歇山顶，前设月台。后院五间硬山顶，两侧为三间配殿。门窗、树冠和未标注高度为估计。',museum('承乾宫',236438),osm('院内轮廓',40631340)],
+  yonghe:['五间正殿前接三间抱厦，同顺斋在后院，两侧有配殿和耳房。木作、树位和未标注高度为估计。',museum('永和宫',236518),osm('院内轮廓',40631116)],
+  zhongcui:['正殿和前配殿出廊，南端以垂花门和游廊衔接宫门。院界以地图为准，标高和开口细节为估计。',museum('钟粹宫',236484),osm('院内轮廓',40631343)],
+  jingyang:['正殿三间庑殿顶，后院御书房五间歇山顶。台阶、门窗、树位和未标注高度参照影像估算。',museum('景阳宫',236511),osm('院内轮廓',40631121)],
+  nansansuo:['南三所三院各分三进，前殿三间、中后殿各五间，主殿绿瓦，后罩房黑瓦。井亭位置、净高和附属房开间含估计。',museum('南三所',236452),museumPhoto('前殿','dc/7996'),museumPhoto('井亭','dc/7997'),osm('共用宫门',40544875),osm('戏衣库',40544915)],
+  huangjimen:['皇极门和门前院落按地图与故宫图录定位，柱网、门扇开合、铺地与屋面标高含推算。',museum('皇极门',236451),museum('九龙壁',236477)],
+  jiulongbi:['宁寿宫九龙壁的墙身、须弥座、顶部与琉璃龙纹分开表现。花纹和浮雕起伏为简化示意。',museum('九龙壁',236477),museum('皇极门',236451)],
+  nanStreet:['按两季屋脊和临街转角对齐长楼，逐段处理不同层高、窗洞与屋面。部分楼层、窗格和屋顶设备只能由阴影及立面比例推算。',wiki('南长街'),osm('北段',627816470),osm('南段',650006039)],
+  moatCornerCourt:['南长街东侧院落按两季正射和地图划分坡屋顶、院心及沿河墙面。水岸侧保留整墙。外墙开口、附屋高度和树位为估计。',wiki('南长街'),osm('长屋',468870457),osm('西南院',468870459),osm('公园西侧',650009394)],
+  zhongshanEast:['东门门房和两处门外院落按独立轮廓定位。两季影像及公园导览图用于复核院界，门扇、配房高度和树位为估计。',parkMap,osm('东门',478557028),osm('北院',523750659),osm('南院',468870449)],
+  shenchu:['社稷坛西侧神厨居北，神库居南，均面阔五间向东。院墙与南院按地图分段，踏步、屋顶标高、门窗和树位参考照片推算。',['中山公园 · 神厨神库','https://www.zhongshan-park.cn/scenic_spot_detail/225.html'],parkMap,osm('神厨',60540224),osm('神库',60540193)],
+  zhongshanWest:['西门黄瓦红墙、灰瓦验票棚及北院分开表现，西园旧图所示圆厅在两季影像中均无稳定屋顶，按可见树阵与草坪处理。林下设施与树位待核。',parkMap,['西门游览照片','https://www.meipian.cn/4zorfzur'],['西园实景','https://www.meipian.cn/5oyo216i'],wiki('北京中山公园')],
+  chaofang:['午门外东西朝房逐段定位，依据《国朝宫史》分别排出三间、四十二间和五间。阙右门和阙左门开洞，另两处门保留门扇。隔扇样式、檐高和门窗比例据照片推算。',museum('午门',236454),wiki('午門_(北京)'),osm('西侧朝房',638170121),osm('东侧朝房',638170124)],
+  wumenRooms:['按午门两翼间的四处轮廓和实拍，区分黄瓦值房和灰色入口棚。棚架、栏杆、通道宽度与细部为估计，场地布置可能变化。',museum('午门',236454),['故宫博物院 · 午门入口','https://img.dpm.org.cn/Uploads/Picture/2019/12/31/s5e0aaffe2cc85.jpg'],osm('西侧入口',685292441),osm('东侧入口',685292442)],
+  geyan:['格言亭依中山公园资料复原为高 8 米、直径 6.6 米的双层圆亭。外圈石栏按地图边线定位，栏杆、柱式和表面颜色参考历史照片，现状仍需核对。',['中山公园 · 格言亭','https://www.zhongshan-park.cn/scenic_spot_detail/226.html'],['格言亭历史照片','https://www.zhongshan-park.cn/Uploads/Picture/2026/09/30/s6acc4318cb1f0.jpg'],osm('亭址',1339767109)],
+  shejiNW:['按两季影像划分北侧两组院落。西院保留十字庭园，东院以折廊围合水池。公园导览图用于核对布局，房屋进深、门窗和树位按影像估计。',['中山公园 · 导览图','https://www.zhongshan-park.cn/Uploads/Picture/2026/09/24/s6ab4e68e53c91_compress.jpg'],osm('东北院',649991853),osm('折廊',650006038)],
+  xihuaBank:['按西华门桥定位两岸房屋。桥东两条沿河房舍分别取向，保留桥面与通道。屋顶、开间、栏杆和树冠按两季正射推算。',wiki('西华门'),osm('北侧房舍',42740548),osm('南侧房舍',42740549)],
+  xihuaWestCourt:['西华门外临河院落依两季正射与地图轮廓分出灰瓦屋脊、转角和天井。遮挡处檐高、门窗和树位为估计，庭院中的树影疑点另列在台账。',wiki('南长街'),osm('北院',660731178),osm('南院',650006875),osm('南端',650006877)],
+  turretSW:['四座角楼分别采用城台和上层屋脊的中心与方向。角楼通高 27.5 米，三层檐，上层为十字脊，下檐分二十折。外向与内向抱厦分开建模。各檐标高、斗栱、脊兽和彩画据实拍估算。',museum('角楼',236522),['故宫博物院 · 角楼下檐','https://www.dpm.org.cn/building/talk/223450.html'],['故宫博物院 · 话说角楼','https://www.dpm.org.cn/building/talk/223471.html'],['故宫博物院 · 西北角楼修缮','https://www.dpm.org.cn/building/talk/223765.html']],
+  rampartSouth:['南侧和东西两侧城墙沿各段地图墙线建模，墙顶步道与午门、东西华门和角楼分别衔接。步道起伏、垛口、砖石和门台连接处含估计。',museum('角楼',236522),wiki('故宫'),osm('午门西侧',638206927),osm('西华门南段',156149281),osm('东华门北段',156151306)],
+  rampartDrain:['按金水河内岸及地下河段的位置衔接南墙。仅表现可见岸口，暗渠内部未建模。拱券形状、尺度和标高为推算。',osm('内金水河',685378549),osm('暗渠',40422108),osm('南墙',156149069)],
+  westEaves:['弘义阁和体仁阁南侧庑房分开拟合柱网、屋脊和石台。每侧两条礓磋按各自宽度和进深定位，庑房北端和翼门之间留出露台。开间、排水口、门窗及石阶尺寸为估计。',osm('西庑',638590075),osm('东庑',638590074),commons('广场东侧','Forbidden_City_IMG_4322_Supreme_Harmony_courtyard_east.jpg'),commons('弘义阁','Hong_Yi_Ge.jpg')],
+  westTurn:['两座北崇楼后侧的短墙取各自的折线中心和倾角，墙体与隆宗门、景运门相接。脊宽、瓦件与收口标高为估算。',osm('西墙',638807747),osm('东墙',638807739),['故宫博物院 · 崇楼测绘研究','https://www.dpm.org.cn/building/talk/254627.html']],
+  sheji:['社稷坛依公园资料设高 0.96 米的坛体，五色土东青、南红、西白、北黑、中央黄，四面石阶与棂星门按实景定位。白石边线、栏杆和土色为估算。',['中山公园 · 社稷坛','https://www.zhongshan-park.cn/scenic_spot_detail/227.html'],['坛面和棂星门实拍','https://www.zhongshan-park.cn/Uploads/Picture/2026/10/12/s6acc83d41878c.jpg'],osm('坛址',687599164)],
+  baidian:['社稷坛北侧的拜殿即今中山堂。两殿、戟门、四面坛门和南侧看守房按公园资料与影像分开定位。屋顶高度、背面开口和树木为推算。',['中山公园 · 中山堂','https://www.zhongshan-park.cn/scenic_spot_detail/223.html'],['公园中轴线','https://www.zhongshan-park.cn/central_axis.html#central_axis3'],['南坛门与中山堂','https://www.zhongshan-park.cn/Uploads/Picture/2026/09/28/s6aba75fe0efb4.jpg'],osm('中山堂',60540199)],
+  xihe:['熙和门、协和门均面阔五间、进深两间，台基高 2.62 米，前后各设 17.75 米长的礓磋。南北庑房各十一间。协和门台明至正脊 11.43 米，熙和门高度比照推算。柱距、斗栱和彩画参考实拍。',museum('熙和门',236567),museum('协和门',236540),osm('熙和门',638218765),osm('协和门',638238294)],
+  nanxun:['南薰殿五间，单檐歇山黄琉璃瓦顶，独立院墙向东开门。柱网、台阶、翼角和门窗依据图录、轮廓及两季影像推算。',museum('南薰殿',236503),['屋檐与翼角','https://img.dpm.org.cn/Uploads/Picture/dc/8351%5B1024%5D.jpg'],osm('殿址',40478532),osm('院门',42569627)],
+  dengku:['南大库范围内按两季正射区分东西向黄瓦灯库和相邻灰瓦库房。长屋的檐高、开间及遮挡处立面参照周边推算，部分库房现用途不详。',wiki('南大库'),osm('灯库',40478533),osm('南侧长屋',40478537)],
+  fuyouRear:['北侧连体面在地图中有两处内院。按两季正射逐一分出中路两座黄瓦殿、东西配房和北端灰瓦围房，保留两处露天院心。殿名尚未核实，开间、立面和树冠按影像推算。',['后院组合轮廓 · OSM','https://www.openstreetmap.org/relation/7035136'],osm('院墙',1021068652),osm('西侧房',650010549),osm('东侧房',650010547)],
+  fuyou:['北长街临街门、山门、天王殿和正殿按各自位置布置。钟鼓楼分列东西，两侧厢房按两季影像分段。上层标高、门窗和彩画为推算。',wiki('福佑寺'),osm('福佑寺院墙',1021068651),osm('天王殿',650010552),commons('临街门','Fuyou_Monastery4.jpg'),commons('琉璃瓦','Fuyou_Monastery2.jpg')],
+  moatCourt:['按两季影像辨认独立屋脊，拆开连体轮廓，保留院心、折角及通道。灰瓦檐高、开间、树位和门窗颜色为推算。树冠下无法分辨的几处小屋仍保留底库形状。',wiki('北长街'),osm('北院',650010571),osm('折角院',478553694),osm('南院',625786044)],
+  moatRow:['西华门以北、筒子河东岸的长屋按地图基底与两期正射的连续屋脊定位。面宽、进深按轮廓拟合，檐高和门窗分间为估计。',wiki('西华门'),osm('河岸长屋',42740551)],
+  westScreens:['西华门以北三座屏风楼，南北两座取工字形屋顶，中间一座为长楼。西侧暗窗、挑檐和勒脚依据实景近似，层高及内向立面为推算。',wiki('西华门'),osm('屏风楼中段',40542469),commons('城墙和屏风楼','Forbidden_City_20170801_101901.jpg')],
+  westHospital:['文物医院所在西河沿按六段灰瓦屋面、采光带和两端横屋建模。两季影像可比对屋面转折，内部采光构造、开间和高度均为估计。',wiki('故宫文物医院'),osm('南段',625787541),osm('北段',40606186)],
+  westService:['西河沿院房和内金水河畔小屋按影像与地图分开定位。亮色屋面按可见范围收短，门窗、坡度和遮挡处为推算。',osm('院房',40542461),osm('河畔小房',42569631),wiki('西华门')],
+  westRampart:['西华门以北的城墙按沿河走向、墙身收分、外垛口和内侧矮墙分层建模。垛口间距和墙面风化据照片估计。',osm('城墙',156150832),commons('西筒子河','West_Tongzihe_River_of_the_Forbidden_City.jpg'),['故宫博物院 · 古建','https://www.dpm.org.cn/explore/buildings.html']],
+  shouLane:['寿安宫前的三座琉璃门分别定位，正门后设木影壁，两边值房与横向小门保留夹道。门内外墙厚、门扇位置、附房标高为推算。',museum('寿安宫',236505),osm('寿安门',42311516),['寿安宫照片','https://img.dpm.org.cn/Uploads/Picture/dc/4662.jpg']],
+  chunhua:['春华门沿养心殿西北角的斜折宫墙定位。地图作舂华门。夹道和墙身按地图折角相接，琉璃构件、彩画及开闭状态参照照片推算。',museum('故宫图录',236446),osm('门址',42348535)],
+  laneGates:['启祥门至永寿门之间，螽斯门和嘉祉、纯祐二门各按实际朝向布置。螽斯门按步道调整门洞，北侧小值房独立建模。檐高、木作和门扇开合为推算。',museum('螽斯门',236551),museum('太极殿',236475),museum('永寿宫',236450),osm('螽斯门',42450626),['门楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/13146.jpg']],
+  kitchenLane:['养心殿两侧夹道、东西围房和转角墙按独立轮廓定位，内右门、遵义门、咸和右门对齐步道。开间和屋脊高度为推算。',museum('养心殿',236442),osm('东侧围房',40606455),osm('内右门',42509106)],
+  westScreenWall:['乾清门西侧的长墙与斜置影壁分开处理，保留墙后通道。影壁纹样、檐高与附房出入口含推算。',museum('乾清门',236473),osm('影壁',638807616)],
+  gardenNorth:['慈宁门前狭长广场南面为长信门，东西两端分别是永康左门、永康右门。三组门各有三个独立门洞，依地图与全景复原墙线、琉璃门罩及石路。门扇位置与装饰有估算。',museum('慈宁宫',236504),museum('慈宁门',236527),pano('广场',68,135,3465),pano('门前',68,135,3467),osm('长信门中门',42509836)],
+  gardenEast:['长信门至南天门夹道东侧，院房按两季可见屋脊分段布置。单独处理连檐、浅色覆盖屋面和成排通风口。屋架、檐高和墙后立面含估计。',museum('慈宁宫花园',236536),pano('花园',69,143,3481),osm('东侧连房',40543897),osm('南天门',42509828)],
+  westWorks:['2025 年 6 月与 12 月影像显示武英殿北侧有成片覆盖物和施工场地。只将两季均能识别的两段临设屋面关联到台账，围挡、堆场、覆盖物的尺寸和颜色为估计。这里反映影像拍摄时的状态。',osm('施工用地',984075049),['故宫博物院 · 武英殿北区','https://www.dpm.org.cn/classify_detail/236625.html']],
+  wuyingEast:['以两侧配殿为基准，按正射中的屋檐收窄东廊房并保留通路。武英门两翼外立面参照红墙和黄瓦实拍，内侧开口与开间数为推算。',museum('武英殿建筑群',236500),['武英门外立面','https://img.dpm.org.cn/Uploads/Picture/2020/07/03/s5efefdd3c1950.jpg'],osm('东廊房',40542459),osm('西廊房',40542460)],
+  wuyingBank:['内金水河东岸窄屋与正房分开，井亭和院墙旁只表现低矮遮盖。树下棚架是否常设尚待核查，未计作永久房屋。',museum('浴德堂',236482),osm('沿河排房',42569629)],
+  duanning:['乾清宫东庑分段布置端凝殿、龙光门和北侧廊房。近光左门、咸和左门在墙体中留出通道。门窗、匾额、标高、背面和台阶以图录和远景照片为参考推算。',museum('乾清宫',236472),wiki('端凝殿'),osm('端凝殿',639080214),osm('龙光门',639080211),['乾清宫实景','https://img.dpm.org.cn/Uploads/Picture/2020/04/17/s5e997affc5961.jpg']],
+  chongNW:['外朝四隅崇楼均为三间重檐歇山，向院内两面开门窗。上、下檐斗栱及柱距参照东北崇楼实测剖面。四座各按地图朝向接入不同标高的庑房，非实测标高，彩画和背面木作为估计。',['故宫博物院 · 崇楼测绘研究','https://www.dpm.org.cn/building/talk/254627.html'],['故宫博物院 · 崇楼','https://www.dpm.org.cn/building/talk/223491.html'],commons('西南崇楼','Beijing_(November_2016)_-_363.jpg'),commons('东南崇楼外墙','Gate_of_Manifest_Virtue_20160826.jpg')],
   zhonghe:['中和殿攒尖顶居工字形台基中央。两处原始面采用地图关系组，按底库版本、切片和面序号定位。栏杆与石作局部尺寸为估算。',wiki('中和殿'),['中和殿 · OSM','https://www.openstreetmap.org/relation/8854349'],['工字台 · OSM','https://www.openstreetmap.org/relation/8854306']],
   baoheNorth:['从北面看保和殿与连续三层台阶。北阶按石台处理，栏杆间距和坡度按轮廓推算。',wiki('保和殿'),osm('北阶',638467894)],
   qianqingWay:['乾清门北侧高台甬路连至乾清宫月台。依据故宫图录布置四座香炉，南面两梯和东西踏跺对齐各自轮廓。栏板、踏步数与香炉细部为推算。',museum('乾清门',236473),museum('乾清宫',236472),osm('御路',638807694),osm('月台',638981261)],
@@ -86,6 +206,79 @@ const refs={
   bridge:['按水面与实地轴线设置连续十七孔。石栏与拱券尺寸含估算。',['桥身实拍','https://commons.wikimedia.org/wiki/Category:Seventeen_Arch_Bridge'],wiki('十七孔桥'),wiki('颐和园')],
   nanhu:['按湖岸、石阶、栈桥和两季影像核对院落。涵虚堂为卷棚顶，龙王庙与牌楼另建。山石、院墙、植物和高差含估算。',['涵虚堂实拍','https://commons.wikimedia.org/wiki/Category:Hanxu_Hall,_Summer_Palace,_Beijing'],['龙王庙实拍','https://commons.wikimedia.org/wiki/Category:Dragon_King_Temple,_Summer_Palace,_Beijing'],['南湖岛牌楼','https://commons.wikimedia.org/wiki/Category:Paifangs_on_Nanhu_Island'],['北侧石阶','https://www.openstreetmap.org/way/727044822']]
 }
+refs.shenwuSouth=refs.shenwuHorse=refs.shenwu
+refs.changWest=refs.shenwuInner=refs.changEast
+refs.rampartNE=refs.rampartNW
+refs.eastDeck=refs.westDeck
+refs.donghuaRow=refs.donghuaBank
+refs.donghuaNorth=refs.donghuaSouth=refs.donghuaStreet
+refs.eastCourtSouth=refs.eastCourtLane=refs.eastCourtGate=refs.eastCourtBank
+refs.wenhuaBack=refs.benren=refs.jiyi=refs.wenhuaGate=refs.wenhua
+refs.jingxing=refs.zhisheng=refs.chuanxinBack=refs.chuanxin
+refs.fengxianFront=refs.fengxianRear=refs.fengxianGate=refs.fengxian
+refs.jingyunWell=refs.jiuqing
+refs.yuchaFront=refs.yuchaNorth=refs.yuchaLane=refs.yuchashan
+refs.renxiang=refs.zhaigongFront=refs.chengsu=refs.zhaigong
+refs.dunben=refs.qianxing=refs.yuqing
+refs.jingrenFront=refs.jingrenRear=refs.jingren
+refs.lingzhao=refs.yanxiNorth=refs.yanxi
+refs.jishenku=refs.chaku=refs.nanguo=refs.duanku
+refs.nansuoWest=refs.xiefang=refs.nansuoGate=refs.nansansuo
+refs.huangjiCourt=refs.huangjimen
+refs.ningGate=refs.ningHall=refs.ningCourt=refs.ningFront
+refs.ningEast=refs.ningWest=refs.lushunGate
+refs.taimiaoEast=refs.taimiaoBack=refs.taimiaoFull=refs.taimiaoHall
+refs.taimiaoGlaze=refs.taimiaoGate
+refs.yueshi=refs.changyinCourt=refs.changyin
+refs.concertNorth=refs.concertAll=refs.concertMain
+refs.touhu=refs.laijinyu
+refs.orientalWest=refs.orientalHotel=refs.oriental
+refs.beijingEast=refs.beijingGrand=refs.beijingNuo=refs.beijingHotel
+refs.fuwang=refs.suiChu=refs.xishang=refs.ningshouGarden
+refs.nanStreetNorth=refs.nanStreetSouth=refs.nanStreet
+refs.moatCornerHall=refs.southParkCourt=refs.moatCornerCourt
+refs.parkEastCourts=refs.zhongshanEast
+refs.shenku=refs.shejiSW=refs.shenchu
+refs.parkWestGarden=refs.parkWestLawn=refs.parkWestYard=refs.parkWestCheck=refs.zhongshanWest
+refs.dragonRelief=refs.jiulongbi
+refs.lianxi=refs.huangjimen
+refs.fuyouHall=refs.fuyouGate=refs.fuyou
+refs.fuyouRearCourt=refs.fuyouRear
+refs.quezuo=refs.queyou=refs.chaofang
+refs.shejiNE=refs.shejiNW
+refs.moatSouthRow=refs.moatTurn=refs.xihuaWestCourt
+refs.turretSE=refs.turretSW
+refs.turretNW=refs.turretNE=[refs.turretSW[0]+' 北侧两处附屋均有两条相交的灰瓦屋脊。西北附屋高度参考东北一侧推算，底库原估高仍可在台账查看。',...refs.turretSW.slice(1),osm('西北附屋',42740554),osm('东北附屋',42740573)]
+refs.rampartSW=refs.rampartSE=refs.rampartEast=refs.rampartSouth
+refs.eastEaves=refs.westLink=refs.westEaves
+refs.shejiDetail=refs.sheji
+refs.shejiNorth=refs.jimen=refs.shejiWest=refs.shejiSouth=refs.baidian
+refs.nanxunFront=refs.nanxunGate=refs.nanxun
+refs.xiehe=refs.xiheWing=refs.xieheWing=refs.xihe
+refs.moatNorth=refs.moatMiddle=refs.moatSouth=refs.moatLane=refs.moatBend=refs.moatUpper=refs.moatCourt
+refs.apmGarden=refs.apmRoof=refs.apmTower=refs.apmFull=refs.apm
+refs.wfIn88Roof=refs.wfIn88Front=refs.wfIn88North=refs.wfIn88
+refs.wfCentralEast=refs.wfCentralNorth=refs.wfCentralBridge=refs.wfCentralLawn=refs.wfCentralRoof=refs.wfCentral
+refs.wfGardenYard=refs.wfCentral
+refs.cstmWest=refs.cstmRoof=refs.cstmDetail=refs.chnScience
+refs.cnccMain=refs.cnccRoof=refs.cnccSouth=refs.chnConference
+refs.apmEntry=refs.apmCorner
+refs.apmLed=refs.apmGlass
+refs.apmWalk=refs.apmStreet
+refs.apmCopper=refs.apmDongan
+refs.apmClock=refs.apmRetail
+refs.wfWestRoof=refs.wfBaihuo
+refs.wfMacaoRoof=refs.wfHilton=refs.wfMacao
+refs.wfWaldorfWest=refs.wfPortico=refs.wfWaldorfRoof=refs.wfWaldorf
+refs.wfCourtGate=refs.wfCourt
+refs.wfUnionEast=refs.wfUnionBridge=refs.wfUnion
+refs.riverRoom=refs.westService
+refs.zhongsi=refs.laneGates
+refs.gardenWestGate=refs.gardenEastGate=refs.gardenNorth
+refs.gardenSouth=refs.eastWorks=refs.gardenEast
+refs.wuyingWest=refs.wuyingSouth=refs.wuyingEast
+refs.duanningFront=refs.longguang=refs.duanning
+refs.chongSW=refs.chongSE=refs.chongNE=refs.chongNW
 refs.hanxu=refs.nanhu
 refs.huanzhang=refs.ningdao
 refs.zuoyi=refs.youyi

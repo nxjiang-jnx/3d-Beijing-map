@@ -289,6 +289,135 @@ function gallery(shop,ways,k){
   }
 }
 
+// South of Hongyi Ge and Tiren Ge. The parent polygons include the two
+// projecting ramps, so a bounding-box hall would move the west ridge
+// almost four metres into the court. Use each roof and plinth separately.
+// OSM © contributors, 638590074/075, parts 638590196–221, 240/241,
+// 249/250, 254/256/257/262. Compare the ramps and brick courses in
+// https://commons.wikimedia.org/wiki/File:Forbidden_City_IMG_4322_Supreme_Harmony_courtyard_east.jpg
+// and the tile-capped returns visible beyond the railings in
+// https://commons.wikimedia.org/wiki/File:Hong_Yi_Ge.jpg .
+// Bay count, lattice pattern, drainage slots and wall finishes inferred.
+function raisedWalk(shop,q,z){
+  const p=q.p.slice()
+  if(Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<.01)p.pop()
+  shop.wall('base',p,.08,z-.32,0xa5a398,B,2.66)
+  shop.wall('panel',p,z-.24,.108,stone,B,1.97)
+  shop.wall('slab',p,z-.132,.132,0xe1ded1,B,1.22)
+  shop.horizontal('path',p,z,0xe1dacd,B,1.17,.72)
+}
+
+function shortWall(shop,q,width,h,crown,start=0,end=0){
+  // Obtain the true centre line from the two short edges. Some outlines
+  // have intermediate points where the wall meets a guardroom.
+  const center=n=>{
+    const xs=q.p.filter(p=>Math.abs(p[1]-n)<.31).map(p=>p[0])
+    return (Math.min(...xs)+Math.max(...xs))/2
+  }
+  const a=center(q.n-q.d/2),b=center(q.n+q.d/2)
+  const angle=Math.atan2(q.d,b-a),w=Math.hypot(b-a,q.d)-start-end
+  const x=(a+b+(start-end)*Math.cos(angle))/2
+  const g=frame(shop,x,q.n+(start-end)*Math.sin(angle)/2,angle)
+  const {block,quad,band}=g
+  block('base',0,0,.081,w,width+.08,1.04,0xa29b8c,W,2.43)
+  block('plaster',0,0,1.121,w,width,h-1.121,0xd7aca2,W)
+  block('plain',0,0,h-.206,w,width+.138,.18,wood,W)
+  block('tie',0,0,h-.039,w,width+.242,.182,0xd9b797,W,2.99)
+  const runs=Math.round(w/.287)
+  for(const k of signs){
+    const y=k*(width/2+.19)
+    quad('glaze',[[-w/2,y,h+.16],[w/2,y,h+.16],[w/2,0,crown],[-w/2,0,crown]],0xf1d8ac,R,runs/8,1.22)
+    band('endTile',[-w/2,y,h+.045],[w/2,y,h+.045],.128,0xffebc4,R,runs)
+    g.face('plain',[[w*k/2,-y,h+.154],[w*k/2,y,h+.154],[w*k/2,0,crown]],0xb07b41,R)
+  }
+  block('ridge',0,0,crown-.086,w+.06,.294,.231,0xffdfa6,R,2.39)
+}
+
+function forecourtRange(shop,ways,east){
+  const ridge=ways.get(east?638590221:638590209)
+  const deck=ways.get(east?638590256:638590257)
+  const body=ways.get(east?638590216:638590214)
+  if(!ridge||!deck||!body)return false
+  const angle=(east?-1:1)*pi/2-.01865
+  const g=frame(shop,ridge.x,ridge.n,angle),{block}=g
+  const z=2.02,w=51.72,d=10.47,inner=d/2-1.64
+  raisedWalk(shop,deck,z)
+  const pitch=w/13,head=5.79,pt=plane(0,0,0)
+  block('plaster',0,.78,z,w,d-1.62,4.922,0xc99487,W)
+  block('base',0,.78,z,w+.069,d-1.54,.81,0xa6a399,W,2.27)
+  block('plain',0,0,head,w+.17,d+.11,1.14,wood,B)
+  for(let i=0;i<=13;i++){
+    const a=w*(i/13-.5),b=a+pitch
+    column(g,a,-5.21,z,head,.197)
+    if(i===13)continue
+    beam(g,pt,a,b,5.32,head,1.165,false)
+    if(i===3||i===9){
+      for(const k of signs){
+        const u=(a+b)/2+k*pitch*.218
+        block('door',u,-inner-.046,z,pitch*.427,.12,head-z,0xc88c7f,B,1.04)
+        block('plain',u,-inner-.129,z+.16,.051,.046,head-z-.26,red,B)
+        block('bronze',(a+b)/2+k*.173,-inner-.14,z+1.39,.13,.069,.157,0xbb9658,B)
+      }
+      block('slab',(a+b)/2,-inner-.23,z+.012,pitch-.29,.69,.129,white,B,1.04)
+    }else windowBay(g,pt,a,b,inner+.04,z,head,true)
+  }
+  for(const k of signs){
+    block('plaster',k*(w/2-.142),0,z,.32,d-.06,4.78,0xd6a796,W)
+    // Short walls visible at both ends, separated from the pitched roof.
+    const wall=ways.get(east?(k>0?638590196:638590202):(k>0?638590206:638590198))
+    if(wall){
+      const south=wall.n<ridge.n
+      shortWall(shop,wall,south?(east?1.18:1.54):(east?1.9:2.1),5.97,6.92,south?1.52:0,0)
+    }
+  }
+  palaceRoof(roofKit(g,.64),0,0,56.71,13.88,7.04,6.51,47.73,0,1,false,true)
+  for(const id of east?[638590240,638590241]:[638590249,638590250]){
+    const step=ways.get(id)
+    if(!step)continue
+    const run=Math.hypot(step.w,step.d*.02)
+    const landing=frame(shop,step.x,step.n,(east?-1:1)*pi/2-(east?.004:.037))
+    ramp(landing,0,-run/2,step.d-.18,run+.078,z,false)
+    // Arched drainage holes next to the flanking ramps.
+    for(const s of signs){
+      const u=s*(step.d/2+1.12),y=run/2-.049
+      landing.block('plain',u,y,.12,.592,.17,.41,0x32312e,B)
+      for(let i=0;i<10;i++){
+        const p=t=>[u+.296*Math.cos(pi*t),y-.091,.527+.279*Math.sin(pi*t)]
+        landing.face('plain',[[u,y-.091,.525],p(i/10),p((i+1)/10)],0x32312e,B)
+      }
+    }
+  }
+  return true
+}
+
+export function buildForecourt(shop,ways){
+  const ids=[]
+  for(const east of [false,true]){
+    const wall=ways.get(east?638807739:638807747)
+    if(wall){
+      shortWall(shop,wall,east?2.81:3.23,7,8.49,.19,-2.85)
+      ids.push(wall.id)
+    }
+    const bay=east?638590074:638590075
+    if(ways.has(bay)&&forecourtRange(shop,ways,east))ids.push(bay)
+    const id=east?638590133:638590146,deck=ways.get(east?638590254:638590262)
+    const link=ways.get(east?638590174:638590171)
+    if(!ways.has(id)||!deck||!link)continue
+    raisedWalk(shop,deck,2.02)
+    shortWall(shop,link,east?1.87:2.11,6.02,6.95,-.51,-.36)
+    // The tower deck is two metres above the short terrace.
+    const g=frame(shop,deck.x+(east?-1.52:1.52),deck.n,-.011)
+    for(let i=0;i<12;i++){
+      const top=4-1.98*i/12
+      g.block('base',0,-deck.d/2+.197+i*.386,2.02,7.96,.389,top-2.02,0xc5c2b7,B,1.83)
+      g.block('slab',0,-deck.d/2+.361+i*.386,top-.059,8.04,.118,.06,white,B,1.24)
+    }
+    for(const k of signs)balustrade(g,[4.02*k,-deck.d/2,4],[4.02*k,-deck.d/2+4.63,2.02])
+    ids.push(id)
+  }
+  return ids
+}
+
 export function buildMiddleGates(shop,ways){
   const ids=[]
   for(const k of signs){

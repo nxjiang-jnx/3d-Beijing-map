@@ -54,6 +54,10 @@
   </section>
   <section id="catalog" class="paper" hidden>
     <div class="catalog-title"><b>地点导航</b><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div class="siteSearch">
+      <input id="findSite" type="search" autocomplete="off" aria-label="搜索地标、街道或区名" placeholder="搜地标、街道或区名">
+      <span id="siteCount" aria-live="polite"></span>
+    </div>
     <div id="sites"></div>
     <form id="locate"><input name="point" aria-label="经纬度" placeholder="输入 WGS84 经度，纬度" required><button>定位</button></form>
   </section>

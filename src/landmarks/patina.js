@@ -47,7 +47,10 @@ function faceHeights(geometry){
   const pos=geometry.attributes.position,ids=geometry.index?.array
   const ends=new Float32Array(2*pos.count)
   for(let i=0;i<pos.count;i++)ends[2*i]=ends[2*i+1]=pos.getY(i)
-  for(let i=0;i<(ids?.length??pos.count);i+=3){
+  // Detail variants share vertex attributes. Only the full-resolution
+  // primitives define the physical upper/lower limits of each face.
+  const full=Math.min(geometry.drawRange.count,ids?.length??pos.count)
+  for(let i=0;i<full;i+=3){
     const a=ids?ids[i]:i,b=ids?ids[i+1]:i+1,c=ids?ids[i+2]:i+2
     const A=pos.getY(a),B=pos.getY(b),C=pos.getY(c)
     const low=Math.min(A,B,C),high=Math.max(A,B,C)
@@ -269,7 +272,7 @@ function install(mesh,mat,type,site,map,amount){
   // includes onBeforeCompile, e.g. the Palace Museum stone atlas callback.
   const key=mat.customProgramCacheKey()
   const strength={value:amount}
-  installed.set(mat,strength)
+  installed.set(mat,{strength,heights})
   mat.customProgramCacheKey=()=>key+'|patina|'+site+'|'+type
   mat.onBeforeCompile=function(shader,renderer){
     previous.call(this,shader,renderer)
@@ -317,8 +320,12 @@ export async function applyPatina(group,site,amount=1){
   group.traverse(mesh=>{
     if(!mesh.isMesh)return
     const mat=mesh.userData.base
-    if(installed.has(mat)){
-      installed.get(mat).value=amount
+    const current=installed.get(mat)
+    if(current){
+      // The shader is shared between cells, but vertical limits belong to
+      // each geometry. Do not inherit the first cell's vertex attributes.
+      if(current.heights)faceHeights(mesh.geometry)
+      current.strength.value=amount
       return
     }
     const type=finish(mesh,mat,site)

@@ -425,27 +425,10 @@ export function buildSquare(ctx) {
   }
   imperialGate(-4.1,true)
   imperialGate(-189,false)
-  // Quezuomen / Queyoumen and the two long flanking galleries immediately
-  // south of the Meridian Gate. Ways 638170121, 638170124, 638249691/2.
+  // The walk and its trees continue past the two ranges in palaceChaofang.
   box(0,0,-343,10.4,0.1,267,0xb9b1a3,'ground')
   box(0,0,-96,104,0.09,145,0xb8aa96,'ground')
   for (const sign of both) {
-    const u=sign===1?60.7:-57.6
-    for (const [a,b] of [[-478,-465],[-435,-263],[-245,-223]]) {
-      box(u,0,(a+b)/2,9.2,5.5,b-a,red)
-      roof(u,5.62,(a+b)/2,b-a+1.8,11.6,2.05,ochre,true)
-      for(let z=a+2;z<b;z+=5.35) column(u-4.95*sign,0,z,0.22,5.55,red)
-    }
-    for(const [z,d] of [[-450,30],[-254,18]]) {
-      for(const side of both) {
-        box(u,0,z+side*(d/4+1.9),9,8,d/2-3.8,red)
-        for(let j=-1;j<=1;j++) column(u+side*4.9,0,z+j*(d/2-3),0.35,8.2,red)
-      }
-      box(u,6.4,z,10,2.2,d-2,jade)
-      roof(u,8.6,z,d+0.6,14.3,3.65,ochre,true)
-    }
-    box(u,0,-216,3.2,5.5,15,red,'wall')
-    box(u,5.5,-216,3.8,0.68,15,ochre,'roof')
     for(let i=0;i<=22;i++) tree(sign*7.15,-430+i*8.1,2.4+0.21*Math.sin(i))
     for(let i=0;i<6;i++)tree(sign*7,-94+7.7*i,2.38)
   }

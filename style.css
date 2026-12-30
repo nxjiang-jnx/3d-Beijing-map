@@ -49,6 +49,15 @@ footer{position:fixed;bottom:14px;left:var(--gap);right:var(--gap);font:11px sys
 #catalog,#map{bottom:112px;right:var(--gap);max-height:calc(100% - 210px);overflow:auto;z-index:2}
 .catalog-title{justify-content:space-between;font-size:16px;margin-bottom:13px}.catalog-title button{border-radius:8px;width:27px;height:27px}
 #sites{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.siteSearch{display:flex;align-items:center;gap:10px;margin:8px 0 12px}
+.siteSearch input{min-width:0;flex:1;background:#fffefa;border:1px solid #243d362e;border-radius:7px;padding:10px;font:inherit;color:var(--ink)}
+.siteSearch input:focus{outline:2px solid #477c6a;outline-offset:1px}
+#siteCount{font-size:12px;color:#53645c;font-variant-numeric:tabular-nums}
+#catalog{display:flex;flex-direction:column;overflow:hidden;width:360px}
+#sites{overflow:auto;overscroll-behavior:contain;min-height:44px}
+#sites button{overflow-wrap:anywhere}
+.blockReport{font-size:12px;background:#f5ecda;padding:9px;border-radius:7px;margin-top:9px}
+.blockReport summary{cursor:pointer;line-height:1.5;color:#6d4c22;font-weight:600}
 #sites h2{grid-column:1/-1;font-size:14px;letter-spacing:.1em;margin:10px 0 0;padding:14px 8px 6px;border-top:1px solid #0002}
 #sites button{min-width:0;white-space:normal;text-align:left}
 #sites button{justify-content:flex-start;border-radius:8px;padding:10px 8px;font-size:13px}#sites small{font:11px monospace;opacity:.6}
@@ -76,6 +85,11 @@ body:has(#selection:not([hidden])) #legend{display:none}
 #ledger p{line-height:1.55;margin:6px 0 0}
 #ledger .scanNote{margin-bottom:9px}
 #ledger .modeled{margin:-2px 0 8px;color:#31624f;font-weight:600}
+.faceFilters{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0 6px}
+.faceFilters button{flex:1 0 auto;font-size:12px;font-variant-numeric:tabular-nums;background:#e9ede6;border-radius:6px;padding:7px 5px}
+.faceFilters button[aria-pressed=true]{color:white;background:#28463c}
+#ledger .noteHint,.blockRow .faceNote{color:#78532b;line-height:1.55;white-space:normal}
+#ledger .noteHint{margin-bottom:8px}
 .blockRow{border-top:1px solid #26363016;padding:3px 0;gap:8px}
 .blockRow .aim{flex:1;display:grid;text-align:left;gap:2px;min-width:0;padding:5px;justify-content:normal;border-radius:6px}
 .aim b,.aim small{overflow:hidden;text-overflow:ellipsis}

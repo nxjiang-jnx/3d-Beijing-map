@@ -1,11 +1,14 @@
 import * as T from 'three'
+import {liuli} from './palaceLiuli.js'
+import {material as cityMaterial,initSurfaces} from '../surfaces.js'
+import {indexLevels,distantGrid,distantDrum,useDistant} from './palaceDetail.js'
 
 // All dimensions in the palace frame are metres, ordered east, north, height.
 // Keep the photographs in separate materials for independent texel scales,
 // repeat modes, relief and attribution. Geometry is batched by semantic class.
-const roof=new Set(['glaze','ridge','endTile','guardians','chiwen','rafter','rafterEnd'])
+const roof=new Set(['glaze','clay','ridge','endTile','guardians','chiwen','rafter','rafterEnd'])
 const relief={paver:.16,slab:.14,plaster:.045,base:.11,panel:.08,post:.1,glaze:.09,
-  tie:.027,tieLower:.028,rafter:.06,dougong:.18,carving:.32,bronze:.13,door:.04,ridge:.15}
+  tie:.027,tieLower:.028,rafter:.06,dougong:.18,carving:.32,bronze:.13,door:.04,ridge:.15,clay:.048}
 const uv=[[0,0],[1,0],[1,1],[0,1]]
 export const signs=[-1,1]
 export const polygon=(x,n,w,d)=>[[x-w/2,n-d/2],[x+w/2,n-d/2],[x+w/2,n+d/2],[x-w/2,n+d/2]]
@@ -52,13 +55,24 @@ function joints(shader){
   `)
 }
 
+// Reuse the eight runs in the palace tile photograph for the unglazed
+// roofs along the moat. Work in linear light and retain the vertex tint.
+function greyTile(shader){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+    vec3 sampleTile = texture2D(map, vMapUv).rgb;
+    float value = dot(sampleTile, vec3(.2126,.7152,.0722));
+    diffuseColor.rgb *= .36 + 1.58 * value;
+  `)
+}
+
 class Batch {
   constructor(){
     this.length=0
-    this.p=new Float32Array(12288)
-    this.uv=new Float32Array(8192)
-    this.rgb=new Uint8Array(12288)
+    this.p=new Float32Array(1536)
+    this.uv=new Float32Array(1024)
+    this.rgb=new Uint8Array(1536)
     this.ids=[]
+    this.changes=[]
   }
   vertex(x,y,z,u,v,c){
     const i=this.length++
@@ -69,12 +83,24 @@ class Batch {
         this[key].set(src)
       }
     }
-    this.p.set([x,y,z],i*3)
-    this.uv.set([u,v],i*2)
-    this.rgb.set(c,i*3)
+    this.p[i*3]=x
+    this.p[i*3+1]=y
+    this.p[i*3+2]=z
+    this.uv[i*2]=u
+    this.uv[i*2+1]=v
+    this.rgb[i*3]=c[0]
+    this.rgb[i*3+1]=c[1]
+    this.rgb[i*3+2]=c[2]
     return i
   }
 }
+
+// A single glazed-tile mesh used to span the entire 960 m of the palace.
+// Route a complete primitive (including all its shared normals) to one cell.
+// Three.js culls its actual bounding sphere, so an eave spanning two cells
+// remains visible from either side. Keep the small materials in one draw.
+const cellSize={glaze:96,clay:96,plain:96,guardians:112,chiwen:112,panel:144,
+  base:144,endTile:144,post:144,cuff:144,column:144}
 
 const sharedTextures=new Map()
 let profileJob
@@ -91,13 +117,20 @@ export async function workshop({group},ox,oz,c,s){
     }
     return a.vertex(ox+c*x-s*n,h,oz-s*x-c*n,u,v,colours.get(color))
   }
-  function batch(mat,kind){
+  function batch(mat,kind,x,n){
     const key=mat+'-'+(kind??(roof.has(mat)?'roof':'building'))
-    if(!layers.has(key))layers.set(key,new Batch())
-    return layers.get(key)
+    const size=cellSize[mat]
+    const zone=size?Math.round(x/size)+32*Math.round(n/size):0
+    let cells=layers.get(key)
+    if(!cells)layers.set(key,cells=new Map())
+    let data=cells.get(zone)
+    if(!data)cells.set(zone,data=new Batch())
+    return data
   }
   function face(mat,p,col=0xffffff,kind,tex=uv){
-    const a=batch(mat,kind),first=a.length
+    const a=batch(mat,kind,p[0][0],p[0][1]),first=a.length
+    // Match the continuous world-space UVs of the surrounding park tiles.
+    if(mat==='grass')tex=p.map(([x,n])=>[ox+c*x-s*n,-oz+s*x+c*n])
     for(let i=0;i<p.length;i++)vertex(a,p[i],...tex[i],col)
     for(let i=2;i<p.length;i++)a.ids.push(first,first+i-1,first+i)
   }
@@ -131,7 +164,8 @@ export async function workshop({group},ox,oz,c,s){
     quad(mat,p.map(v=>[...v,z+h]),col,kind,spacing?w/spacing:1,spacing?d/spacing:1)
   }
   function drum(mat,x,n,h,r,R,height,col,kind,segments=12){
-    const a=batch(mat,kind),k=a.length
+    const a=batch(mat,kind,x,n),k=a.length
+    const start=a.ids.length
     for(let i=0;i<=segments;i++){
       const t=2*Math.PI*i/segments,dx=Math.cos(t),dn=Math.sin(t)
       const u=i/segments*(mat==='cuff'?3:mat==='post'?2:1)
@@ -141,11 +175,15 @@ export async function workshop({group},ox,oz,c,s){
       if(i)a.ids.push(j-2,j,j+1,j-2,j+1,j-1)
     }
     if(R>0)for(let i=2;i<segments;i++)a.ids.push(k+1,k+2*i-1,k+2*i+1)
+    if(segments>=10&&Math.max(r,R)<.75)
+      a.changes.push([start,a.ids.length,distantDrum(k,segments,R>0)])
   }
   // Connect a stack of equal-length rings. Ribs and curved ceramic runs use
   // shared vertices so highlights travel continuously down each half-round.
   function grid(mat,rows,col=0xffffff,kind){
-    const a=batch(mat,kind),w=rows[0].length
+    const [x,n]=rows[0][0][0]
+    const a=batch(mat,kind,x,n),w=rows[0].length
+    const first=a.length,start=a.ids.length
     rows.forEach((row,j)=>row.forEach(([p,u,v],i)=>{
       const k=vertex(a,p,u,v,col)
       if(i&&j){
@@ -154,11 +192,20 @@ export async function workshop({group},ox,oz,c,s){
         if(!match(row[i-1][0],row[i][0]))a.ids.push(k-w-1,k,k-1)
       }
     }))
+    if((mat==='glaze'||mat==='clay'||mat==='plain')&&w>48){
+      const [u,v]=rows[0][w-1][0]
+      const pitch=Math.hypot(x-u,n-v)/(w-1)
+      if(pitch>.01&&pitch<.2){
+        const stride=pitch<.1?4:3
+        a.changes.push([start,a.ids.length,distantGrid(first,w,rows.length,stride)])
+      }
+    }
   }
   // Cross-sections closed along the silhouette. The photographed side relief
   // is mirrored about the ridge for the unobserved side.
   function figure(mat,profile,point,u0=0,span=1){
-    const a=batch(mat),w=profile[0].length,h=profile.length
+    const [x,n]=point(.5,.5,0)
+    const a=batch(mat,undefined,x,n),w=profile[0].length,h=profile.length
     const index=profile.map((row,j)=>row.map((r,i)=>{
       if(!r)return
       // Let the two half shells meet along a smoothly rounded outside edge.
@@ -188,8 +235,12 @@ export async function workshop({group},ox,oz,c,s){
     const textures=new Map(),loader=new T.TextureLoader()
     const entries=[...layers.keys()]
     await Promise.all([...new Set(entries.map(k=>k.split('-')[0]))].map(async mat=>{
-      if(mat==='plain')return
-      const id=mat==='court'?'paver':mat==='path'?'slab':mat
+      if(mat==='plain'||mat==='liuli')return
+      if(mat==='grass'){
+        if(!cityMaterial('grass'))await initSurfaces()
+        return
+      }
+      const id=mat==='court'?'paver':mat==='path'?'slab':mat==='clay'?'glaze':mat
       if(!sharedTextures.has(id))sharedTextures.set(id,
         loader.loadAsync('./data/palace/'+id+'.webp').catch(error=>{sharedTextures.delete(id);throw error}))
       const tex=await sharedTextures.get(id)
@@ -201,26 +252,51 @@ export async function workshop({group},ox,oz,c,s){
       textures.set(mat,tex)
     }))
     for(const key of entries){
-      const a=layers.get(key),[id,kind]=key.split('-')
-      const geom=new T.BufferGeometry(),map=textures.get(id)??null
-      geom.setAttribute('position',new T.BufferAttribute(a.p.slice(0,3*a.length),3))
-      geom.setAttribute('uv',new T.BufferAttribute(a.uv.slice(0,2*a.length),2))
-      geom.setAttribute('color',new T.BufferAttribute(a.rgb.slice(0,3*a.length),3,true))
-      geom.setIndex(a.ids)
-      geom.computeVertexNormals()
-      const material=new T.MeshStandardMaterial({
+      const [id,kind]=key.split('-'),map=textures.get(id)??null
+      const material=id==='grass'?cityMaterial('grass'):new T.MeshStandardMaterial({
         map,vertexColors:true,side:T.DoubleSide,
-        roughness:kind==='roof'?.47:id==='column'?.52:.87,
+        roughness:id==='clay'?.84:kind==='roof'?.47:id==='column'?.52:.87,
         bumpMap:relief[id]?map:null,bumpScale:relief[id]??0,
       })
+      if(id==='clay')material.onBeforeCompile=greyTile
+      if(id==='liuli')liuli(material)
       if(id==='court'||id==='path'){
         material.onBeforeCompile=joints
         if(id==='court')material.defines={...material.defines,STONE_ATLAS:1}
       }
-      const mesh=new T.Mesh(geom,material)
-      mesh.name='紫禁城 · '+key
-      mesh.userData.kind=kind
-      group.add(mesh)
+      const cells=layers.get(key)
+      for(const [zone,a] of cells){
+        const geom=new T.BufferGeometry()
+        geom.setAttribute('position',new T.BufferAttribute(a.p.slice(0,3*a.length),3))
+        geom.setAttribute('uv',new T.BufferAttribute(a.uv.slice(0,2*a.length),2))
+        geom.setAttribute('color',new T.BufferAttribute(a.rgb.slice(0,3*a.length),3,true))
+        const {fine,coarse}=indexLevels(geom.attributes.position.array,a.ids,a.changes)
+        if(!fine.length)continue
+        geom.setIndex(fine)
+        geom.computeVertexNormals()
+        const mesh=new T.Mesh(geom,material)
+        if(coarse?.length){
+          const count=fine.length,short=coarse.length
+          const ArrayType=a.length>65535?Uint32Array:Uint16Array
+          const indices=new ArrayType(count+short)
+          indices.set(fine)
+          indices.set(coarse,count)
+          geom.setIndex(new T.BufferAttribute(indices,1))
+          geom.computeBoundingBox()
+          geom.setDrawRange(0,count)
+          mesh.onBeforeRender=function(renderer,scene,camera){
+            if(!camera.isPerspectiveCamera)return
+            const wasDistant=geom.drawRange.start>0
+            const far=useDistant(geom.boundingBox.distanceToPoint(camera.position),
+              camera.projectionMatrix.elements[5],renderer.domElement.height,wasDistant)
+            if(far!==wasDistant)geom.setDrawRange(far?count:0,far?short:count)
+          }
+        }
+        mesh.name='紫禁城 · '+key
+        mesh.userData.kind=kind
+        group.add(mesh)
+        cells.delete(zone)
+      }
       layers.delete(key)
     }
   }

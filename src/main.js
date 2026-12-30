@@ -10,7 +10,17 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {xy,geo,size,combine,prepare,exclusions,blocks,distantBuildings,release,setMode} from './geometry.js'
-import {nearPalace,palaceBounds} from './landmarks/palaceBounds.js'
+import {nearPalace,palaceBounds,moatBounds,courtApproachBounds} from './landmarks/palaceBounds.js'
+import {southMoatBounds} from './landmarks/westMoatSouthBounds.js'
+import {eastMoatBounds} from './landmarks/eastMoatBounds.js'
+import {eastSouthBounds} from './landmarks/eastMoatSouthBounds.js'
+import {shejiCourtsBounds} from './landmarks/shejiCourtsBounds.js'
+import {westGardenBounds} from './landmarks/shejiWestGardenBounds.js'
+import {nanStreetBounds} from './landmarks/nanStreetBounds.js'
+import {shejiBounds} from './landmarks/shejiBounds.js'
+import {concertBounds} from './landmarks/shejiConcertBounds.js'
+import {taimiaoBounds} from './landmarks/taimiaoBounds.js'
+import {turretHouseBounds} from './landmarks/turretHouseBounds.js'
 import {buildSquare,squareBounds} from './landmarks/square.js'
 import {buildParks,parkBounds} from './landmarks/parks.js'
 import {buildQianmen,qianmenBounds} from './landmarks/qianmen.js'
@@ -25,6 +35,17 @@ import {buildBNU,bnuBounds} from './landmarks/bnu.js'
 import {buildBUAA,buaaBounds} from './landmarks/buaa.js'
 import {buildTHU,thuBounds} from './landmarks/thu.js'
 import {buildWangfujing,wangfujingBounds} from './landmarks/wangfujing.js'
+import {apmBounds} from './landmarks/apmBounds.js'
+import {apmStreetBounds,apmWalkBounds} from './landmarks/apmStreetBounds.js'
+import {wfIn88Bounds} from './landmarks/wfIn88Bounds.js'
+import {wfCentralBounds} from './landmarks/wfCentralBounds.js'
+import {wfWestBounds,wfWalkBounds} from './landmarks/wfWestBounds.js'
+import {wfMacaoBounds} from './landmarks/wfMacaoBounds.js'
+import {wfWaldorfBounds} from './landmarks/wfWaldorfBounds.js'
+import {wfUnionBounds} from './landmarks/wfUnionBounds.js'
+import {wfOrientalBounds} from './landmarks/wfOrientalBounds.js'
+import {wfBeijingHotelBounds} from './landmarks/wfBeijingHotelBounds.js'
+import {olympicHallsBounds,cnccPlazaBounds} from './landmarks/olympicHallsBounds.js'
 import {buildPKU,pkuBounds} from './landmarks/pku.js'
 import {buildRUC,rucBounds} from './landmarks/ruc.js'
 import {buildImperialWest,imperialWestBounds} from './landmarks/imperialWest.js'
@@ -36,12 +57,18 @@ import {interfaceFor, sites} from './ui.js'
 import {streamLandmarks} from './streamLandmarks.js'
 
 const $=id=>document.getElementById(id)
-const excluded=exclusions([palaceBounds,...[
+const palaceSites=[palaceBounds,...moatBounds,...southMoatBounds,...eastMoatBounds,...shejiBounds,
+  ...shejiCourtsBounds,...westGardenBounds,...turretHouseBounds,...courtApproachBounds,...nanStreetBounds,
+  ...eastSouthBounds,...concertBounds,...taimiaoBounds]
+const excluded=exclusions([...palaceSites,...[
   squareBounds,parkBounds,qianmenBounds,templeBounds,plantBounds,tvBounds,eastBounds,
   westBounds,skylineBounds,northBounds,miaoyingBounds,stationBounds,yongdingBounds,broadcastBounds,
-  bnuBounds,buaaBounds,thuBounds,wangfujingBounds,pkuBounds,rucBounds,imperialWestBounds,
-  archiveBounds,dachengBounds
+  bnuBounds,buaaBounds,thuBounds,wangfujingBounds,apmBounds,apmStreetBounds,pkuBounds,rucBounds,imperialWestBounds,
+  wfIn88Bounds,wfCentralBounds,wfWestBounds,wfMacaoBounds,wfWaldorfBounds,wfUnionBounds,
+  archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds
 ].flat()])
+const footways=exclusions([...apmWalkBounds,...wfWalkBounds])
+const excludePlanting=(x,z)=>footways(x,z)||excluded(x,z)
 const params=new URLSearchParams(location.search)
 const scene=new T.Scene()
 scene.background=new T.Color(0xd3dfdf)
@@ -86,7 +113,7 @@ const horizon=new Map(),tiles=new Map(), backgrounds=new Map()
 const outlines=new Map()
 const boundaryInk=new T.LineBasicMaterial({color:0xffdf7a,transparent:true,opacity:.94,depthTest:false,depthWrite:false})
 let month='06',showOutlines=false
-let manifest, ui, mode='model', focus, loaded=false, refreshTimer, angle,landmarks
+let manifest, architecture, ui, mode='model', focus, loaded=false, refreshTimer, angle,landmarks
 let clearVariants
 let frameId=0,moving=false,readyRevision=-1
 let focusPainted=false,firstRevision=-1,markPainted
@@ -131,6 +158,12 @@ canvas.addEventListener('webglcontextrestored',()=>{
 })
 resize()
 function viewUpdate(event){
+  // A shopfront can be viewed upwards from eye level. While zooming away
+  // from it, keep the eye above the pavement even on a steep initial tilt.
+  if(orbit.maxPolarAngle>Math.PI*.48){
+    if(camera.position.y<1.1)camera.position.y=1.1
+    orbit.maxPolarAngle=Math.acos(T.MathUtils.clamp((1.1-orbit.target.y)/orbit.getDistance(),-.68,.061))
+  }
   if(loaded){
     // Invalidate in-flight completions immediately, including during the
     // debounce interval before the next tile selection.
@@ -173,7 +206,10 @@ hazeButton.onclick=()=>{
 orbit.addEventListener('start',()=>{if(flying){flying=false;refresh()}flight++})
 function frame(){
   frameId=0
-  renderer.render(scene,camera)
+  // Offline comparison jobs need just the settled frame. Resolve the first
+  // paint promise below even when a partial draw is skipped, since deferred
+  // texture jobs and the horizon depend on it.
+  if(!window.beijingProof||readyRevision===revision)renderer.render(scene,camera)
   if(!focusPainted&&firstRevision===revision){
     focusPainted=true
     performance.mark('beijing-focus')
@@ -240,7 +276,7 @@ function footprintLayer(around,d,jobs){
 async function loadTile(i,j,key,tile){
   const data=await cityFile(manifest,key,false)
   if(tiles.get(key)!==tile)return
-  blocks(tile,data,i,j,excluded,data.network,data.survey)
+  blocks(tile,data,i,j,excluded,data.network,data.survey,excludePlanting,architecture)
   setMode(tile,mode)
   invalidate(true)
 }
@@ -395,6 +431,9 @@ function refresh(){
 function go(id,immediate=false){
   clearVariants?.()
   const [name,area,ring,lon,lat,d,bearing,pitch,y=0]=sites[id]
+  orbit.minDistance=d<12?2.5:12
+  const street=pitch<3.6&&y>1.1
+  orbit.maxPolarAngle=street?Math.acos(T.MathUtils.clamp((1.1-y)/d,-.68,0)):Math.PI*.48
   const [x,z]=xy(lon,lat)
   const target=new T.Vector3(x,mode==='photo'?0:y,z)
   if(mode==='photo')angle=[(90-pitch)*Math.PI/180,bearing*Math.PI/180,y]
@@ -409,7 +448,7 @@ function go(id,immediate=false){
   const seq=++flight
   focus=id
   if(id!=='point' && (params.get('view')!==id||(!immediate&&params.has('block')))){
-    if(!immediate){params.delete('block');params.delete('queue')}
+    if(!immediate){params.delete('block');params.delete('queue');params.delete('filter')}
     params.set('view',id)
     history.replaceState(null,'','?'+params.toString())
   }
@@ -428,6 +467,7 @@ function go(id,immediate=false){
     camera.position.lerpVectors(start,pos,k)
     camera.position.y+=Math.sin(t*Math.PI)*Math.min(1300,from.distanceTo(target)*.16)
     orbit.target.lerpVectors(from,target,k)
+    if(street)orbit.maxPolarAngle=Math.acos(T.MathUtils.clamp((1.1-y)/d,-.68,0))
     orbit.update()
     if(t<1)requestAnimationFrame(advance)
     else { flying=false; clearTimeout(refreshTimer); refresh() }
@@ -540,6 +580,60 @@ async function init(){
     const [module,osm]=await palaceData()
     await module.buildPalace({...ctx,osm})
   }
+  async function buildApm(ctx){
+    const module=await import('./landmarks/apm.js')
+    return module.buildApm(ctx)
+  }
+  async function buildApmStreet(ctx){
+    const [{apmShop},street]=await Promise.all([
+      import('./landmarks/apmSurface.js'),import('./landmarks/apmStreet.js')])
+    const shop=apmShop(ctx)
+    street.buildApmStreet(shop,ctx)
+    shop.finish()
+  }
+  async function buildWfIn88(ctx){
+    const module=await import('./landmarks/wfIn88.js')
+    return module.buildWfIn88(ctx)
+  }
+  async function buildWfCentral(ctx){
+    const module=await import('./landmarks/wfCentral.js')
+    return module.buildWfCentral(ctx)
+  }
+  async function buildWfWest(ctx){
+    const [{apmShop},west]=await Promise.all([
+      import('./landmarks/apmSurface.js'),import('./landmarks/wfWest.js')])
+    const shop=apmShop(ctx)
+    west.buildWfWest(shop,ctx)
+    shop.finish()
+  }
+  async function buildWfMacao(ctx){
+    const module=await import('./landmarks/wfMacao.js')
+    return module.buildWfMacao(ctx)
+  }
+  async function buildWfWaldorf(ctx){
+    const module=await import('./landmarks/wfWaldorf.js')
+    return module.buildWfWaldorf(ctx)
+  }
+  async function buildWfUnion(ctx){
+    const module=await import('./landmarks/wfUnion.js')
+    return module.buildWfUnion(ctx)
+  }
+  async function buildWfOriental(ctx){
+    const module=await import('./landmarks/wfOriental.js')
+    return module.buildWfOriental(ctx)
+  }
+  async function buildWfBeijingHotel(ctx){
+    const module=await import('./landmarks/wfBeijingHotel.js')
+    return module.buildWfBeijingHotel(ctx)
+  }
+  async function buildConference(ctx){
+    const module=await import('./landmarks/olympicHalls.js')
+    return module.buildConference(ctx)
+  }
+  async function buildScience(ctx){
+    const module=await import('./landmarks/olympicHalls.js')
+    return module.buildScience(ctx)
+  }
   const metadata=Promise.all([request('progress.json'),request('rings.json')])
   // Let the requested landmark and its own materials win the first network
   // round. All background textures still load at their original resolution.
@@ -557,6 +651,12 @@ async function init(){
   const materials=initSurfaces(invalidate,painted).catch(error=>console.warn('Material unavailable',error))
   const [data,rings]=await metadata
   manifest=data
+  if(data.architecture){
+    const detail=await request(data.architecture.file)
+    if(detail.version!==data.version||Object.keys(detail.features).length!==data.architecture.ways)
+      throw Error('建筑分件索引与底库版本不一致')
+    architecture=detail.features
+  }
   if(!manifest.packed){
     const variants=new T.Group()
     variants.name='屋脊候选预览'
@@ -566,12 +666,22 @@ async function init(){
   }
   $('loading').textContent='正在组装地标与街区'
   const catalog=[
-    [buildPalace,[palaceBounds]],[buildSquare,squareBounds],[buildParks,parkBounds],
+    [buildPalace,palaceSites],[buildSquare,squareBounds],[buildParks,parkBounds],
     [buildTemple,templeBounds],[buildQianmen,qianmenBounds],[buildSkyline,skylineBounds],
     [buildDashi,[[sites.dashi.slice(3,5)]],10],[buildMiaoying,miaoyingBounds],
     [buildStation,stationBounds],[buildYongding,yongdingBounds],
     [buildBNU,bnuBounds],[buildBUAA,buaaBounds],[buildTHU,thuBounds],
-    [buildWangfujing,wangfujingBounds],
+    [buildWangfujing,wangfujingBounds],[buildApm,apmBounds,62],
+    [buildApmStreet,[...apmStreetBounds,...apmWalkBounds],38],
+    [buildWfIn88,wfIn88Bounds,45],
+    [buildWfCentral,wfCentralBounds,46],
+    [buildWfWest,[...wfWestBounds,...wfWalkBounds],48],
+    [buildWfMacao,wfMacaoBounds,60],[buildWfWaldorf,wfWaldorfBounds,50],
+    [buildWfUnion,wfUnionBounds,58],
+    [buildWfOriental,wfOrientalBounds,64],
+    [buildWfBeijingHotel,wfBeijingHotelBounds,70],
+    [buildScience,[olympicHallsBounds[0]],49],
+    [buildConference,[olympicHallsBounds[1]],46],
     [buildPKU,pkuBounds,38],
     [buildRUC,rucBounds,43],[buildImperialWest,imperialWestBounds,33],
     [buildArchive,archiveBounds,18],[buildDacheng,dachengBounds,24],
@@ -580,6 +690,16 @@ async function init(){
   ]
   landmarks=streamLandmarks(catalog,xy,async build=>{
     const group=new T.Group()
+    const place=new Map([[buildApm,'apm'],[buildApmStreet,'apmStreet'],[buildWfIn88,'wfIn88'],
+      [buildWfCentral,'wfCentral'],[buildWfWest,'wfBaihuo'],
+      [buildWfMacao,'wfMacao'],[buildWfWaldorf,'wfWaldorf'],
+      [buildWfUnion,'wfUnion'],
+      [buildWfOriental,'oriental'],
+      [buildWfBeijingHotel,'beijingHotel'],
+      [buildScience,'cstmRoof'],[buildConference,'cnccMain'],
+      [buildWangfujing,'wangfujing'],[buildDacheng,'dacheng'],[buildArchive,'archive'],
+      [buildMiaoying,'miaoying'],[buildYongding,'yongding']]).get(build)
+    group.userData.landmark={site:place,label:sites[place]?.[0]}
     const points=[]
     const redraw=shadow=>{if(group.parent===model&&model.visible)invalidate(shadow)}
     await build({group,xy,invalidate:redraw,trees:list=>{for(const item of list)points.push(item)}})

@@ -324,7 +324,9 @@ export function streetGeometry(group,records,excluded){
     // The Outer Golden Water bridges and the southern pedestrian approaches
     // are rebuilt by the gate model, including their true shallow deck profiles.
     if(tunnel || name==='外金水桥' || [637831966,637830320,637831969,637831967,
-      477732141,477732143,535550676,29241124,637830324].includes(osmId))continue
+      477732141,477732143,535550676,29241124,637830324,
+      // Shenwu's full-width pedestrian deck and its short approach paths.
+      42501520,638741719,641254886].includes(osmId))continue
     if(osmId===189612873||osmId===588327418)moatDeck(concrete,osmId===588327418)
     const chain=section(values,detail)
     const half=width/2
