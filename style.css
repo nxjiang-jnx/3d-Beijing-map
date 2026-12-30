@@ -87,6 +87,9 @@ body:has(#selection:not([hidden])) #legend{display:none}
 #ledger p{line-height:1.55;margin:6px 0 0}
 #ledger .scanNote{margin-bottom:9px}
 #ledger .modeled{margin:-2px 0 8px;color:#31624f;font-weight:600}
+.reportLinks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 10px;color:#456257;font-size:12px}
+.reportLinks button{padding:5px 7px;border-radius:6px;color:#285544;background:#e2ece3;font:600 12px system-ui;min-width:30px;min-height:28px}
+.reportLinks button:hover,.reportLinks button:focus-visible{background:#2c5645;color:#fff}
 .faceFilters{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0 6px}
 .faceFilters button{flex:1 0 auto;font-size:12px;font-variant-numeric:tabular-nums;background:#e9ede6;border-radius:6px;padding:7px 5px}
 .faceFilters button[aria-pressed=true]{color:white;background:#28463c}

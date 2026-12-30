@@ -99,7 +99,7 @@ class Batch {
 // Route a complete primitive (including all its shared normals) to one cell.
 // Three.js culls its actual bounding sphere, so an eave spanning two cells
 // remains visible from either side. Keep the small materials in one draw.
-const cellSize={glaze:96,clay:96,plain:96,guardians:112,chiwen:112,panel:144,
+const cellSize={glaze:96,clay:96,plain:96,liuli:96,guardians:112,chiwen:112,panel:144,
   base:144,endTile:144,post:144,cuff:144,column:144}
 
 const sharedTextures=new Map()
@@ -192,7 +192,7 @@ export async function workshop({group},ox,oz,c,s){
         if(!match(row[i-1][0],row[i][0]))a.ids.push(k-w-1,k,k-1)
       }
     }))
-    if((mat==='glaze'||mat==='clay'||mat==='plain')&&w>48){
+    if((mat==='glaze'||mat==='clay'||mat==='plain'||mat==='liuli')&&w>48){
       const [u,v]=rows[0][w-1][0]
       const pitch=Math.hypot(x-u,n-v)/(w-1)
       if(pitch>.01&&pitch<.2){

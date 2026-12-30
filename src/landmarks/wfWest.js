@@ -415,17 +415,34 @@ function mall(k,art){
   front.sign('roof',mid,25.16,1.52,13.26,1.62)
   front.sign('mall',mid,14.69,4.5,10.64,3.74)
   for(const i of [-1,0,1])front.piece('metal',mid+i*3.1,15.82,3.85,.13,.13,1.12,smoke)
+  // At the chamfer the entrance is recessed below the display and the
+  // rolled glass corner. Keep the three doors inside the stone returns.
+  for(let i=0;i<3;i++){
+    const u=mid+(i-1)*2.35
+    front.piece('lit',u,4.18,-.42,2.29,.087,.14,0xffe3aa)
+    front.piece('anodized',u-1.13,.22,-2.15,.083,2.36,.19,smoke)
+    front.piece('anodized',u,.26,-2.15,.063,2.22,.17,bright)
+    for(const d of [-1,1])front.piece('metal',u+.15*d,1.03,-2.01,.046,1.03,.11,brass)
+  }
+  // https://commons.wikimedia.org/wiki/File:Wangfujing_North_Crossroads_at_night_20160827.jpg
   // Glazed ridge over the long north-south atrium, with mechanical bays
   // to the east and west. The stepped south roof apron stays open.
-  for(const s of [-1,1]){
-    const x=-63.5,X=x+s*8.53
-    k.face('glass',[[x,-156,27.51],[X,-156,25.72],[X,-122.3,25.72],[x,-122.3,27.51]],0xe0edec,roof)
-    k.block('metal',X,-139.15,25.09,.29,33.8,.76,iron,roof)
-    for(const z of [-156,-122.3])k.face('glass',[[x,z,25.1],[X,z,25.1],[X,z,25.74],[x,z,27.51]],glass,roof)
-    for(let j=0;j<16;j++){
-      const z=-156+2.24*j
-      k.face('metal',[[x,z,27.58],[X,z,25.8],[X,z+.131,25.8],[x,z+.131,27.58]],cream,roof)
+  const vault=(j,z,d=0)=>{
+    const a=j*Math.PI/18-Math.PI/2
+    return [-63.5+8.53*sin(a),z,25.72+2.13*cos(a)+d]
+  }
+  for(let j=0;j<18;j++){
+    k.face('plain',[vault(j,-156),vault(j,-122.3),vault(j+1,-122.3),vault(j+1,-156)],j%2?0x94a4a7:0x849498,roof)
+    k.face('metal',[vault(j,-156,.05),vault(j,-122.3,.05),vault(j+.074,-122.3,.05),vault(j+.074,-156,.05)],cream,roof)
+    for(let i=0;i<=15;i++){
+      const z=-156+2.24*i
+      k.face('metal',[vault(j,z,.11),vault(j,z+.13,.11),vault(j+1,z+.13,.11),vault(j+1,z,.11)],cream,roof)
     }
+    for(const z of [-156,-122.3])
+      k.face('plain',[vault(j,z),vault(j+1,z),[-63.5,z,25.1]],0x849598,roof)
+  }
+  for(const s of [-1,1]){
+    k.block('metal',-63.5+s*8.53,-139.15,25.09,.29,33.8,.76,iron,roof)
     for(let j=0;j<6;j++){
       const x=-63.5+s*13.63,z=-153.5+j*5.39
       k.block('louver',x,z,25.1,5.29,3.85,1.38,iron,roof)

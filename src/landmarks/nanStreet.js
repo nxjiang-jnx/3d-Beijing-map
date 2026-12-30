@@ -209,4 +209,22 @@ export function buildNanStreet(shop){
   street(shop)
   corner(shop)
   serviceCourt(shop)
+  // #326, small divided canopy in the summer survey. Leave the footway open.
+  const g=frame(shop,-513.478,165.119,-.096)
+  g.block('path',0,0,.112,5.681,2.449,0,0xbdb7ad,'ground',1.15)
+  for(const x of [-2.453,0,2.453]){
+    for(const n of [-.898,.898]){
+      g.block('base',x,n,.112,.191,.192,.154,stone,B)
+      g.block('plain',x,n,.266,.089,.094,2.101,0x71787b,B)
+    }
+    g.block('plain',x,0,2.367,.128,2.161,.133,0x787c7a,B)
+  }
+  for(const side of signs){
+    const x=side*1.337
+    g.block('plain',x,0,2.5,2.617,2.145,.115,side<0?0xdcdacf:0xc5c7c4,R)
+    for(const v of [-1.07,-.539,0,.539,1.07])
+      g.block('plain',x+v,0,2.615,.032,2.147,.027,0x91989b,R)
+    g.block('plain',x,.866,.58,2.08,.237,.069,0x7b6451,B)
+    g.block('plain',x,1.028,2.459,2.63,.064,.107,0x6c7475,B)
+  }
 }

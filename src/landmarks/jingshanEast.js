@@ -14,7 +14,7 @@ const N=Math.PI,E=N/2,W='wall',G='ground',B='building',R='roof'
 
 const ranges=[
   // Park service ranges. The east wing of the main entrance #495
-  // is already drawn at 390874,922125 in parks.js.
+  // is drawn in jingshanFront.js.
   [497,205.46,1081.919,22.251,6.226,N+.003,3.876,1.476,6,[1,4]],
   [491,210.261,1093.959,15.246,6.026,-.011,3.159,1.086,4,[2]],
   [490,211.228,1140.453,20.301,5.353,-E+.003,3.21,1.129,6,[1,4]],

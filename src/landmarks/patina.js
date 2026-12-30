@@ -2,8 +2,12 @@ import * as T from 'three'
 
 // Axes used by squareKit and the palace workshop. Working in local metres
 // keeps the traces vertical on walls and fixed to the paving as the view moves.
+const palaceFrame=[116.390987,39.91238,.0415]
 const frames={
-  buildPalace:[116.390987,39.91238,.0415],
+  buildPalace:palaceFrame,
+  buildJingshanPavilions:palaceFrame,
+  buildEastDongHua:palaceFrame,
+  buildWestCore:palaceFrame,
   buildSquare:[116.3912162,39.9073,2.2*Math.PI/180],
 }
 const installed=new WeakMap()
@@ -22,7 +26,7 @@ function weatherMap(){
 function finish(mesh,mat,site){
   const {kind}=mesh.userData
   if(!mat?.isMeshStandardMaterial||!mat.vertexColors||mat.userData.shared||mat.transparent)return
-  if(site==='buildPalace'){
+  if(frames[site]===palaceFrame){
     const id=mesh.name.split(' · ')[1]?.split('-')[0]
     if(id==='glaze')return 'glaze'
     if(id==='plaster')return 'stucco'
@@ -293,7 +297,7 @@ function install(mesh,mat,type,site,map,amount){
     `)
     shader.fragmentShader=`
       #define PT_${type.toUpperCase()}
-      ${site==='buildPalace'?'#define PT_PALACE':''}
+      ${frames[site]===palaceFrame?'#define PT_PALACE':''}
       ${heights?'varying vec2 ptLimits;':''}
       ${helpers}
     `+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`

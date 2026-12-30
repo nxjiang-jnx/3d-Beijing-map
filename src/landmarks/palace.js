@@ -30,6 +30,8 @@ import {buildEastMoatSouth,eastMoatSouthTrees} from './eastMoatSouth.js'
 import {buildEastMoatNorth,eastMoatNorthTrees} from './eastMoatNorth.js'
 import {buildBeichiziNorth,beichiziNorthTrees} from './beichiziNorth.js'
 import {buildJingshanEast,jingshanEastTrees} from './jingshanEast.js'
+import {buildJingshanFront,jingshanFrontTrees} from './jingshanFront.js'
+import {buildWestMoatNorth,westMoatNorthTrees} from './westMoatNorth.js'
 import {buildChuanxin,chuanxinTrees} from './palaceChuanxin.js'
 import {buildZhaiYuqing,zhaiYuqingTrees} from './palaceZhaiYuqing.js'
 import {buildJianting} from './palaceJianting.js'
@@ -414,6 +416,8 @@ export async function buildPalace(ctx) {
   buildEastMoatNorth(shop)
   buildBeichiziNorth(shop)
   buildJingshanEast(shop)
+  buildJingshanFront(shop)
+  buildWestMoatNorth(shop)
   for(const id of buildEastMoatSouth(shop))skip.add(id)
   buildNanStreet(shop)
   buildTurretHouses(shop)
@@ -441,6 +445,8 @@ export async function buildPalace(ctx) {
     ...zhaiYuqingTrees,...fengxianTrees,...northStreetTrees,...yanxiTrees,...eastMoatTrees,
     ...eastStoresTrees,...westGardenTrees,...eastMoatSouthTrees,...eastMoatNorthTrees,
     ...beichiziNorthTrees,...jingshanEastTrees,...concertTrees,...ningGardenTrees,
+    ...jingshanFrontTrees,
+    ...westMoatNorthTrees,
     ...taimiaoTrees,...qianDongTrees,...pharmacyTrees,...neigeTrees,...imperialGardenTrees,...sixWestTrees,
     ...shangsiTrees,...serviceTrees,...shejiSouthTrees,...eastSquareSideTrees])
     planting.push([ox+c*a-s*b,.11,oz-s*a-c*b,h,r])

@@ -8,6 +8,7 @@ import {pitchRoof} from './palaceChaofang.js'
 import {rolledRoof,glyph} from './palaceChangyin.js'
 import {buildQianXi,qianXiTrees} from './palaceQianXi.js'
 import {buildShouan,shouanTrees} from './palaceShouan.js'
+import {buildJianfu,jianfuTrees} from './palaceJianfu.js'
 
 // 西六宫. © OpenStreetMap contributors, ODbL. 40631788–40631839,
 // the cross gates and 1205187964/5. Compared to Beijing-3 2025 June
@@ -30,7 +31,7 @@ const pale=0xe1d9c7,stone=0xaba497,red=0x8b3027,gold=0xdcb260
 const green=0x365547,light=0x60796a,dark=0x233f38,wood=0x69281c
 
 export const sixWestTrees=[
-  ...qianXiTrees,...shouanTrees,
+  ...qianXiTrees,...shouanTrees,...jianfuTrees,
   [-101.72,703.87,9.46,3.873],[-82.19,703.1,10.12,3.24],
   [-99.41,711.73,8.57,3.47],[-84.63,711.48,9.17,3.76],
   [-100.341,757.716,8.736,3.4],[-83.224,758.681,7.743,3.142],
@@ -359,7 +360,7 @@ function yards(shop){
 }
 
 export function buildSixWest(shop,ways){
-  const ids=[...buildQianXi(shop,ways,well),...buildShouan(shop,ways,through)]
+  const ids=[...buildQianXi(shop,ways,well),...buildShouan(shop,ways,through),...buildJianfu(shop,ways)]
   function add(id,bearing,draw){
     const q=ways.get(id)
     if(!q)return

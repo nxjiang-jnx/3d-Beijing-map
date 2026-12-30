@@ -5,6 +5,10 @@ import {tiledRange,serviceRoom} from './westMoatSouth.js'
 import {signs} from './palaceSurface.js'
 import {buildNanChiSouth,nanChiSouthTrees} from './nanChiSouth.js'
 import {buildEastQihe,eastQiheTrees} from './eastQihe.js'
+import {buildEastErQi,eastErQiTrees} from './eastErQi.js'
+import {buildEastJianGan,eastJianGanTrees} from './eastJianGan.js'
+import {buildEastBeiHe,eastBeiHeTrees} from './eastBeiHe.js'
+import {buildEastYanHe,eastYanHeTrees} from './eastYanHe.js'
 
 // 天安门东侧 · 劳动人民文化宫南门. © OpenStreetMap contributors, ODbL.
 // gardens7/0_0, BJ-3 June and December 2025, 1_0_0. Both sets of
@@ -205,6 +209,10 @@ function museumSide(shop){
 
 export const eastSquareSideTrees=[
   ...eastQiheTrees,
+  ...eastErQiTrees,
+  ...eastJianGanTrees,
+  ...eastBeiHeTrees,
+  ...eastYanHeTrees,
   ...nanChiSouthTrees,
   [248.286,-772.51,10.552,4.326],[259.237,-762.472,9.816,3.983],
   [275.33,-781.457,10.279,4.119],[282.992,-768.143,11.253,4.489],
@@ -228,4 +236,8 @@ export function buildEastSquareSide(shop){
   buildNanChiSouth(shop)
   museumSide(shop)
   buildEastQihe(shop)
+  buildEastErQi(shop)
+  buildEastJianGan(shop)
+  buildEastBeiHe(shop)
+  buildEastYanHe(shop)
 }

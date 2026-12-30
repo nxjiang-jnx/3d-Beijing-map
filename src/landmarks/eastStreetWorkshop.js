@@ -8,14 +8,26 @@ import {serviceRoom} from './westMoatSouth.js'
 // metres. Use the existing palace tile and wood surface batches.
 const B='building',R='roof',W='wall',stone=0xb7afa3
 export function hutongRange(shop,[id,x,n,w,d,yaw,e,rise,bays,doors]){
-  if(!e){
-    frame(shop,x,n,yaw).block('path',0,0,.069,w,d,0,0xc5beb3,'road',1.314)
+  // Open features keep the underlying lane or court material.
+  if(!e)return
+  if(!rise){
+    const f=frame(shop,x,n,yaw),v=d/2
+    serviceRoom(shop,x,n,w,d,yaw,e,[0x8c8b86,0xb3aaa0,0x939b9b,0x8b8780,0xaca595][id%5])
+    if(w>6.09){
+      const m=w*.264
+      f.block('plain',m,0,e+.13,1.946,Math.min(1.628,d*.68),.227,0x575f62,R)
+      f.block('plain',m,0,e+.357,1.789,Math.min(1.496,d*.62),.091,0x879598,R)
+      f.block('plain',m,0,e+.448,.058,Math.min(1.496,d*.62),.047,0xc2bdae,R)
+    }
+    f.block('plain',-w*.418,v,.225,.102,.125,e-.312,0x746e67,B)
+    f.block('plain',0,v-.101,1.474,w*.412,.107,.547,0x515755,B)
+    f.block('plain',0,v-.016,1.384,w*.412+.251,.199,.091,0x79766d,B)
+    if(w>4.17&&id%3===1)cooler(f,-w*.314,v+.105,1.658,1)
     return
   }
-  if(!rise)return serviceRoom(shop,x,n,w,d,yaw,e,[0xbab2a4,0xb0aaa0,0xb7b1a7][id%3])
   const f=frame(shop,x,n,yaw),pitch=(w-.632)/bays,front=-d/2+.419
   f.block('base',0,0,.056,w-.172,d-.392,.356,stone,B,1.751)
-  f.block('base',0,0,.412,w-.299,d-.834,e-.534,0xa39d94,W,1.897)
+  f.block('base',0,0,.412,w-.299,d-.834,e-.534,[0xa39d94,0x88877f,0x908d89,0xb4b0a4,0x979996][id%5],W,1.897)
   f.block('plain',0,0,e-.328,w-.177,d-.362,.186,0x594d41,B)
   for(let j=0;j<bays;j++){
     const u=(j+.5-bays/2)*pitch,r=Math.min(1.429,pitch*.373),door=doors.includes(j)
@@ -26,7 +38,77 @@ export function hutongRange(shop,[id,x,n,w,d,yaw,e,rise,bays,doors]){
     f.block('plain',u,front-.196,low-.056,2*r+.139,.139,.096,0x624838,B)
     if(door)f.block('slab',u,front-.357,.057,2*r+.216,.748,.161,stone,B,1.274)
   }
+  if(w>5.36){
+    const v=d/2-.407
+    f.block('plain',w*.403,v,.407,.106,.145,e-.771,0x766f67,B)
+    f.block('plain',0,v+.046,.921,w-.343,.117,.097,0x807768,W)
+    const span=w>10?2:1
+    for(let j=0;j<span;j++){
+      const u=(j+.5-span/2)*w*.349,h=e-1.266
+      f.block('plain',u,v,h,1.312,.132,.643,0x37484b,B)
+      f.block('plain',u,v+.085,h,.071,.079,.643,0x644536,B)
+      f.block('plain',u,v+.108,h-.104,1.572,.25,.109,0x746f67,B)
+    }
+  }
   pitchRoof(f,w,d,e,e+rise)
+}
+
+export function brickScreen(shop,x,y,u,v,h=2.473){
+  const f=frame(shop,(x+u)/2,(y+v)/2,Math.atan2(v-y,u-x)),w=Math.hypot(u-x,v-y)
+  f.block('base',0,0,.057,w,.334,h-.057,0x938f89,W,1.427)
+  f.block('plain',0,0,h,w+.073,.486,.126,0x565752,W)
+  f.block('plain',0,0,h+.126,w+.052,.272,.088,0x494a47,W)
+  f.block('base',0,0,.051,w,.441,.491,0x656361,W,1.634)
+  const spans=Math.ceil(w/7.86)
+  for(let i=0;i<=spans;i++)f.block('base',(i/spans-.5)*w,0,.062,.482,.433,h+.064,0x8b8880,W,1.587)
+}
+
+function cooler(f,x,y,z,k){
+  f.block('plain',x,y,z,.837,.393,.538,0xd6ceb9,B)
+  f.block('plain',x-.075,y+k*.207,z+.054,.552,.062,.432,0x676a65,B)
+  for(let j=0;j<3;j++)f.block('plain',x-.075,y+k*.247,z+.152+j*.109,.577,.038,.034,0xb1ab99,B)
+  f.block('plain',x,y,z-.051,.978,.471,.063,0x645d56,B)
+}
+
+// Enclosed balconies, security grilles, downpipes and window units.
+// Storeys, stacks of bays and colours are specified by each building.
+export function dwelling(f,w,d,e,levels,bays,balconies,pipes,units,skirt,rail=0xcac6b7){
+  const p=(w-.997)/bays,h=(e-.694)/levels
+  for(const k of signs){
+    const v=k*(d/2-.191)
+    f.block('plain',0,v-k*.149,.14,w-.681,.127,.724,skirt,B)
+    for(const i of pipes){
+      const u=(i-bays/2)*p
+      f.block('plain',u,v,.339,.123,.145,e-.507,rail,B)
+      for(let j=0;j<levels;j++)f.block('plain',u,v,.591+j*h,.211,.184,.096,0x74736e,B)
+    }
+    for(let i=0;i<bays;i++){
+      const u=(i+.5-bays/2)*p,bay=k<0&&balconies.includes(i),entry=k<0&&i===Math.floor(bays/2)
+      if(!entry){
+        const a=Math.min(1.445,p*.337)
+        for(let j=-4;j<=4;j++)f.block('plain',u+j*a*.221,v,.585+h*.227,.042,.051,h*.603,rail,B)
+        f.block('plain',u,v,.585+h*.477,2*a,.061,.048,rail,B)
+      }
+      if(bay)for(let j=1;j<levels;j++){
+        const z=.456+j*h,r=p*.441,b=v+k*1.077
+        f.block('plain',u,v+k*.511,z,r*2,1.249,.196,skirt,B)
+        f.block('plain',u,v+k*.521,z+.196,r*2-.131,1.137,.729,rail,B)
+        f.block('plain',u,v+k*.521,z+.925,r*2-.181,1.102,h-1.097,0x758487,B)
+        for(let t=-2;t<=2;t++)f.block('plain',u+t*(r-.087)/2,b,z+.925,.061,.071,h-1.014,rail,B)
+        f.block('plain',u,b,z+h-.491,2*r,.075,.071,rail,B)
+        f.block('plain',u,v+k*.549,z+h-.172,r*2+.082,1.343,.177,rail,B)
+      }
+    }
+    for(const [i,floors]of units){
+      if(k<0&&balconies.includes(i))continue
+      const u=(i+.5-bays/2)*p
+      for(const j of floors){
+        const z=.683+h*j
+        cooler(f,u+(k<0?.832:-.832),v+k*.176,z,k)
+        f.block('plain',u+k*1.239,v,z+.329,.057,.089,.511,0x757269,B)
+      }
+    }
+  }
 }
 
 export function hipTop(f,w,d,e,rise,colour){

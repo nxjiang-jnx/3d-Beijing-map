@@ -80,13 +80,13 @@ function twinCourts(shop){
 
 // A single exterior ring for each flat roof, including the re-entrant
 // north-west corner of #238 and #1405. No extra parapet on the seam.
-function floorBlock(shop,[id,x,n,w,d,a,h,levels,tint,arm=0,tail=0]){
+export function floorBlock(shop,[id,x,n,w,d,a,h,levels,tint,arm=0,tail=0],facade=elevations[id],equipment=plant[id]){
   const g=frame(shop,x,n,a)
   const u=w/2,v=d/2,bottom=.081,storey=(h-.452)/levels
   // Individual courses, facade bays, sill / head heights, glazing and
   // frame colours. The school uses the cool panel joints seen through
   // its gate. Canal-side facades remain interpretive under tree cover.
-  const [surface,stone,frameColour,glass,sill,head,ratio,counts,entry]=elevations[id]
+  const [surface,stone,frameColour,glass,sill,head,ratio,counts,entry]=facade
   const ring=[[-u,-v],[u,-v],[u,v]]
   if(arm)ring.push([u-arm,v],[u-arm,v-tail])
   ring.push([-u,v-tail])
@@ -144,7 +144,7 @@ function floorBlock(shop,[id,x,n,w,d,a,h,levels,tint,arm=0,tail=0]){
     }
     if(span>8)f.block('plain',span/2-.23,-.061,.467,.134,.147,h-.73,0x766e61,B)
   }
-  roofPlant(g,id,h,stone)
+  if(equipment)roofPlant(g,equipment,h,stone)
 }
 
 const elevations={
@@ -177,8 +177,8 @@ function canalGallery(g,span,h,storey,levels){
 
 // Visible service strips in the December image are broken into sections
 // along each roof. Fan sizes, stair head height and ducts are estimated.
-function roofPlant(g,id,h,tint){
-  const [stair,fans,ducts]=plant[id]
+function roofPlant(g,equipment,h,tint){
+  const [stair,fans,ducts]=equipment
   if(stair){
     const [x,n,w,d,z]=stair
     g.block('base',x,n,h,w,d,z,tint,B,2.131)

@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import {islandXY,qiongHeight} from './westLakeHill.js'
+import {summits,summitPoint} from './jingshanSummits.js'
 
 // Horizontal controls and way outlines © OpenStreetMap contributors (ODbL).
 // https://www.openstreetmap.org/copyright . Pairs below store microdegrees
@@ -285,13 +287,7 @@ export function buildParks(ctx) {
 
   // Ridge crest follows 189309373, 189309374, 26390235, 189309372,
   // 189309369. The central summit is 45.7 m above grade.
-  const peaks=[
-    [388751,923146,25.3,11.3,24,0x2f8e9d,0x79546c],
-    [389562,923334,35.1,14.2,8,green,gold],
-    [390494,923522,45.7,17.4,4,yellow,green],
-    [391416,923379,35.1,14.2,8,green,gold],
-    [392234,923290,25.3,11.3,24,0x2f8e9d,0x79546c],
-  ].map(([a,b,...spec])=>[...xy(a,b),...spec])
+  const peaks=summits.map(s=>[...ctx.xy(...summitPoint(s)),s.base])
   const [mx,mz]=peaks[2]
   const crest=[[mx-203,mz+48,0]]
   peaks.forEach(([x,z,y],i)=>{
@@ -310,47 +306,80 @@ export function buildParks(ctx) {
     const dist=z-mix(v,b,f)
     const radius=(dist>0?42:64)+top*1.075+6*sin(x*.066)+3*cos(z*.113)
     const fall=1-smooth((Math.abs(dist)-8)/(radius-8))
-    return Math.max(0,fall*(top+2.2*(1-fall)*(sin(x*.103+z*.052)+cos(z*.16))))
+    const slope=Math.max(0,fall*(top+2.2*(1-fall)*(sin(x*.103+z*.052)+cos(z*.16))))
+    for(const [k,[ax,az,base]] of peaks.entries()){
+      const t=(Math.hypot(x-ax,z-az)-(k===2?15.5:8.2))/11
+      if(t<1)return mix(base,slope,smooth(t))
+    }
+    return slope
   }
   const vertex=(x,z)=>[x,ridgeHeight(x,z)-.13,z]
   const [hutX,hutZ]=xy(391797,923950)
-  for(let x=mx-204;x<mx+201;x+=4)for(let z=mz-124;z<mz+120;z+=4) {
-    const quad=[vertex(x,z),vertex(x,z+4),vertex(x+4,z+4),vertex(x+4,z)]
-    if(quad.some(p=>p[1]>.03))face('ground',random()>.5?0x536b40:0x526943,...quad)
-    const u=x+random()*4,v=z+random()*4,h=ridgeHeight(u,v)
-    if(h<.14||random()>.63||peaks.some(([a,b])=>Math.hypot(a-u,b-v)<13)) continue
-    if(Math.abs(u-mx)<16&&v>mz+84 || Math.hypot(u-hutX,v-hutZ)<9)continue
-    if(crest.some(([a,b])=>Math.hypot(a-u,b-v)<7))continue
-    tree(u,h,v,6.5+random()*5.8)
-  }
-  path(crest,ridgeHeight,2.7)
-  for(const route of [
+  const trails=[crest,...[
     [[390137,922621],[390322,923059],[390190,923114],[390131,923373],[390388,923530]],
     [[390430,924244],[390193,923569],[390180,923474],[390388,923530]],
     [[391646,923664],[391755,923826],[392689,924369]],
     [[388741,923650],[389045,923288],[389562,923334]],
-  ])path(route.map(p=>xy(...p)),ridgeHeight,2.35)
-  for (const [x,z,h,tall,n,tile,trim] of peaks) {
-    at(x,h+.08,z,-.028,()=>{
-      const w=n===4?16.5:n===8?13.5:11.9
-      const r=w*.67
-      box('ground',paving,0,-2,0,2*r,2.14,2*r)
-      for(const a of [-1,1]){
-        rail(-r,a*r,r,a*r,.12)
-        rail(a*r,-r,a*r,-2,.12)
-        rail(a*r,2,a*r,r,.12)
+  ].map(route=>route.map(p=>xy(...p)))]
+  const ridgeWalks=trails.flatMap((r,k)=>r.slice(1).map(([x,z],i)=>{
+    const [a,b]=r[i],l=Math.hypot(x-a,z-b)
+    return {a,b,l,c:(x-a)/l,s:(z-b)/l,w:k?2.354:2.713}
+  }))
+  const byWalk=(x,z)=>ridgeWalks.some(({a,b,l,c,s,w})=>{
+    const run=Math.max(0,Math.min(l,(x-a)*c+(z-b)*s))
+    return Math.hypot(x-a-c*run,z-b-s*run)<w*.5+1.171
+  })
+  for(let x=mx-204;x<mx+201;x+=4)for(let z=mz-124;z<mz+120;z+=4) {
+    const quad=[vertex(x,z),vertex(x,z+4),vertex(x+4,z+4),vertex(x+4,z)]
+    if(quad.some(p=>p[1]>.03))face('ground',random()>.5?0x536b40:0x526943,...quad)
+    const u=x+random()*4,v=z+random()*4,h=ridgeHeight(u,v)
+    if(h<.14||random()>.63||peaks.some(([a,b],i)=>Math.hypot(a-u,b-v)<(i===2?19.8:11))) continue
+    if(Math.abs(u-mx)<16&&v>mz+84 || Math.hypot(u-hutX,v-hutZ)<9)continue
+    if(byWalk(u,v)||crest.some(([a,b])=>Math.hypot(a-u,b-v)<7))continue
+    // Clear the stone aprons, then keep a low foreground on the
+    // southern escarpment. Dense woodland remains on the north slope.
+    let clearance=1
+    for(const [k,[a,b]] of peaks.entries()){
+      const main=k===2,dx=Math.abs(u-a),dz=v-b
+      if(dz<=0||dz>(main?54:28))continue
+      if(dx<(main?15:10)+dz*.13){
+        clearance=Math.min(clearance,smooth((dz-(main?26:18))/(main?25:10)))
       }
-      pavilion(w,tall,n,n===4?3:2,tile,trim)
+    }
+    if(clearance<.08)continue
+    tree(u,h,v,(6.5+random()*5.8)*(.33+.67*clearance))
+  }
+  // Each tread has a visible riser and two stone cheeks against the
+  // sloping terrain. Use a separate random stream for the small joints.
+  for(const {a,b,l,c,s,w} of ridgeWalks){
+    const steps=Math.ceil(l/.364),run=l/steps
+    const h=t=>Math.max(.074,ridgeHeight(a+c*t,b+s*t)+.119)
+    const y=t=>Math.round(h(t)/.151)*.151
+    at(a,0,b,Math.atan2(s,c),()=>{
+      for(let i=0;i<steps;i++){
+        const t=(i+.5)*run,v=y(t)
+        if(v<.07||peaks.some(([x,z],k)=>Math.hypot(a+c*t-x,b+s*t-z)<(k===2?10.42:5.17)))continue
+        const r0=h(t-run*.5),r1=h(t+run*.5)
+        const col=[0xb4a997,0xbeb4a4,0xb9af9e,0xbab0a1][i%4]
+        box('road',col,t,v-.846,0,run-.003,.846,w)
+        for(const side of [-1,1]){
+          const q=side*(w/2+.133)
+          const p=(u,n,z)=>[t+u*run*.5,n,q+z*.137]
+          const u=p(-1,r0+.124,-1),v=p(1,r1+.124,-1)
+          const m=p(-1,r0+.124,1),n=p(1,r1+.124,1)
+          face('road',pale,u,m,n,v)
+          face('road',stone,u,v,p(1,r1-1.44,-1),p(-1,r0-1.44,-1))
+          face('road',stone,m,n,p(1,r1-1.44,1),p(-1,r0-1.44,1))
+        }
+      }
     })
   }
-  site(390490,922624,.12,()=>hall(23.6,13.4,15.4,5,2))
   at(hutX,ridgeHeight(hutX,hutZ)+.21,hutZ,.277,()=>{
     box('ground',paving,0,-3.4,0,10.8,3.4,5.4)
     hall(10.9,5.6,5.4,3,1,grey)
   })
-  site(390518,922076,.12,()=>hall(27,11,10.2,5,1,yellow,true))
-  for(const x of [390151,390874])site(x,x===390151?922101:922125,.08,()=>hall(19.6,7.5,6.2,5,1,grey))
-  finish('景山五亭 · 绮望楼')
+  // The tower and south gate are built in jingshanFront.js.
+  finish('景山山脊与山道')
 
   // Shouhuang Hall (26390117). Nine-bay hall and lower side wings.
   site(390328,926516,.14,()=>{
@@ -397,13 +426,30 @@ export function buildParks(ctx) {
       box('building',color,0,y,0,w*.83,h,w*.83)
     }
     lathe('building',white,[[5.4,7.4],[5.9,7.5],[6.25,7.2],[6.45,7.28],
-      [6.9,6.83],[7.55,6.8],[9.2,7.04],[11.3,7.15],[12.8,7.04],[14,6.7],
-      [15.1,6.03],[16.05,5.0],[16.7,3.81],[17.06,2.65]],40)
-    box('building',bronze,0,9,7.06,1.92,2.56,.31)
-    box('building',red,0,9.15,7.2,1.61,2.3,.12)
-    for(const a of [-1,1]) box('building',gold,a*.69,9.22,7.26,.08,2.28,.11)
-    for(let i=0;i<3;i++)box('building',gold,0,9.73+i*.42,7.28,.83,.11,.13)
-    face('building',gold,[-1.12,11.54,7.23],[1.12,11.54,7.23],[0,12.61,7.03])
+      [6.9,6.61],[7.55,6.474],[9.2,6.798],[11.3,7.118],[12.8,7.36],[14,7.517],
+      [14.531,7.424],[15.1,7.12],[15.717,6.274],[16.05,5.412],[16.7,3.81],[17.06,2.65]],84)
+    // Southern niche in a double pointed arch. Its gold relief is
+    // interpreted from public views of the south face of the tower.
+    const rim=(j,r,z)=>{
+      const a=PI*j/28
+      return [r*cos(a),11.29+r*(sin(a)+.371*(1-Math.abs(cos(a)))),z]
+    }
+    for(let j=0;j<28;j++){
+      face('building',0x76472a,[0,11.29,7.298],rim(j,1.26,7.302),rim(j+1,1.26,7.302))
+      for(const [r,R,col,depth] of [[1.26,1.46,gold,7.349],[1.46,1.765,shade,7.371],[1.765,1.962,white,7.411]])
+        face('building',col,rim(j,r,depth),rim(j,R,depth),rim(j+1,R,depth),rim(j+1,r,depth))
+    }
+    box('building',0x744123,0,8.316,7.231,2.535,2.976,.143)
+    for(const t of [-1,1]){
+      box('building',gold,t*1.358,8.316,7.271,.194,2.977,.193)
+      box('building',shade,t*1.614,8.277,7.242,.317,3.016,.228)
+      box('building',white,t*1.855,8.147,7.187,.203,3.143,.423)
+    }
+    for(const [y,w,h] of [[7.841,4.222,.311],[8.142,3.958,.191],[8.334,2.633,.155]])
+      box('building',white,0,y,7.131,w,h,.719)
+    box('building',gold,0,9.001,7.323,.196,2.035,.147)
+    for(let j=0;j<6;j++)box('building',gold,0,9.166+j*.343,7.318,1.359-j*.113,.133,.113)
+    for(const s of [-1,1])face('building',gold,[-.553,11.673,7.419],[.553,11.673,7.419],[0,11.673+s*.564,7.419])
     lathe('building',white,[[17,2.83],[17.32,2.91],[17.65,2.48],
       [18.1,2.46],[18.42,2.84],[18.79,2.67],[19.1,2.23],[30.94,1.04]],32)
     for(let i=0;i<13;i++){
@@ -421,16 +467,7 @@ export function buildParks(ctx) {
 
   const [bx,bz]=xy(383022,924422)
   function islandHeight(x,z) {
-    const u=x-bx,v=z-bz
-    const d=Math.hypot(u/(u>0?104:136),v/(v>0?150:105))
-    let h=32*(1-smooth((d-.13)/.87))
-    // Southern procession: 三层殿院. The gradients between flat courts
-    // are fitted to the mapped stairs 78058972, 227116618 and 227116615.
-    // Piecewise linear under stair runs so the convex half of a curved
-    // hill does not project through the tread surfaces.
-    const hAxis=32-14.7*clamp((v-18.1)/27)-14.4*clamp((v-81.3)/47)-2.6*clamp((v-151)/18)
-    if(v>0)h=mix(h,hAxis,1-smooth((Math.abs(u)-24)/25))
-    return Math.max(.28,h)
+    return qiongHeight(...islandXY(x-bx,z-bz))
   }
   const outline=island.map(p=>xy(...p))
   let previous
@@ -479,6 +516,15 @@ export function buildParks(ctx) {
     if(random()>.76||!inset(a,b)||(axis<court&&v>-18)||v< -88||
       (v< -73&&u>-52&&u<24)||(Math.abs(v)<6&&u>43)||
       clear.some(([x,z,w,d])=>Math.abs(a-x)<w&&Math.abs(b-z)<d))continue
+    const [px,n]=islandXY(u,v)
+    if((Math.abs(px+691)<21&&Math.abs(n-1324)<22)||
+       (Math.abs(px+712)<21&&Math.abs(n-1410)<19)||
+       (Math.abs(px+749)<9&&Math.abs(n-1346)<26)||
+       (Math.abs(px+723)<13&&Math.abs(n-1364)<8)||
+       (Math.abs(px+642)<8&&Math.abs(n-1415)<13)||
+       (Math.abs(px+558)<19&&Math.abs(n-1364)<9)||
+       (Math.abs(px+601)<8&&Math.abs(n-1440)<8)||
+       (Math.abs(px+631)<6&&Math.abs(n-1432)<5))continue
     tree(a,islandHeight(a,b)-.21,b,6.4+random()*5.7)
   }
   for(const route of [
@@ -495,10 +541,9 @@ export function buildParks(ctx) {
     rail(-15,-14,15,-14,.15)
     at(0,.15,0,0,dagoba)
   })
-  site(383024,924296,32.16,()=>hall(9.5,6.5,8,3,1,0xae8834))
+  // Roofs and carved fronts use the elevations of these courts in westLakeTemple.
   site(383004,923970,17.45,()=>{
     box('ground',paving,0,-2.7,12,42,2.7,34)
-    hall(20.8,11.4,10.5)
     stairs(0,-5,.07,7,27,14.6,70)
     for(const a of [-1,1]){
       wall(a*21,-4,a*21,28)
@@ -506,12 +551,10 @@ export function buildParks(ctx) {
     }
   })
   site(382996,923721,17.5,()=>{
-    hall(12,7.9,8.4,3,1,green)
     stairs(0,50.5,-14.6,6,47,14.5,74)
   })
   site(382996,923224,3,()=>{
     box('ground',paving,0,-1.75,10,40,1.75,30)
-    hall(17.4,11,10,5)
     for(const a of [-1,1]){
       wall(a*20,-6,a*20,23,0,2.7)
       wall(a*20,23,a*4,23,0,2.7)
@@ -519,62 +562,20 @@ export function buildParks(ctx) {
     stairs(0,43,-2.71,8,18,2.69,15)
   })
   for(const [a,b,w,d,h,level,turn] of [
-    [382999,923005,12,7,7.2,1,0],[382850,923857,11.5,7,8,1,1],
-    [383156,923858,11.5,7,8,1,1],[382286,923908,21,12.4,10,1,0],
-    [382285,924156,23,13,14.7,2,0],[382676,923833,16.4,8,7,1,0],
-    [382670,923972,13,9,7.4,1,0],[383326,923838,16.3,8,7,1,0],
-    [383364,924859,25,12,9,1,0],[382995,924683,20,6,6,1,0],
+    [382999,923005,12,7,7.2,1,0],
     [382408,922782,19,8,6,1,0],[383646,922788,19,8,6,1,0],
     [382440,923088,14,9,7,1,0],[382203,923134,13,8,6,1,0],
-    [383940,923032,16,10,7,1,1],[384078,923175,14,11,7,1,1],
-    [383938,924450,14,4.2,5.6,1,1],
-    [382791,923650,5.6,4.1,4.9,1,0],[383230,923660,5.6,4.1,4.9,1,0],
-    [382856,923978,7,7.7,6.4,1,1],[383152,923981,7,7.7,6.4,1,1],
-    [382872,923752,10.9,5.7,6.1,1,0],[383122,923754,10.9,5.7,6.1,1,0],
+    [383940,923032,16,10,7,1,1],[384078,923175,14,11,7,1,1]
   ]) {
     const [x,z]=xy(a,b)
     site(a,b,islandHeight(x,z)+.06,()=>{
       box('ground',paving,0,-5.5,0,w*.96,5.5,d)
-      hall(w,d,h,w>15?5:3,level,a===382999||a===382286?yellow:grey,a===382999)
+      hall(w,d,h,w>15?5:3,level,a===382999?yellow:grey,a===382999)
     },turn*PI/2-.028)
-  }
-  for (const [a,b] of pavilions) {
-    const [x,z]=xy(a,b)
-    site(a,b,islandHeight(x,z)+.1,()=>{
-      box('ground',paving,0,-3.4,0,7.7,3.4,7.7)
-      pavilion(8.2,8.4,a===382598?6:4,2,green,gold,false)
-    })
   }
   finish('琼华岛 · 永安寺 · 白塔')
 
-  // Two-storey lake gallery, with the Yilan waterside buildings in the
-  // centre. The curved alignment is inset from the island's mapped edge.
-  const gallery=[
-    [381586,924657],[381767,924904],[381975,925227],[382191,925336],
-    [382417,925372],[382757,925400],[383051,925387],[383403,925404],
-    [383563,925356],[383777,925197],[383970,924970],[384149,924710],
-  ].map(p=>xy(...p))
-  for(let i=1;i<gallery.length;i++)link(gallery[i-1],gallery[i],len=>{
-    const count=Math.ceil(len/3.3)
-    box('building',stone,0,-1.4,0,len+.6,1.94,4.3)
-    for(let floor=0;floor<2;floor++){
-      const y=.54+floor*3.36
-      for(const a of [-1,1]){
-        for(let k=0;k<=count;k++)
-          box('building',red,len*(k/count-.5),y,a*1.65,.24,3.1,.24)
-        box('building',teal,0,y+2.76,a*1.68,len+.36,.36,.39)
-        box('wall',brick,0,y+.32,a*1.68,len+.35,.48,.18)
-      }
-      box('roof',grey,0,y+3.09,0,len+1.16,.3,5.6)
-      if(floor===1)roof(y+3.3,len+1.1,5.6,1.31,grey,grey,4,len-.7)
-    }
-  })
-  site(382836,925283,.38,()=>{
-    box('ground',paving,0,-1.45,0,62,1.45,23)
-    hall(31,14,12,7,2,grey)
-    for(const a of [-1,1]) at(a*23.5,0,1,0,()=>hall(15,10,9,3,1,grey))
-  })
-  site(382617,925447,.34,()=>box('bridge',stone,0,-1.4,0,32,1.94,5.6))
+  // The measured gallery and piers are built in westLakeCorridor.
   // Arched marble bridges. The underside of each span is open.
   function bridge(from,to,width,arches,rise) {
     link(xy(...from),xy(...to),len=>{
@@ -602,34 +603,9 @@ export function buildParks(ctx) {
   bridge([384247,924464],[384596,924483],5.6,1,1.89)
   finish('漪澜堂 · 长廊 · 永安桥 · 陟山桥')
 
-  // The roughly circular 4553 m² platform of Tuancheng is five metres high.
-  site(382847,921536,0,()=>{
-    lathe('wall',0x817e72,[[-.4,38.5],[4.83,38],[5,38.25]],52)
-    lathe('ground',paving,[[5,38.25],[5.14,38.25]],52)
-    const rim=circle(38,0,70)
-    for(let i=0;i<rim.length;i++){
-      const [x,,z]=rim[i]
-      if(Math.abs(z)<4)continue
-      at(x,5.14,z,Math.atan2(z,x),()=>{
-        box('wall',0x79796f,0,0,0,.77,.73,3.51)
-        box('wall',0x79796f,0,.73,0,.73,.62,1.9)
-      })
-    }
-    for(const a of [-1,1]){
-      at(36.5*a,5.12,0,PI/2,()=>hall(10,7,7,3,1,grey,true))
-      at(27.4*a,5.12,4,PI/2,()=>hall(21,7,7,5,1,grey))
-      for(let i=0;i<5;i++)tree(a*(14+random()*4),5.1,12+random()*10,7+random()*5)
-    }
-    for(let i=-1;i<=1;i++)
-      at(i*14,5.12,-29+2.7*i*i,.32*i,()=>hall(14.8,8,7.1,3,1,grey))
-    at(0,5.14,0,0,()=>{
-      box('building',stone,0,0,0,26,1,18)
-      for(let i=0;i<4;i++)at(0,1,0,PI*.5*i,()=>at(0,0,8.4,0,()=>hall(11,9,9,3)))
-      at(0,1,0,0,()=>hall(17,16,15,3,2))
-    })
-    at(0,5.14,23,0,()=>pavilion(8,7.6,4,2,grey,stone,false))
-  })
-  finish('团城 · 承光殿')
+  // Tuancheng and Chengguang Hall are drawn by westCorePark. Preserve
+  // the downstream planting sequence for the other lakeside compounds.
+  for(let j=0;j<50;j++)random()
 
   // S-curved viaduct and central branch, ways 227326764 and 227326766.
   const walks=[

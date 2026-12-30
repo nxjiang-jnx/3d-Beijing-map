@@ -67,9 +67,11 @@ export function streamLandmarks(catalog,xy,construct,publish){
         if(!active())break
         await afterPaint()
         if(!active())break
-        try{await attach(entry)}catch(error){errors.push(error)}
+        try{await attach(entry)}catch(error){
+          errors.push(new Error(entry.build.name+': '+error.message,{cause:error}))
+        }
       }
-      if(errors.length)throw new AggregateError(errors,'Landmark build failure')
+      if(errors.length)throw new AggregateError(errors,'Landmark build failure: '+errors.map(e=>e.message).join(', '))
     })()
     return {first,remaining}
   }

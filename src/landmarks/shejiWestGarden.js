@@ -243,6 +243,10 @@ const yardTrees=[
 ]
 
 export const westGardenTrees=[
+  [-398.94,-212.11,11.27,4.97],[-392.447,-217.357,10.42,5.072],
+  [-404.263,-222.64,12.36,5.37],[-396.531,-225.177,10.86,4.412],
+  [-366.128,-252.284,8.73,3.78],[-371.205,-255.231,7.95,3.08],
+  [-176.21,-202.13,9.68,4.35],[-170.67,-199.71,10.17,4.55],
   [-438.2,-89.14,8.83,3.63],[-439.34,-97.35,10.15,4.37],
   [-442.52,-121.37,8.64,3.82],[-441.07,-129.76,9.13,4.33],
   [-468.59,-138.66,9.25,3.57],[-468.31,-145.48,8.04,3.11],
@@ -256,6 +260,31 @@ export const westGardenTrees=[
 
 export function buildWestGarden(shop){
   forecourt(shop)
+  // The official park plan does not show an extra hall east of Zhongshan
+  // Hall. #172 has a break in the tree cover at the edge of the path.
+  const wood=frame(shop,-173.785,-201.188,-.058)
+  wood.block('grass',0,0,.108,10.585,5.519,0,0xc8caa9,'green')
+  wood.block('base',0,2.698,.116,10.55,.182,.136,gray,W,1.08)
+  // #165,248: two breaks at the west court approach, not high masonry.
+  const lane=frame(shop,-68.844,-198.69,-.026)
+  lane.block('path',0,0,.141,6.387,10.55,0,0xbfb8aa,G,1.34)
+  for(const k of signs){
+    lane.block('base',k*3.1,0,.139,.196,10.5,.082,gray,G,.87)
+    lane.block('plain',k*2.955,0,.143,.063,10.4,.008,0x686459,G)
+  }
+  // The court at #248 already has continuous paving in the palace mesh.
+  // OSM ways 468870456 and 687596276 are tagged only building=yes.
+  // Canopy obscures the eaves. Keep the surveyed extents as provisional
+  // single-storey park outbuildings and do not count them as verified.
+  const covered=frame(shop,-398.445,-219.264,PI/2-.006)
+  lowHouse(covered,17.48,12.811,6)
+  for(const k of signs){
+    covered.block('slab',k*7.936,-6.31,.124,1.318,.571,.109,stone,B,.56)
+    covered.block('plain',k*8.688,0,2.185,.101,4.174,.216,0x6f665b,B)
+  }
+  const hut=frame(shop,-367.976,-254.778,PI+.048)
+  lowHouse(hut,4.579,4.531,3)
+  hut.block('path',0,-2.76,.119,2.041,1.148,0,stone,G,.74)
   // The narrow northern roof sits in the recess intentionally left free
   // by nanStreet. The adjacent 44 m footprint (650008858) spans open
   // yard and trees. Preserve the two visible light-coloured roof patches
