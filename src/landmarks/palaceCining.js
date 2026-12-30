@@ -6,7 +6,9 @@ import { balustrade } from './palaceCourts.js'
 // and fittings: https://www.dpm.org.cn/explore/building/236504.html
 // https://www.dpm.org.cn/explore/building/236527.html
 // Reference photos in those entries: s5e9d1486f2b10, s5e9d159f5b11c,
-// s5e9d43cd533c5 and s5e9d155130f02. Close views of the screens and plaque:
+// s5e9d43cd533c5 and s5e9d155130f02. The two plaques are documented at
+// https://img.dpm.org.cn/Uploads/Picture/2020/04/20/s5e9d14c0e7a25.jpg
+// and https://img.dpm.org.cn/Uploads/Picture/dc/7896.jpg. Close views:
 // https://commons.wikimedia.org/wiki/File:慈宁宫.JPG and File:慈宁宫2.JPG.
 // © OpenStreetMap contributors, ODbL. Check against Beijing-3 June and
 // December 2025, tile 1_-1_-1. Roof displacement is not a ground control.
@@ -72,9 +74,52 @@ function flight(shop,x,n,width,run,low,high,rails=true,carved=false){
   }
 }
 
-// Four separate leaves per opening. The projecting bronze rails stand in
-// front of the silk-backed double-cross lattice. Outer bays have masonry sills.
-function screens({quad},pt,l,r,b,z,h,window,transom){
+// A continuous narrow strip with shared vertices along the painted contour.
+function goldLine({grid},point,line,halfWidth){
+  const rows=line.map(([u,v],i)=>{
+    const [x,y]=line[Math.max(i-1,0)],[X,Y]=line[Math.min(i+1,line.length-1)]
+    const k=halfWidth/Math.hypot(X-x,Y-y)
+    return signs.map(s=>[point(u-s*k*(Y-y),v+s*k*(X-x)),s,i])
+  })
+  grid('plain',rows,0xf0bc62,B)
+}
+
+// South doors, after 慈宁宫.JPG. Three bands of brass fittings, a recessed
+// waist panel and paired inward scrolls on the vermilion lower panel.
+function hallLeaf(shop,pt,a,A,b,z,h){
+  const w=A-a
+  const p=(u,v,d)=>pt(a+w*u,b+d,z+h*v)
+  const rect=(l,r,y,Y,d,c)=>shop.quad('plain',
+    [p(l,y,d),p(r,y,d),p(r,Y,d),p(l,Y,d)],c,B)
+  rect(.01,.99,0,1,.039,0x80251d)
+  shop.quad('lattice',[p(.101,.437,.07),p(.899,.437,.07),
+    p(.899,.933,.07),p(.101,.933,.07)],0xffefe1,B)
+  for(const u of [.056,.944]){
+    rect(u-.044,u+.044,.015,.945,.106,0x986534)
+    for(const y of [.158,.506,.759]){
+      rect(u-.044,u+.044,y,y+.096,.119,gilt)
+      rect(u-.008,u+.008,y,y+.096,.124,wood)
+    }
+  }
+  for(const y of [.038,.352,.410,.935]){
+    rect(.097,.903,y,y+.026,.102,0xa57342)
+    rect(.32,.68,y+.008,y+.016,.11,gilt)
+  }
+  rect(.187,.813,.382,.406,.108,gilt)
+  rect(.205,.795,.387,.401,.115,red)
+  for(const s of signs){
+    const point=(u,v)=>p(.5+s*u,.064+.288*v,.113)
+    goldLine(shop,point,[[0,.29],[.02,.16],[.07,.10],[.14,.08],[.27,.08],
+      [.31,.11],[.31,.84],[.26,.89],[.18,.84],[.11,.83],[.04,.87],[0,.93]],.009)
+    goldLine(shop,point,[[0,.72],[.12,.687],[.205,.608],[.258,.5],[.251,.37],
+      [.196,.294],[.111,.278],[.046,.324],[.044,.424],[.086,.471],
+      [.155,.46],[.174,.405],[.143,.364],[.112,.391]],.01)
+  }
+}
+
+// Each outer bay of the gate has three narrow lights above four leaves.
+function screens(shop,pt,l,r,b,z,h,window,transom,hallFront=false){
+  const {quad}=shop
   const panel=(mat,x,X,y,Y,v,col=0xffffff)=>quad(mat,
     [pt(x,b+v,y),pt(X,b+v,y),pt(X,b+v,Y),pt(x,b+v,Y)],col,B)
   const foot=z+(window?h*.32:.08),head=z+h*(transom?.84:1)
@@ -83,8 +128,17 @@ function screens({quad},pt,l,r,b,z,h,window,transom){
     panel('base',l,r,z,foot,.067,0xa39e98)
     panel('plain',l,r,foot-.12,foot+.03,.143,red)
   }
+  if(transom)for(let i=0;i<3;i++){
+    const w=(r-l)/3,a=l+i*w
+    panel('plain',a+.044,a+w-.044,head+.065,z+h-.051,.07,gilt)
+    panel('lattice',a+.076,a+w-.076,head+.096,z+h-.082,.082)
+  }
   for(let i=0;i<4;i++){
     const w=(r-l)/4,a=l+i*w,A=a+w
+    if(hallFront&&!window){
+      hallLeaf(shop,pt,a,A,b,foot,head-foot)
+      continue
+    }
     const bottom=foot+(head-foot)*(window?.1:.3)
     panel('door',a,A,foot,head,.039)
     panel('lattice',a+.074,A-.074,bottom,head-.113,.078)
@@ -97,7 +151,6 @@ function screens({quad},pt,l,r,b,z,h,window,transom){
       panel('bronze',a+w*.17,A-w*.17,foot+.12,bottom-.19,.095,0xd6a665)
       panel('plain',a+.074,A-.074,bottom-.18,bottom-.1,.115,red)
     }
-    if(transom)panel('lattice',a+.061,A-.061,head+.091,z+h-.07,.082)
   }
 }
 
@@ -135,24 +188,49 @@ function beam(shop,pt,l,r,b,y,h,detail){
   }
 }
 
-// Blue plaque with cloud ears and a gilded seal-script column. The narrow
-// flanking script is indicated as relief only, not a full transcription.
-function plaque({block,quad},x,n,h,w,gate){
-  const draw=(u,z,a,b,d,c)=>block('plain',x+u*w,n-d,h+z*w,a*w,.065,b*w,c,B)
-  draw(0,-.55,.87,1.1,0,red)
-  draw(0,-.45,.59,.91,.055,gilt)
-  draw(0,-.435,.558,.88,.069,0x2a3074)
-  for(const s of signs){
-    draw(s*.407,-.36,.125,.68,.007,red)
-    for(const k of signs){
-      draw(s*.39,.416*k-.043,.3,.114,.028,red)
-      draw(s*.37,.405*k-.012,.243,.022,.067,gilt)
-    }
+// The hall tablet leans out under the upper brackets (s5e9d159f5b11c).
+// The angle and relief thickness are estimates. The script is schematic.
+function plaque(shop,x,n,h,w,gate){
+  const {quad}=shop,lean=gate?0:.69
+  const p=(u,v,d)=>[x+w*u,n-w*(d+lean*v),h+w*v]
+  const board=(a,b,c,d,col)=>quad('plain',[a,b,c,d],col,B)
+  // Half widths from the crest down to the two hanging feet.
+  const rim=[[.45,.392],[.51,.362],[.50,.333],[.39,.308],[.32,.304],
+    [.354,.244],[.346,.184],[.312,.148],[.361,.03],[.373,-.067],
+    [.352,-.156],[.312,-.221],[.346,-.251],[.342,-.302],[.316,-.339],
+    [.355,-.398],[.359,-.409],[.264,-.411],[.17,-.419],[.122,-.441],
+    [.078,-.462],[.023,-.474]]
+  for(let i=1;i<rim.length;i++){
+    const [u,v]=rim[i-1],[a,b]=rim[i]
+    board(p(-a,b,.13),p(a,b,.13),p(u,v,.13),p(-u,v,.13),0xad3824)
+    board(p(-a,b,0),p(-u,v,0),p(u,v,0),p(a,b,0),wood)
+    for(const s of signs)board(p(s*u,v,0),p(s*a,b,0),p(s*a,b,.13),p(s*u,v,.13),red)
   }
+  for(const [u,v] of [rim[0],rim.at(-1)])board(p(-u,v,0),p(u,v,0),p(u,v,.13),p(-u,v,.13),red)
+  for(const s of signs){
+    const foot=[[.24,-.41],[.359,-.409],[.367,-.459],[.349,-.518],[.327,-.575],[.279,-.571]]
+    const toe=(i,d)=>p(s*foot[i][0],foot[i][1],d)
+    for(let i=1;i<foot.length;i++)
+      board(toe(i-1,0),toe(i,0),toe(i,.13),toe(i-1,.13),red)
+    for(const d of [0,.13]){
+      board(toe(0,d),toe(1,d),toe(2,d),toe(3,d),red)
+      board(toe(0,d),toe(3,d),toe(4,d),toe(5,d),red)
+    }
+    const q=(u,v)=>p(s*u,v,.139)
+    goldLine(shop,q,[[.215,.3],[.334,.36],[.304,.281],[.335,.248],[.326,.216],
+      [.297,.195],[.258,.209],[.255,.243],[.281,.26],[.298,.24],[.288,.223]],.008)
+    goldLine(shop,q,[[.214,-.3],[.338,-.437],[.284,-.425],[.231,-.39],[.197,-.419],
+      [.146,-.406],[.133,-.369],[.158,-.337],[.199,-.34],[.208,-.371],[.19,-.388],[.17,-.376]],.009)
+    goldLine(shop,q,[[.296,.194],[.326,.123],[.351,.018],[.36,-.062],
+      [.329,-.163],[.298,-.22],[.329,-.27],[.31,-.313],[.278,-.308],
+      [.266,-.28],[.285,-.264],[.298,-.28]],.006)
+  }
+  for(const [u,v,d,col] of [[.226,.311,.14,gilt],[.214,.299,.147,0x232f81]])
+    board(p(-u,-v,d),p(u,-v,d),p(u,v,d),p(-u,v,d),col)
   const stroke=(x1,y1,x2,y2,r=.007)=>{
     const a=Math.atan2(y2-y1,x2-x1)
-    const p=(u,z,s)=>[x+w*(u-s*r*Math.sin(a)),n-.112,h+w*(z+s*r*Math.cos(a))]
-    quad('plain',[p(x1,y1,1),p(x1,y1,-1),p(x2,y2,-1),p(x2,y2,1)],0xffdb81,B)
+    const ink=(u,v,s)=>p(.78*(u-s*r*Math.sin(a)),.71*(v+s*r*Math.cos(a)),.155)
+    board(ink(x1,y1,1),ink(x1,y1,-1),ink(x2,y2,-1),ink(x2,y2,1),0xffdb81)
   }
   for(const u of [.006,.185])for(let j=0;j<3;j++){
     const y=.388-.278*j
@@ -208,6 +286,9 @@ function timber(shop,type,w,d,z){
   const pitch=hall?[61,63,75,85,75,63,61]:gate?[68,64,82,64,68]:[69,86,69]
   const W=hall?33.52:gate?18.86:12.04,D=hall?19.52:gate?8.84:7.2
   const eave=hall?8.54:gate?6.82:5.88,top=hall?6.03:gate?5.02:4.36
+  // The crown of the recessed gate tablet clears the ceiling in 7896.jpg.
+  // Leave headroom behind the front lintel, retaining the rear door height.
+  const ceiling=gate?top+.62:top
   const r=hall?.302:gate?.245:.209
   const nodes=[-W/2],sum=pitch.reduce((a,b)=>a+b)
   for(const a of pitch)nodes.push(nodes.at(-1)+a*W/sum)
@@ -224,12 +305,12 @@ function timber(shop,type,w,d,z){
         block('column',u,wall-half*.5,z,.143,half,(top-z)*.92,0xd38975,B)
         block('plain',u,wall-half+.04,z,.17,.126,(top-z)*.92,gilt,B)
       }
-      block('tie',.5*(a+b),wall,top-.29,b-a,.4,.33,0xffefda,B)
+      block('tie',.5*(a+b),wall,top-.29,b-a,.4,ceiling-top+.33,0xffefda,B)
     }
     for(const u of nodes.slice(1,-1))for(const s of signs)column(shop,u,s*wall,z,top,r*.87)
   }
-  block('plain',0,0,top,W+.36,D-.18,eave-top-.15,0x452620,B)
-  quad('tie',polygon(0,0,W,D).map(p=>[...p,top+.01]),0x938364,B,pitch.length,5)
+  block('plain',0,0,ceiling,W+.36,D-.18,eave-ceiling-.15,0x452620,B)
+  quad('tie',polygon(0,0,W,D).map(p=>[...p,ceiling+.01]),0x938364,B,pitch.length,5)
   for(const s of signs){
     block('plaster',s*(W/2-.033),0,z,.47,D,top-z,0xdca99d,'wall')
     block('base',s*W/2,0,z,.51,D,.72,0xc7bfb3,B,3)
@@ -239,7 +320,13 @@ function timber(shop,type,w,d,z){
     for(const x of nodes)column(shop,x,side?depth:-depth,z,top,r)
     for(let i=0;i<pitch.length;i++){
       const l=nodes[i],a=nodes[i+1],end=!i||i===pitch.length-1
-      if(hall||end)screens(shop,pt,l+.16,a-.16,hall?wall+.03:depth-.1,z,top-z,end,gate)
+      if(gate&&end&&side===2){
+        // Catalogue 236527 places solid brick infill at the rear inner posts.
+        block('plaster',-(l+a)/2,wall,z,a-l,.23,top-z,0xe1afa0,'wall')
+        block('base',-(l+a)/2,wall,z,a-l,.27,.72,0xc7bfb3,B,2)
+      }else if(hall||end){
+        screens(shop,pt,l+.16,a-.16,hall?wall+.03:depth-.1,z,top-z,end,gate,hall&&side===0)
+      }
       beam(shop,pt,l,a,depth,top,eave-top-.27,true)
     }
   }
@@ -268,7 +355,10 @@ function timber(shop,type,w,d,z){
   }else{
     const ridge=gate?14.54:9.5
     palaceRoof(roof,0,0,w,d,eave,gate?3.35:3.03,ridge,0,1,false,true)
-    if(gate)plaque(shop,0,wall-.55,top+.11,1.18,true)
+    if(gate){
+      block('plain',0,wall-.38,top-.26,.41,.36,.84,wood,B)
+      plaque(shop,0,wall-.55,top+.11,1.18,true)
+    }
   }
 }
 

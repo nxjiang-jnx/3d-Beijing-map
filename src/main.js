@@ -523,6 +523,10 @@ async function init(){
   $('loading').textContent='正在载入材质、树木和城市数据'
   const initial=params.get('view')
   const site=Object.hasOwn(sites,initial)?initial:'taihe'
+  // When a capture worker rotates its browser, land directly on its first
+  // cell. Avoid building and discarding the palace on every outer-city batch.
+  const capture=location.hostname==='127.0.0.1'&&/^(-?\d{1,6}),(-?\d{1,6})$/.exec(params.get('capture'))
+  const start=capture?geo(Number(capture[1]),Number(capture[2])):sites[site].slice(3,5)
   // Keep the citywide exclusion mask available without downloading every
   // courtyard module on a first visit to a distant campus or district.
   let palace
@@ -540,7 +544,7 @@ async function init(){
   // Let the requested landmark and its own materials win the first network
   // round. All background textures still load at their original resolution.
   const vegetation=initVegetation(invalidate,()=>focusPainted&&!moving&&!flying,painted)
-  if(nearPalace(sites[site][3],sites[site][4]))palaceData().catch(()=>{})
+  if(nearPalace(...start))palaceData().catch(()=>{})
   const skyReady=new HDRLoader().loadAsync('./data/materials/sky.hdr').then(env=>{
     env.mapping=T.EquirectangularReflectionMapping
     scene.environment=env
@@ -596,7 +600,10 @@ async function init(){
   surfaces=Promise.all([skyReady,materials,vegetation,audit,materials.then(loadSurfaceDetails)])
   ui=interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossings,focus:()=>focus})
   loaded=true
-  go(site,true)
+  if(capture&&!manifest.packed){
+    sites.point=['街区检查','北京市','512 米格网',...start,920,-12,55]
+    go('point',true)
+  }else go(site,true)
   window.beijing={go,orbit,scene,camera,renderer,tiles,horizon,manifest,mode:switchMode}
 }
 function reportError(error){
