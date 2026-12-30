@@ -150,9 +150,6 @@ export function buildNeiwu(shop,ways){
   draw(40543905,-.006,site=>{
     for(const k of signs)range(frame(site,0,k*3.755,k<0?0:pi),10.51,7.49,3,[1],3.59,1.8)
   })
-  draw(40542465,.013,site=>{
-    range(frame(site,-2.64,0,0),24.47,7.43,7,[1,5],3.67,1.74)
-    range(frame(site,12.34,1.11,0),5.84,5.15,2,[0],3.26,1.24)
-  })
+  // 40542465 is now part of the long north range in palaceFanglue.js.
   return ids
 }

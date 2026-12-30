@@ -24,11 +24,18 @@ const chooseView = `
   vec3 ray = normalize((toEye * axes) / vec3(dot(axes[0],axes[0]),
                                            dot(axes[1],axes[1]), dot(axes[2],axes[2])));
   float az = floor(atan(ray.x,ray.z + 1.e-7)*4./PI + .5);
-  float el = clamp(floor(asin(clamp(ray.y,0.,1.))*6./PI + .5),0.,3.);
+  float pitch = asin(clamp(ray.y,0.,1.));
+  float el = clamp(floor(pitch*6./PI + .5),0.,3.);
   float a = az * PI * .25;
   float e = el * PI / 6.;
   vec3 right = vec3(cos(a),0.,-sin(a));
-  vec3 up = vec3(-sin(a)*sin(e),cos(e),-cos(a)*sin(e));
+  // A horizontal card pivoted at the trunk foot sinks into the ground.
+  // Above 60 degrees follow the eye continuously. By the 75 degree atlas
+  // change both views share the same plane centred halfway up the tree.
+  float tilt = el >= 2. ? max(PI/3.,pitch) : e;
+  vec3 up = vec3(-sin(a)*sin(tilt),cos(tilt),-cos(a)*sin(tilt));
+  float pivot = .5 * (1. - smoothstep(PI/3.,5.*PI/12.,pitch));
+  vec3 cardCenter = pivot * (cos(tilt)*up - vec3(0.,1.,0.));
   vMapUv = (vec2(mod(az,8.),3.-el) + uv) / vec2(8.,4.);
 `
 
@@ -52,7 +59,7 @@ function materialSet(map) {
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(.5*position.x*right + vec3(0.,1.,0.));')
         .replace('#include <begin_vertex>',
           'trunkUv = vec2(position.x, position.y + .5*cos(e));\n' +
-          'vec3 transformed = position.x*right + trunkUv.y*up - vec3(0.,.5,0.);')
+          'vec3 transformed = position.x*right + position.y*up + cardCenter;')
       // Preserve the coverage of sub-pixel trunks in the lower mip levels.
       shader.fragmentShader = 'varying vec2 trunkUv;\n' + shader.fragmentShader.replace(
         '#include <map_fragment>', `#include <map_fragment>

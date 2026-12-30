@@ -10,7 +10,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {xy,geo,size,combine,prepare,exclusions,blocks,distantBuildings,release,setMode} from './geometry.js'
-import {buildPalace,palaceBounds} from './landmarks/palace.js'
+import {nearPalace,palaceBounds} from './landmarks/palaceBounds.js'
 import {buildSquare,squareBounds} from './landmarks/square.js'
 import {buildParks,parkBounds} from './landmarks/parks.js'
 import {buildQianmen,qianmenBounds} from './landmarks/qianmen.js'
@@ -519,17 +519,24 @@ async function init(){
   $('loading').textContent='正在载入材质、树木和城市数据'
   const initial=params.get('view')
   const site=Object.hasOwn(sites,initial)?initial:'taihe'
-  // Only the Palace Museum uses the detailed OSM extract.
+  // Keep the citywide exclusion mask available without downloading every
+  // courtyard module on a first visit to a distant campus or district.
   let palace
-  const palaceData=()=>palace??=request('palace.json.gz').catch(error=>{
+  const palaceData=()=>palace??=Promise.all([
+    import('./landmarks/palace.js'),request('palace.json.gz')
+  ]).catch(error=>{
     palace=null
     throw error
   })
+  async function buildPalace(ctx){
+    const [module,osm]=await palaceData()
+    await module.buildPalace({...ctx,osm})
+  }
   const metadata=Promise.all([request('progress.json'),request('rings.json')])
   // Let the requested landmark and its own materials win the first network
   // round. All background textures still load at their original resolution.
   const vegetation=initVegetation(invalidate,()=>focusPainted&&!moving&&!flying,painted)
-  if(['taihe','palace','meridian'].includes(site))palaceData().catch(()=>{})
+  if(nearPalace(sites[site][3],sites[site][4]))palaceData().catch(()=>{})
   const skyReady=new HDRLoader().loadAsync('./data/materials/sky.hdr').then(env=>{
     env.mapping=T.EquirectangularReflectionMapping
     scene.environment=env
@@ -559,9 +566,8 @@ async function init(){
   landmarks=streamLandmarks(catalog,xy,async build=>{
     const group=new T.Group()
     const points=[]
-    const osm=build===buildPalace?await palaceData():undefined
     const redraw=shadow=>{if(group.parent===model&&model.visible)invalidate(shadow)}
-    await build({group,xy,osm,invalidate:redraw,trees:list=>{for(const item of list)points.push(item)}})
+    await build({group,xy,invalidate:redraw,trees:list=>{for(const item of list)points.push(item)}})
     group.name=build.name
     combine(group)
     await applyPatina(group,build.name)

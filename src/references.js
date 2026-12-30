@@ -10,6 +10,16 @@ const museum=(label,id)=>['故宫博物院 · '+label,'https://www.dpm.org.cn/ex
 const osm=(label,id)=>[label+' · OSM','https://www.openstreetmap.org/way/'+id]
 const commons=(label,file)=>[label+' · 实拍','https://commons.wikimedia.org/wiki/File:'+file]
 const refs={
+  baoyun:['故宫记录北楼每层 376.8 平方米，东西楼各 118.2 平方米。三楼均有两层和半地下室。按实拍分设白色连廊、入口雨棚、石匾山花和侧楼双向台阶。檐高、背面开窗、石雕与咸安门木构为推算。',['故宫博物院 · 修缮记录','https://www.dpm.org.cn/classify_detail/180962.html'],['北楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/60278.jpg'],['侧楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/60282.jpg'],museum('咸安宫',236576),osm('宝蕴楼',40586549),osm('咸安门',40542452)],
+  fanglue:['旧图的方略馆等轮廓与现状有出入。按故宫公布的工字形布局及夏冬两季影像合并旧面，保留两排长屋脊、中部连接和南侧突出部。开间、铺装和高度含估计。',['故宫博物院 · 北区改造','https://www.dpm.org.cn/classify_detail/236625.html'],osm('旧图轮廓',40586556)],
+  westOffices:['内金水河西岸的灰顶院落、北侧折角浅屋面及窄条房按两期正射定位。旧图与现状不完全一致，沿河屋高、开间及门向为推算，建筑用途待核。',osm('北房',40586551),osm('西北院',650787467),osm('北条房',650787466),museum('咸安宫旧址',236576)],
+  zhendu:['太和门西为贞度门，东为昭德门。按各自台基、门道和两侧庑房轮廓定位，区分南侧实墙与北侧柱廊。小阶高差、门钉和山花按实拍推算。',museum('太和门',236439),commons('南面','Beijing_(November_2016)_-_345.jpg'),commons('北面','Beijing_(November_2016)_-_363.jpg'),osm('贞度门',638320793),osm('昭德门',638320792)],
+  zhongyou:['按四门各自的台基、门道与坡道建模。复核长庑前十段慢道及保和殿北阶的连接，檐高、窗格和栏板细节按实拍推算。',museum('太和殿',236465),commons('后左门','View_of_Houzuomen_Gate_of_Forbidden_City.jpg'),commons('东庑','Forbidden_City_IMG_4322_Supreme_Harmony_courtyard_east.jpg'),osm('中右门',638507841),osm('后右门',638507769),osm('中左门',638507783),osm('后左门',638507747)],
+  kitchens:['养心殿南侧为一列长屋和两座相邻库房。两道墙与库间通道按地图及双季影像定位，屋顶起坡高度采用地图标注的 2 米。长屋二十一间、库房各九间及门窗细节为估计。',wiki('南库'),museum('养心殿',236442),osm('膳房',40606451),osm('南库',40606450),commons('相邻院落','Food_Court_at_the_Forbidden_City.jpg')],
+  westCourts:['慈宁宫以北是寿三宫，东侧是西三所。按各院正房、耳房和门楼的独立轮廓复原，夏冬影像均可见灰色屋面。门窗开间、檐高与院树为推算。',museum('慈宁宫',236504),wiki('慈宁宫'),osm('寿中宫',40605553),osm('三所殿',40605556)],
+  maoqin:['按乾清宫西庑布局连接懋勤殿、凤彩门和北侧庑房，另建近光右门。凤彩门依故宫图录命名，地图另记作凤采门。柱网、门钉、匾额及隐蔽面含推算。',museum('乾清宫',236472),wiki('懋勤殿'),osm('懋勤殿',639070133),osm('凤彩门',639070135),commons('西庑','Zijincheng_(Forbidden_City),_Beijing_(149182969).jpg')],
+  yuehua:['乾清宫西侧月华门、东侧日精门各有三开间。两门台阶进深不同，按独立轮廓对齐门道。槛窗、匾额、外侧墙面和标高依照片推算。',museum('乾清宫',236472),commons('月华门','月华门.JPG'),osm('月华门',639048970),osm('日精门',639048965)],
+  nanShufang:['乾清门两侧庑房分别按曲尺形轮廓定位。七间南庑与四间侧庑在院角转折，南书房外侧另有披檐。高度、前廊、斗栱和遮挡处屋面为推算。',museum('乾清门',236473),wiki('乾清宫'),osm('南书房',639048827),osm('上书房',639048723)],
   junji:['隆宗门内值房分为北排十二间与南排五间，另建井亭。开门位置、前廊进深和屋脊标高参考实拍估算，井亭顶式待核。',wiki('军机处'),osm('北值房',40605848),osm('南值房',40605849),commons('值房','Grand_Council,_Forbidden_City_2018.jpg')],
   ningdao:['武英殿东西配殿均为五间单檐悬山，按各自轮廓定位。明间前出廊，门窗、檐高和山面木构按资料推算。',wiki('武英殿'),osm('凝道殿',40542455),osm('焕章殿',40542456)],
   youyi:['按两座翼门各自城台、踏步和坡道复核，中央三间留出门道。柱网、台高与彩画为形制比照和估算。',wiki('太和殿'),osm('右翼门',638590169),osm('左翼门',638590140),['太和殿广场影像','https://commons.wikimedia.org/wiki/Category:Hall_of_Supreme_Harmony_(Forbidden_City)']],
@@ -72,6 +82,15 @@ const refs={
 refs.hanxu=refs.nanhu
 refs.huanzhang=refs.ningdao
 refs.zuoyi=refs.youyi
+refs.baoyunFront=refs.xianan=refs.baoyun
+refs.westBend=refs.westOffices
+refs.zhaode=refs.zhendu
+refs.zhongzuo=refs.houzuo=refs.houyou=refs.zhongyou
+refs.kitchenNorth=refs.nanku=refs.kitchens
+refs.threeCourts=refs.westCourts
+refs.fengcai=refs.maoqin
+refs.rijing=refs.yuehua
+refs.shangShufang=refs.nanShufang
 refs.shoukangCourt=refs.shoukang
 refs.xianruoGarden=refs.xianruo
 refs.yangxinFront=refs.yangxin

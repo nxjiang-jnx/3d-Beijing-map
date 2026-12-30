@@ -25,7 +25,24 @@ const limit=6
 const modeled=new Map([
   ['junji',[40605848,40605849,638807768,638807563]],
   ['youyi',[638590169]],['zuoyi',[638590140]],['ningdao',[40542455]],['huanzhang',[40542456]],
-  ['neiwu',[40542466,40543902,40543905,40542465]],
+  ['neiwu',[40542466,40543902,40543905]],
+  ['fanglue',[40542462,40542463,40542464,40542465,40586556,40586557,40586558]],
+  ['westOffices',[40586551,40586552,40586553,40586554,40586555]],
+  ['westBend',[650787467,650787466]],
+  ['zhongyou',[638507841,638517042,638513245,638449270]],
+  ['houyou',[638507769,638507502,638460865]],
+  ['zhongzuo',[638507783,638517041,638513244,638449259]],
+  ['houzuo',[638507747,638507491,638460864]],
+  ['zhendu',[638320793,638329250,638344012]],['zhaode',[638320792,638329249,638344003]],
+  ['baoyun',[40586549]],['xianan',[40542452]],
+  ['kitchens',[40606451,688124114,688124115]],['nanku',[40606449,40606450]],
+  ['westCourts',[40605555,42509064,40605553,42509075,40605554,42509074,
+    40605544,40605545,40605547,40605548,40605549,40605550,40605551,40605552,
+    1008750883,1008750884,1008750885,40605559]],
+  ['threeCourts',[40605556,42509078,42509079,42509080,40605420,40605422,40605421,
+    40605417,40605425,40605423,40605424,40605419,40605416,40605418]],
+  ['maoqin',[639070133,42509107]],['fengcai',[639070135,639070134]],
+  ['nanShufang',[639048827]],['shangShufang',[639048723]],['yuehua',[639048970]],['rijing',[639048965]],
   ['shoukang',[40593159,40593160,40593161,40593162,40593163,40593164,40593165,40593166,40593167,40593168,42509065]],
   ['yangxin',[40606461,688124109,43512263,40606459,40606458,40606460,40606456,40606457,42509102,688124112,688124113,40606453,40606454,688124111]],
   ['xianruo',[40543884]],['xianruoGarden',[40543909,40543910,40543911,40543883,42509830,40543894,42509825,40587067,40587068,40587069,40587070]],
@@ -46,7 +63,15 @@ const modeled=new Map([
   ['miaoying',[1021040770]],['yongding',[228041535]],['nest',[152301551]],
   ['cube',[29201257]],['centralTV',[403383764]]
 ].flatMap(([site,ids])=>ids.map(id=>[id,site])))
-const names={'0_-1_-1':'武英殿 · 慈宁宫','0_-1_0':'武英门 · 熙和门','0_0_-1':'太和殿 · 文渊阁','0_0_0':'午门 · 太和门'}
+const names={
+  '0_-1_-1':'武英殿 · 慈宁宫','0_-1_0':'武英门 · 宝蕴楼','0_0_-1':'太和殿 · 文渊阁','0_0_0':'午门 · 太和门',
+  '0_-2_-1':'万善殿 · 水云榭','0_-2_0':'丰泽园 · 涵元门','0_-1_-2':'神武门 · 乾清宫','0_-1_1':'中山公园音乐堂 · 来今雨轩',
+  '0_0_-2':'宁寿宫 · 乐寿堂','0_0_1':'天安门 · 端门','0_1_-1':'凝和庙旧址 · 陈独秀故居','0_1_0':'普度寺 · 南河沿大街',
+  '0_-2_-2':'团城 · 承光殿','0_-2_1':'新华门 · 五神祠','0_1_-2':'北河沿大街 · 五四大街','0_1_1':'皇史宬',
+  '0_-1_-3':'景山万春亭 · 寿皇殿','0_-1_2':'人民大会堂','0_0_-3':'景山东门 · 观妙亭','0_0_2':'纪念碑 · 国家博物馆',
+  '0_-2_-3':'北海白塔 · 阅古楼','0_-2_2':'国家大剧院','0_1_-3':'美术馆 · 北大红楼','0_1_2':'东交民巷 · 正义路'
+}
+const blockTitle=(id,r)=>names[id]||r[8]||'街区 '+id
 const updated=([tile,index,,,,,,oid])=>modeled.get(oid||'gardens7/'+tile+'/'+index)
 const curated=(a,b)=>Number(!!updated(b))-Number(!!updated(a))
 // Load one index chunk, then reuse the original source tiles for attributes.
@@ -128,17 +153,17 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
     const total=b.blocks.length
     const rendered=b.blocks.filter(r=>done.has(idOf(band,r))).length
     const state=scan?.updated?' · '+(manifest.packed?'快照':'更新')+' '+new Date(scan.updated).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}):''
-    append(root,'p',count(total)+' 格 · 每格 512 米 · 已出图 '+count(rendered)+state,'scanNote')
-    if(!band&&register)append(root,'p','已关联精修模型 '+reviewCount+' 面 · 整格验收 0 / 24','modeled')
+    append(root,'p',count(total)+' 格 · 每格 512 × 512 米 · 已出图 '+count(rendered)+state,'scanNote')
+    if(!band&&register)append(root,'p','本区已关联精修模型 '+count(reviewCount)+' 面 · 整格验收 0 / '+total,'modeled')
     if(block<0){
       const list=append(root,'div','','blockList')
       b.blocks.slice(page*limit,(page+1)*limit).forEach((r,i)=>{
-        const [, ,n,est,check,green,lon,lat,label]=r
+        const [, ,n,est,check,green,lon,lat]=r
         const k=i+page*limit,id=idOf(band,r)
         const item=append(list,'div','','blockRow')
-        const aim=button(item,'',()=>locate(lon,lat,850,'街区 '+ordinal(k),b.name,id),'aim')
+        const aim=button(item,'',()=>locate(lon,lat,850,blockTitle(id,r),b.name,id),'aim')
         aim.dataset.block=id
-        append(aim,'b',ordinal(k)+'　'+(names[id]||label||'街区 '+id))
+        append(aim,'b',ordinal(k)+'　'+blockTitle(id,r))
         append(aim,'small',n+' 面 · '+est+' 估高 · '+check+' 道路待核')
         aim.title=id+' · '+green+' 面夏季绿像素占比 ≥ 30% · 点击定位'
         if(!manifest.packed||manifest.faceIndex||register?.blocks[id]){
@@ -156,6 +181,10 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
       const permalink=append(heading,'a',id+' ↗')
       permalink.href='?block='+id
       permalink.title='打开此格台账固定链接'
+      const r=b.blocks[block],title=blockTitle(id,r)
+      const focus=button(root,title+'　定位此格 ↗',()=>locate(r[6],r[7],850,title,b.name,id),'back')
+      focus.title='每格按本区复核顺序编号'
+      if(rows)append(root,'p','本格 '+count(rows.length)+' 个源建筑面，已有 '+count(rows.filter(updated).length)+' 面关联精修模型。格号表示本区复核顺序。')
       if(!rows||rows.length!==b.blocks[block][2]){
         append(root,'p','逐栋清单待同步，请稍后再查。')
       }else{
@@ -198,7 +227,7 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
         if(i>=0){
           band=area;page=Math.floor(i/limit);block=i
           const lon=queue.bands[band].blocks[i][6],lat=queue.bands[band].blocks[i][7]
-          locate(lon,lat,850,'街区 '+ordinal(i),queue.bands[band].name,jump)
+          locate(lon,lat,850,blockTitle(jump,queue.bands[band].blocks[i]),queue.bands[band].name,jump)
           panel.hidden=false
         }
         jump=null

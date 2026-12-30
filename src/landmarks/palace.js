@@ -16,15 +16,18 @@ import {buildNeiwu,neiwuTrees} from './palaceNeiwu.js'
 import {buildNingdao} from './palaceNingdao.js'
 import {buildWings} from './palaceWings.js'
 import {buildJunji} from './palaceJunji.js'
+import {buildMiddleGates,buildFrontGates} from './palaceMiddleGates.js'
+import {buildMaoqin} from './palaceMaoqin.js'
+import {buildKitchens} from './palaceKitchens.js'
+import {buildWestCourts} from './palaceWestCourts.js'
+import {buildNanShufang} from './palaceNanShufang.js'
+import {buildYuehua} from './palaceYuehua.js'
+import {buildFanglue} from './palaceFanglue.js'
+import {buildBaoyun} from './palaceBaoyun.js'
 import {palaceGround,threePlatforms,meridianGate,meridianDeck,balustrade} from './palaceCourts.js'
 
-// © OpenStreetMap contributors, ODbL. WGS84 outer masonry, ways 638176319,
-// 638252480, 1341826249/50. The southern projection belongs to Meridian Gate.
-export const palaceBounds = [
-  [116.3866043,39.9122127],[116.3902579,39.9123509],[116.3902847,39.9116214],
-  [116.3917480,39.9116527],[116.3917189,39.9124039],[116.3953903,39.9125310],
-  [116.3949763,39.9211913],[116.3862020,39.9208780]
-]
+import {palaceBounds} from './palaceBounds.js'
+export {palaceBounds}
 
 // Coordinates in this file are east, north, height in metres along the imperial
 // axis. Measurements for the main halls follow the Palace Museum's architecture
@@ -157,6 +160,7 @@ export async function buildPalace(ctx) {
       // The wooded area outside the east wall stops at Ningdao Hall.
       // The two courtyard crowns are placed separately below.
       if(a>-257-r&&a<-185+r&&b>147-r&&b<179+r)continue
+      if(a>-312-r&&a<-288+r&&b>141-r&&b<158+r)continue
       planting.push([ox+c*a-s*b,.108,oz-s*a-c*b,z+r*1.94,r])
     }
   }
@@ -166,7 +170,7 @@ export async function buildPalace(ctx) {
     [-198,499,17,28],
     [-128,431,20,142],[-135,316,23,63],
     [-170,144,59,107],[-149,187,30,135],[-281,206,68,15],
-    [-287,132,37,42],[-304,104,42,26],[-333,182,18,43],
+    [-280,132,19,29],[-304,104,42,26],[-333,182,18,43],
     [146,404,44,90],[146,246,26,146],[169,296,20,47],
     [278,194,51,103],[321,194,59,101],[295,380,102,18],
     [245,431,24,44],[273,459,20,30],[360,472,16,34],
@@ -298,20 +302,10 @@ export async function buildPalace(ctx) {
   imperialHall(shop,2.74,513.83,54,28.3,8.13,21.37,'baohe')
   // Gates and galleries around the first two courtyards.
   for(const k of sides){
-    for(const [n,d] of [[43,60],[137,58],[218,64],[317,10],[427,148]])
+    for(const [n,d] of [[43,60],[137,58],[218,64],[317,10]])
       hall(107*k,n,15,d,0,10,1,gold,false)
     hall(k*108,91,22,36,0,15)
     for(const n of [176,512])hall(k*109,n,19,19,0,18,2,gold,true,true)
-    for(const x of [40,87])hall(k*x,176,22,13,0,10,1,gold,false)
-    for(const [n,x] of [[176,63],[378,78],[514,78]]){
-      box(x*k,n,24,22,0,3.5,stone)
-      for(const l of sides)stairs(x*k,n-l*27,12,16,3.5,l)
-      hall(x*k,n,27,17,3.5,14)
-      if(n!==176){
-        box(k*49,n,33,2.5,0,10,cinnabar,'wall')
-        roof(k*49,n,33.6,3.1,10.15,1.15,gold,false)
-      }
-    }
   }
   // Stair widths and runs use the individual mapped approaches, not the
   // combined gatehouse polygon (OSM 638308745 and 638807674).
@@ -399,7 +393,8 @@ export async function buildPalace(ctx) {
     }
     roof(x,-31,12.56,62.4,deck+5.19,4.04,gold,true)
   }
-  const skip=new Set([638156366,40343947,40343948,638741722,638449347,638473398,
+  // 638467894 is the north apron of Baohe, included in threePlatforms.
+  const skip=new Set([638156366,40343947,40343948,638741722,638449347,638473398,638467894,
     638981317,638981229,639012193,638807674,638807694,638981261,639012133,
     156145604,156145763,156146468,156146621,638807748,638807749])
   buildWuying(shop,ways,skip)
@@ -407,11 +402,19 @@ export async function buildPalace(ctx) {
   buildWenyuan(shop,ways,skip)
   buildFlanks(shop,ways)
   for(const build of [buildShoukang,buildXianruo,buildYangxin,buildDafotang,buildSideGates,
-    buildWestRanges,buildYude,buildNeiwu,buildNingdao,buildWings,buildJunji])
+    buildWestRanges,buildYude,buildNeiwu,buildNingdao,buildWings,buildJunji,
+    buildMiddleGates,buildKitchens,buildWestCourts,buildNanShufang,buildYuehua,buildFanglue,
+    buildBaoyun,buildFrontGates,buildMaoqin])
     for(const id of build(shop,ways))skip.add(id)
   // Individually positioned canopy groups, including the Wu Ying approach.
   for(const [a,b,h,r] of [[-230.7,168,8.5,5.3],[-207.5,168.6,7.6,4.8],
     [-113.8,652,8,3.6],[-98.8,650.6,8.4,4.2],[-130.5,672,8.7,4.4],[-130.5,678,9.1,3.9],
+    [-242.1,653.8,8.6,5.2],[-218.5,653.3,8.4,5.2],[-195.8,656.1,8.8,5.4],
+    [-171,655.2,9.5,5.7],[-172,620.8,6.6,3.4],[-172,604,6.4,3.2],
+    [-296.4,214.2,6.4,2.7],[-287.7,211.9,7.3,3.5],[-288.7,238.8,9.4,4.6],
+    [-282.3,235.3,8.1,3.8],[-280.8,219.7,7.5,3.1],[-268.7,246.4,9.3,4.7],
+    [-261.2,243.8,8.6,3.9],[-251,242.4,9.2,4.2],[-240.1,242.7,8.3,3.8],
+    [-229.7,242.6,8.5,4.3],[-216.9,242.2,7.8,3.5],[-207,242.1,8.4,3.6],[-191.3,241.7,8.7,4.1],
     ...shoukangTrees,...xianruoTrees,...neiwuTrees])
     planting.push([ox+c*a-s*b,.11,oz-s*a-c*b,h,r])
   for(const {id,t,p,x,n,w,d} of ways.values()){
@@ -444,7 +447,7 @@ export async function buildPalace(ctx) {
       continue
     }
     if(Math.abs(x)<122&&n<528)continue
-    if(id===639048723||id===639048827||id===639108975||id===639108976){
+    if(id===639108975||id===639108976){
       const sign=Math.sign(x)
       hall(x,n+Math.sign(n-700)*(d/2-5.5),w,11,0,9,1,gold,false)
       hall(x+sign*(w/2-5.5),n-Math.sign(n-700)*5.5,11,d-11,0,8,1,gold,false)

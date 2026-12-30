@@ -98,7 +98,11 @@ export function palaceRoof(shop,x,n,w,d,h,rise,topW,topD,detail=0,spire=false,ga
         const l=a*(j/12-1),r=a*((j+1)/12-1)
         const panel=(u,f,off)=>run(u,f,height(u)+off)
         const h=u=>Math.min(height(u),foot+.025)
-        quad('plain',[run(l,-.29,h(l)),run(r,-.29,h(r)),panel(r,-.29,0),panel(l,-.29,0)],0x753628,'roof')
+        // At each end the sloping edge meets the sill in a single point.
+        const infill=[run(l,-.29,h(l)),run(r,-.29,h(r))]
+        if(height(r)>h(r))infill.push(panel(r,-.29,0))
+        if(height(l)>h(l))infill.push(panel(l,-.29,0))
+        if(infill.length>2)face('plain',infill,0x753628,'roof')
         // Projecting verge, recessed painted gable and separate batten.
         for(const [f,g,v,t,col] of [[-.29,.04,-.19,-.19,0x613428],[.04,.04,-.19,.09,0xad5926],
           [.04,.16,.09,.16,0xe6a943],[.16,-.18,.16,.18,0xeabb5c]])
