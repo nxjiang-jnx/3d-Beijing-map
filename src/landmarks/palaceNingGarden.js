@@ -1,3 +1,4 @@
+import {ShapeUtils,Vector2} from 'three'
 import {frame} from './palaceCining.js'
 import {palaceRoof} from './palaceRoofs.js'
 import {pitchRoof} from './palaceChaofang.js'
@@ -31,6 +32,7 @@ const blue=0x284878,jade=0x33715a,teal=0x246259,ink=0x272c27
 const pi=Math.PI,tau=pi*2,turn=pi/2
 const {sin,cos,ceil,round}=Math
 const axis=-.0076
+export {base,steps,front,range,rock,hill,courtPath,burner}
 export const ningGardenTrees=[
   [246.64,746.51,8.3,3.4],[253.11,746.67,6.6,2.9],[255.27,757.9,9.4,3.8],
   [258.14,766.98,12.73,5.87],[251.74,769.66,8.85,4.18],[269.62,764.34,8.65,3.01],
@@ -300,12 +302,45 @@ function stream(g){
     const t=k/5,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(i+2,p.length-1)]
     spline.push(b.map((v,j)=>v+.5*t*((c[j]-a[j])+t*((2*a[j]-5*v+4*c[j]-d[j])+t*(-a[j]+3*v-3*c[j]+d[j])))))
   }
-  for(const [r,h,c,m] of [[.223,.499,0xa69d85,'plain'],[.184,.501,0x4d4a3e,'plain'],[.146,.505,0x435b55,'liuli']]){
-    g.grid(m,spline.map(([x,n],j)=>{
+  // Cut a rounded opening right through the slab. The lip and channel
+  // wall follow the outline, with the water 72 mm below the rim.
+  const edge=(r)=>{
+    const strip=signs.map(s=>spline.map(([x,n],j)=>{
       const [u,v]=spline[Math.max(j-1,0)],[X,N]=spline[Math.min(j+1,spline.length-1)]
       const angle=Math.atan2(N-v,X-u)
-      return signs.map(s=>[[x+r*s*sin(angle),n-r*s*cos(angle),h],s,j/5])
-    }),c,G)
+      return [x+r*s*sin(angle),n-r*s*cos(angle)]
+    }))
+    const cap=(j,s)=>{
+      const [x,n]=spline[j],[a,b]=strip[s][j],first=Math.atan2(b-n,a-x)
+      return Array.from({length:9},(_,k)=>{
+        const t=first-(k+1)*pi/10
+        return [x+r*cos(t),n+r*sin(t)]
+      })
+    }
+    return [...strip[0],...cap(spline.length-1,0),...strip[1].slice().reverse(),...cap(0,1)]
+  }
+  const rim=edge(.171),inner=edge(.146),bed=edge(.134)
+  const frame=[[-5.707,-2.823],[5.707,-2.823],[5.707,2.823],[-5.707,2.823]]
+  const shape=(outer,holes,y,m,col)=>{
+    const ring=p=>p.map(v=>new Vector2(...v)),all=[outer,...holes].flat()
+    for(const tri of ShapeUtils.triangulateShape(ring(outer),holes.map(ring))){
+      const p=tri.map(i=>[...all[i],y])
+      g.face(m,p,col,G,p.map(([u,v])=>[u*.574,v*.63]))
+    }
+  }
+  shape(frame,[rim],.489,'slab',0xc9c6bc)
+  shape(bed,[],.417,'liuli',0x39483e)
+  for(let i=0;i<rim.length;i++){
+    const j=(i+1)%rim.length
+    for(const [a,b,z,h,c] of [[rim,inner,.489,.477,0x9f9682],[inner,bed,.477,.397,0x595645]]){
+      g.quad('plain',[[...a[i],z],[...a[j],z],[...b[j],h],[...b[i],h]],c,G)
+    }
+  }
+  for(let i=0;i<4;i++)g.band('base',[...frame[i],.364],[...frame[(i+1)%4],.364],.125,grey,G,4)
+  // Fine joints in the surrounding granite stop at the carved channel.
+  for(const k of signs)for(const u of [2.435,3.472,4.691]){
+    const x=k*u
+    g.quad('plain',[[x,-2.79,.491],[x+.008,-2.79,.491],[x+.008,2.79,.491],[x,2.79,.491]],0x7f7b70,G)
   }
   for(const k of signs){
     g.block('base',k*2.921,0,.474,.257,4.982,.616,pale,B,1.236)
@@ -360,7 +395,10 @@ function westGarden(shop,add){
   add(40629271,g=>range(g,14.09,8.231,3,{z:.913,H:4.541,open:true,cover:'roll',name:'古華軒'}))
   add(43525091,g=>{hill(g,0,0,3.17,3.22,2.31,.41);pavilion(g,4,2.054,2.327,2.731,jade)})
   add(43525092,g=>{
-    range(g,12.148,6.297,3,{z:.489,H:3.381,sides:1,open:true,cover:'roll',green:false})
+    const carved={...g,block:(m,x,n,z,w,...args)=>{
+      if(m!=='slab'||w<10)g.block(m,x,n,z,w,...args)
+    }}
+    range(carved,12.148,6.297,3,{z:.489,H:3.381,sides:1,open:true,cover:'roll',green:false})
     stream(g)
   },turn+axis)
   hill(shop,257.57,750.48,10.723,5.62,3.61,1.144)

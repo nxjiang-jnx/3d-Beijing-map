@@ -11,6 +11,9 @@ export const shejiBounds=[
   rect(-282,-167,-241,-143), // lawn in place of the old west range, 240
   rect(-334,-286,-312,-269),rect(-120,-286,-107,-269),
   rect(-244,-419,-191,-411),rect(-226,-412,-208,-402),
+  // 117 overlaps the shadow of the wall by the south gate. Both views
+  // show a continuous path on its south side and no separate roof.
+  rect(-241.26,-407.99,-237.08,-402.94),
   // Trace the eight arms of ways 687587940–943. Their vertex means lie
   // in the garden and are not representative of the narrow wall itself.
   // Neither the wooded garden nor the gates get filled by this mask.

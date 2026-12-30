@@ -249,7 +249,11 @@ function middle(s){
   s.block('stone',x,z+3.61,11.49,20.84,7.3,1.39,stone)
   trim(s,x,z+3.61,12.81,20.99,7.36)
   s.block('plain',x,z+7.41,11.62,15.14,.22,1.61,brown)
-  plaque(s,1,x,z+7.59,11.72,12.8,1.42)
+  plaque(s,1,x,z+7.59,11.67,9.31,1.51)
+  for(let i=-2;i<=2;i++)front.window(W*.5+i*3.74,1.21,1.02,2.97,3.98,teal,2)
+  s.block('plain',x,z+14.32,.231,12.76,10.22,0,0x456d59,ground)
+  s.extrude('granite',circle(x,z+19.92,3.48,32),.19,.71,stone,ground)
+  s.cap('plain',circle(x,z+19.92,2.91,32),.96,azure,'water')
   for(let i=0;i<7;i++)s.block('granite',x,z+6.98+i*.44,.19,21.9,.74,.165*(7-i),stone,ground)
   // Tennis court on the rear podium, aligned to the visible north block.
   backRooms(s,90.43,74.16,160.51,117.72,17.11,4)
@@ -359,6 +363,16 @@ function grand(s){
   front.face('plain',L/2,.16,.33,L-2,4.91,teal)
   s.block('anodized',x,158.62,5.45,16.38,.22,1.08,brown)
   plaque(s,2,x,158.77,5.55,11.97,.93)
+  s.cap('granite',rect(16.42,148.32,64.2,170.99),.208,0xc8baaa,ground)
+  for(const [a,b] of [[16.72,32.7],[56.77,67.5]]){
+    const u=(a+b)/2,w=b-a
+    s.block('stone',u,165.14,.21,w,1.29,.72,stone)
+    s.block('plain',u,165.14,.93,w,.86,2.81,0xa9402e)
+    s.block('stone',u,165.14,3.74,w,1.1,.26,ivory)
+    for(const d of [-1,1]){
+      s.face('ceramic',[[a,165.14,4.57],[b,165.14,4.57],[b,165.14+d*.96,3.93],[a,165.14+d*.96,3.93]],0xc58e33,roof)
+    }
+  }
   archway(s,x,165.14)
 }
 
@@ -400,6 +414,11 @@ function archway(s,x,z){
       }
     }
     cap(u,h,w+2.81,3.22)
+    for(let j=0;j<9;j++){
+      const a=u+w*(j/8-.5)
+      s.block('plain',a,z,h-.06,.24,2.71,.26,paint,roof)
+      s.block('plain',a,z,h-.31,.19,2.23,.25,red,roof)
+    }
     if(sign)cap(u+sign*2.61,h-2.46,4.3,2.43)
     else for(const dir of [-1,1])cap(u+dir*5.21,h-.67,3.78,3.88)
   }

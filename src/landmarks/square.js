@@ -432,21 +432,20 @@ export function buildSquare(ctx) {
     for(let i=0;i<=22;i++) tree(sign*7.15,-430+i*8.1,2.4+0.21*Math.sin(i))
     for(let i=0;i<6;i++)tree(sign*7,-94+7.7*i,2.38)
   }
-  for(const sign of both) {
-    const x=sign<0?-56:60.5
-    box(x,0,-104,9.6,4.6,130,red)
-    for(let i=0;i<24;i++) column(x-sign*4.99,0,-166+5.4*i,0.21,4.6,red)
-    roof(x,4.75,-104,131,12,2.55,ochre,true)
-    box(x,0,-104,14.3,6.1,30,red)
-    roof(x,6.35,-104,33,17.4,3.2,ochre,true)
-    const a=sign<0?-148.4:153.4
-    box(a,0,12,181,6,4.5,red,'wall')
-    box(a,6,12,181,0.54,5,ochre,'roof')
-    for(const [u,z,w] of [[95,31.5,95],[204,27,74]]) {
-      for(let i=0;i<9;i++) box(sign*u,0,z+6-i*1.5,w,0.67+i*0.57,1.51,red,'wall')
-      box(sign*u,5.22,z-6,w,0.46,1.6,stone,'wall')
-    }
+  // See southSquareSide and eastSquareSide for the individually mapped
+  // offices, stepped stands and garden entrances on the two sides.
+  // Their plaques use those same east/north coordinates in the palace
+  // frame. South-facing names on the two gates read from right to left.
+  const [gateX,gateZ]=ctx.xy(...origin),[palaceX,palaceZ]=ctx.xy(116.390987,39.91238)
+  function plaque(text,x,n,a,front,y,w,h,ink,base){
+    const turn=.0415-axis
+    const u=(palaceX-gateX)*c-(palaceZ-gateZ)*s+x*Math.cos(turn)-n*Math.sin(turn)
+    const z=(palaceX-gateX)*s+(palaceZ-gateZ)*c-x*Math.sin(turn)-n*Math.cos(turn)
+    inscription(text,u+front*Math.sin(turn+a),y,z+front*Math.cos(turn+a),w,h,turn+a,ink,base)
   }
+  plaque('宫化文民人动劳市京北',151.982,-577.174,-.003,2.606,5.84,4.917,.969,'#f3cd73','#252747')
+  plaque('保卫和平',-157.66,-493.627,-.017,.589,8.381,3.926,.68,'#a8743a','#decfaf')
+  plaque('子池南',494.133,-628.172,-.006,1.822,7.039,2.638,.738,'#e6e0d6','#a43a2f')
 
   // Outer Golden Water River, way 523763740. Two flank bridges are also
   // mapped as crossed footways 29241084 and 29241090.

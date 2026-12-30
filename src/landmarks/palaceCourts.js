@@ -193,10 +193,9 @@ export function threePlatforms(shop){
 // DPM 236465, photographs dc/1609 and dc/2536. The two instruments sit
 // inside the corner rails. Dimensions and offsets are scaled against the
 // balusters in the views from the southeast (Commons 32709553).
-function terraceInstruments({block,drum,quad,face},axis){
-  const n=329.44,z=8.15
+export function terraceInstruments({block,drum,quad,face},axis,n=329.44,z=8.15,offset=29.65){
   for(const side of signs){
-    const x=axis+29.65*side
+    const x=axis+offset*side
     const course=(base,w,h,mat='panel')=>block(mat,x,n,z+base,w,w,h,0xe1ddd4,'building')
     course(0,1.92,.12,'base')
     course(.12,1.75,.23)

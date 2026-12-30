@@ -2,6 +2,8 @@ import {frame} from './palaceCining.js'
 import {signs} from './palaceSurface.js'
 import {palaceRoof} from './palaceRoofs.js'
 import {balustrade} from './palaceCourts.js'
+import {pitchRoof} from './palaceChaofang.js'
+import {serviceRoom} from './westMoatSouth.js'
 
 // 太庙 · 北京市劳动人民文化宫. Ground outlines © OpenStreetMap contributors,
 // ODbL, gardens7/0_0. Palace coordinates east / north / height in metres.
@@ -210,6 +212,9 @@ function secondaryHalls(shop){
   for(const s of signs){
     balustrade(back,[s*10.136,-21.226,1.968],[s*17.58,-21.226,1.968])
     balustrade(back,[s*2.297,-21.226,1.968],[s*5.941,-21.226,1.968])
+    balustrade(back,[s*17.28,-21.226,1.968],[s*17.28,-13.18,1.968])
+    balustrade(back,[s*17.28,-13.18,1.968],[s*33.904,-13.18,1.968])
+    balustrade(back,[s*33.904,-13.18,1.968],[s*33.904,12.871,1.968])
   }
   for(const j of [-1,0,1])stairs(back,j*8.062,-21.206,.139,3.991,3.935,1.828,11,true,!j)
 }
@@ -481,7 +486,93 @@ function paving(shop){
   }
 }
 
+// The detached roof south of the red surface (#810, 625785863) is
+// categorised as glazed tile and glass. #824 (1359799714) has a lower,
+// nearly square outline. Visible glazing under the eaves is estimated.
+function smallRoom(g,w,d,eave,h,count,goldTile){
+  const dx=(w-.552)/count,v=d/2-.348
+  g.block('base',0,0,.059,w-.218,d-.387,.35,stone,B,1.374)
+  g.block('plain',0,0,.409,w-.36,d-.623,eave-.496,0x5c3631,B)
+  for(const s of signs){
+    for(let j=0;j<count;j++){
+      const x=(j+.5-count/2)*dx,door=count>1&&j===Math.floor(count/2)
+      const lo=door?.473:1.13
+      g.band('plain',[x-dx*.447,s*(v+.071),lo],[x+dx*.447,s*(v+.071),lo],eave-.39-lo,0x344948,B)
+      g.block('plain',x,s*(v+.115),eave-.917,dx-.132,.076,.069,0x76302a,B)
+      for(const k of [-1,0,1])g.block('plain',x+k*dx*.449,s*(v+.113),lo,.081,.082,eave-.359-lo,0x953831,B)
+      if(!door)g.block('plain',x,s*(v+.068),1.037,dx-.173,.192,.11,pale,B)
+    }
+    g.block('plain',0,s*(v+.074),eave-.393,w-.139,.171,.224,red,B)
+    g.band('plain',[s*(w/2-.166),-v+.171,1.086],[s*(w/2-.166),v-.171,1.086],
+      eave-1.438,0x31484a,B)
+  }
+  pitchRoof(g,w,d,eave,h,goldTile)
+}
+
+function eastApproach(shop){
+  const {block}=shop
+  // PalaceChaofang already supplies #813 and #801. Stop short of the
+  // western colonnade, including its low projecting steps. The red patch
+  // on both surveys (#811) has a rectangular edge and no visible ridge.
+  // https://www.douyin.com/video/7630641968661792763
+  // The lawn extends to the side of the gallery. Way 642595802 is
+  // grass-coloured too, including the return west of the red surface.
+  const lawn=frame(shop,32.73,-167.67,-.012)
+  lawn.block('grass',0,0,.058,38.56,82.69,0,0xedffeb,'green')
+  const walk=[[25.5,-126.19],[24.77,-179.81],[33.98,-179.89],[33.73,-207.5],
+    [15.32,-207.34],[15.47,-179.72],[24.77,-179.81]]
+  for(let j=1;j<walk.length;j++){
+    const [x,n]=walk[j-1],[u,v]=walk[j]
+    const f=frame(shop,(x+u)/2,(n+v)/2,Math.atan2(v-n,u-x))
+    f.block('grass',0,0,.063+.001*j,Math.hypot(u-x,v-n),2.1,0,0xfff7d9,P)
+  }
+  const pitch=frame(shop,43.94,-194.22,-.012)
+  pitch.block('plain',0,0,.061,16.31,28.51,.016,0x9f645d,G)
+  for(const s of signs){
+    pitch.block('plain',s*8.118,0,.077,.07,28.51,.014,0xc29285,G)
+    pitch.block('plain',0,s*14.216,.077,16.164,.07,.014,0xc29285,G)
+  }
+  // Freestanding display, no lettering. Its exact size is estimated.
+  const display=frame(shop,49.02,-154.64,-E-.012)
+  display.block('plain',0,0,.059,7.731,1.137,.262,0x9c2922,B)
+  display.block('plain',0,0,.321,7.094,.282,3.083,0xaa2a22,B)
+  for(const k of signs)display.block('plain',0,0,1.862+1.497*k,7.143,.342,.058,0xcb904e,B)
+  // #808 / 809: paved parking apron, open in both seasons.
+  block('court',42.108,-220.151,.068,18.821,21.312,0,0xaaa49b,G,1.248)
+  for(let j=0;j<7;j++)block('plain',35.034+2.586*j,-219.063,.086,.067,5.288,.012,0xe1dbca,P)
+  smallRoom(frame(shop,43.034,-212.667,-.013),12.23,4.252,3.077,5.01,5,true)
+  smallRoom(frame(shop,88.915,-122.286,-.023),2.913,2.782,2.498,3.188,1,false)
+  // #822 / 650009905 and #823. The small pale return is oblique to
+  // the longer north roof and stands short of the path on its east.
+  serviceRoom(shop,74.807,-134.075,20.961,5.196,-.004,3.061,0xb2ada6)
+  serviceRoom(shop,86.339,-146.397,7.022,4.045,E-.222,2.864,0xbdbbb3)
+  // #812 / 649543775 and #814 / 649543777 are heavily shaded. Keep
+  // low returns at the visible edges and the openings over the planted
+  // centres. The 14.4 and 16.2 m samples extend over crowns.
+  serviceRoom(shop,73.938,-169.04,14.087,4.42,-.011,3.254,0xaf9c86)
+  serviceRoom(shop,68.42,-176.987,10.678,3.342,E-.018,2.951,0xafa397)
+  serviceRoom(shop,73.539,-218.512,18.722,5.242,.002,3.135,0x9a958e)
+  serviceRoom(shop,80.326,-229,15.523,5.579,-E,3.138,0xa09b93)
+  serviceRoom(shop,65.84,-229.18,14.762,3.29,E,2.875,0xccc6bb)
+  for(const [x,n,w,d] of [[73.99,-174.427,15.417,16.627],[73.53,-226.405,19.789,21.472],
+    [75.7,-134.33,23.527,8.17]]){
+    block('court',x,n,.049,w,d,0,0xb7b0a6,G,1.47)
+  }
+  block('grass',74.567,-177.158,.078,8.129,8.773,0,0xf7f4ea,'green')
+  block('grass',71.829,-229.161,.076,6.714,11.48,0,0xf4f2ef,'green')
+  // No isolated ridge at #422, 423, 424 or 825 in either image.
+  // Preserve the footway and water edge. Only restore narrow canopy
+  // strips that were replaced by the raster footprints.
+  block('grass',243.986,-90.191,.049,15.279,13.909,0,0xf6f6ec,'green')
+}
+
 export const taimiaoTrees=[
+  [47.01,-170.87,12.451,4.633],[46.64,-177.58,10.331,3.77],
+  [73.92,-177.16,10.6,3.98],[71.74,-228.67,10.4,3.87],
+  [101.636,-79.267,9.772,3.692],[108.926,-82.473,10.694,4.178],
+  [239.49,-86.42,10.18,3.752],[247.422,-86.784,9.429,3.513],
+  [240.74,-93.412,9.624,3.774],[248.33,-94.184,10.114,3.914],
+  [307.61,-77.448,9.234,3.369],
   [163.62,-346.19,12.72,4.82],[171.07,-346.89,11.98,4.23],
   [253.02,-346.826,12.53,4.364],[260.91,-346.36,11.98,4.87],
   [146.19,-362.23,10.78,4.442],[178.01,-366.926,10.87,4.396],
@@ -497,6 +588,7 @@ export const taimiaoTrees=[
 ]
 
 export function buildTaimiao(shop){
+  eastApproach(shop)
   paving(shop)
   xiangdian(shop)
   secondaryHalls(shop)

@@ -14,6 +14,11 @@ import {nearPalace,palaceBounds,moatBounds,courtApproachBounds} from './landmark
 import {southMoatBounds} from './landmarks/westMoatSouthBounds.js'
 import {eastMoatBounds} from './landmarks/eastMoatBounds.js'
 import {eastSouthBounds} from './landmarks/eastMoatSouthBounds.js'
+import {eastNorthBounds} from './landmarks/eastMoatNorthBounds.js'
+import {beichiziNorthBounds} from './landmarks/beichiziNorthBounds.js'
+import {jingshanEastBounds} from './landmarks/jingshanEastBounds.js'
+import {eastSquareSideBounds} from './landmarks/eastSquareSideBounds.js'
+import {shejiSouthBounds} from './landmarks/shejiSouthBounds.js'
 import {shejiCourtsBounds} from './landmarks/shejiCourtsBounds.js'
 import {westGardenBounds} from './landmarks/shejiWestGardenBounds.js'
 import {nanStreetBounds} from './landmarks/nanStreetBounds.js'
@@ -45,6 +50,12 @@ import {wfWaldorfBounds} from './landmarks/wfWaldorfBounds.js'
 import {wfUnionBounds} from './landmarks/wfUnionBounds.js'
 import {wfOrientalBounds} from './landmarks/wfOrientalBounds.js'
 import {wfBeijingHotelBounds} from './landmarks/wfBeijingHotelBounds.js'
+import {wfDengshiBounds} from './landmarks/wfDengshiBounds.js'
+import {wfSouthBounds} from './landmarks/wfSouthBounds.js'
+import {wfGapBounds} from './landmarks/wfGapBounds.js'
+import {wfEastBounds} from './landmarks/wfEastBounds.js'
+import {wfSouthwestBounds} from './landmarks/wfSouthwestBounds.js'
+import {wfNorthwestBounds} from './landmarks/wfNorthwestBounds.js'
 import {olympicHallsBounds,cnccPlazaBounds} from './landmarks/olympicHallsBounds.js'
 import {buildPKU,pkuBounds} from './landmarks/pku.js'
 import {buildRUC,rucBounds} from './landmarks/ruc.js'
@@ -54,18 +65,24 @@ import {cityFile,readJSON} from './data.js'
 import {variantPreview} from './harness.js'
 import {buildNorth,northBounds} from './landmarks/north.js'
 import {interfaceFor, sites} from './ui.js'
+import {linkedSite} from './refine.js'
+import {reviewFootprints,hitFootprints} from './footprintMatch.js'
 import {streamLandmarks} from './streamLandmarks.js'
 
 const $=id=>document.getElementById(id)
 const palaceSites=[palaceBounds,...moatBounds,...southMoatBounds,...eastMoatBounds,...shejiBounds,
   ...shejiCourtsBounds,...westGardenBounds,...turretHouseBounds,...courtApproachBounds,...nanStreetBounds,
-  ...eastSouthBounds,...concertBounds,...taimiaoBounds]
+  ...eastSouthBounds,...eastNorthBounds,...beichiziNorthBounds,...jingshanEastBounds,
+  ...concertBounds,...taimiaoBounds,...shejiSouthBounds,...eastSquareSideBounds]
 const excluded=exclusions([...palaceSites,...[
   squareBounds,parkBounds,qianmenBounds,templeBounds,plantBounds,tvBounds,eastBounds,
   westBounds,skylineBounds,northBounds,miaoyingBounds,stationBounds,yongdingBounds,broadcastBounds,
   bnuBounds,buaaBounds,thuBounds,wangfujingBounds,apmBounds,apmStreetBounds,pkuBounds,rucBounds,imperialWestBounds,
   wfIn88Bounds,wfCentralBounds,wfWestBounds,wfMacaoBounds,wfWaldorfBounds,wfUnionBounds,
-  archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds
+  archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds,
+  wfEastBounds,
+  wfSouthwestBounds,
+  wfDengshiBounds,wfSouthBounds,wfGapBounds,wfNorthwestBounds
 ].flat()])
 const footways=exclusions([...apmWalkBounds,...wfWalkBounds])
 const excludePlanting=(x,z)=>footways(x,z)||excluded(x,z)
@@ -277,6 +294,7 @@ async function loadTile(i,j,key,tile){
   const data=await cityFile(manifest,key,false)
   if(tiles.get(key)!==tile)return
   blocks(tile,data,i,j,excluded,data.network,data.survey,excludePlanting,architecture)
+  tile.userData.reviewFaces=reviewFootprints(manifest.version,key,data,linkedSite)
   setMode(tile,mode)
   invalidate(true)
 }
@@ -549,7 +567,9 @@ canvas.addEventListener('pointerup',event=>{
     if(hit){
       const m=hit.object,idx=m.userData.ids?.[hit.faceIndex]
       const entry=Array.isArray(idx)?{way:idx}:m.parent.userData.entries?.[idx]
-      ui.select(entry,hit)
+      const review=!entry&&['building','roof','wall','ground','road'].includes(m.userData.kind)
+        ?hitFootprints(tiles,hit.point):[]
+      ui.select(entry,hit,review)
     }
   }
 })
@@ -626,6 +646,30 @@ async function init(){
     const module=await import('./landmarks/wfBeijingHotel.js')
     return module.buildWfBeijingHotel(ctx)
   }
+  async function buildWfDengshi(ctx){
+    const module=await import('./landmarks/wfDengshi.js')
+    return module.buildWfDengshi(ctx)
+  }
+  async function buildWfSouth(ctx){
+    const module=await import('./landmarks/wfSouth.js')
+    return module.buildWfSouth(ctx)
+  }
+  async function buildWfSouthwest(ctx){
+    const module=await import('./landmarks/wfSouthwest.js')
+    return module.buildWfSouthwest(ctx)
+  }
+  async function buildWfEast(ctx){
+    const module=await import('./landmarks/wfEast.js')
+    return module.buildWfEast(ctx)
+  }
+  async function buildWfGap(ctx){
+    const module=await import('./landmarks/wfGap.js')
+    return module.buildWfGap(ctx)
+  }
+  async function buildWfNorthwest(ctx){
+    const module=await import('./landmarks/wfNorthwest.js')
+    return module.buildWfNorthwest(ctx)
+  }
   async function buildConference(ctx){
     const module=await import('./landmarks/olympicHalls.js')
     return module.buildConference(ctx)
@@ -680,6 +724,12 @@ async function init(){
     [buildWfUnion,wfUnionBounds,58],
     [buildWfOriental,wfOrientalBounds,64],
     [buildWfBeijingHotel,wfBeijingHotelBounds,70],
+    [buildWfDengshi,wfDengshiBounds,42],
+    [buildWfSouth,wfSouthBounds,50],
+    [buildWfGap,wfGapBounds,26],
+    [buildWfEast,wfEastBounds,32],
+    [buildWfSouthwest,wfSouthwestBounds,20],
+    [buildWfNorthwest,wfNorthwestBounds,39],
     [buildScience,[olympicHallsBounds[0]],49],
     [buildConference,[olympicHallsBounds[1]],46],
     [buildPKU,pkuBounds,38],
@@ -696,6 +746,12 @@ async function init(){
       [buildWfUnion,'wfUnion'],
       [buildWfOriental,'oriental'],
       [buildWfBeijingHotel,'beijingHotel'],
+      [buildWfDengshi,'tianlun'],
+      [buildWfSouth,'wfSouth'],
+      [buildWfGap,'wfGap'],
+      [buildWfEast,'wfOldWards'],
+      [buildWfSouthwest,'wfRearMarket'],
+      [buildWfNorthwest,'wfCourts'],
       [buildScience,'cstmRoof'],[buildConference,'cnccMain'],
       [buildWangfujing,'wangfujing'],[buildDacheng,'dacheng'],[buildArchive,'archive'],
       [buildMiaoying,'miaoying'],[buildYongding,'yongding']]).get(build)

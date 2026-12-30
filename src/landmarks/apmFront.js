@@ -642,8 +642,30 @@ function childrens(k){
 // The single mapped outline includes the adjoining Dan Yao Building.
 // https://www.dcdyds.cn/images/0loupantu/1.jpg
 // http://inews.gtimg.com/newsapp_bt/0/12077164345/641
+// https://commons.wikimedia.org/wiki/File:帅府园胡同.JPG
+// https://commons.wikimedia.org/wiki/File:王府井亨得利.JPG
+// The last watch shop uses the historic street photos. The north
+// entrance and display cases are not a survey of the current leases.
 function danYao(k){
-  const {wall,podium,sign,glazing}=k
+  const {wall,podium,sign,glazing,block,panel,sprite}=k
+  // A square atlas cell only covers the central square of each panel.
+  // Separate edge UVs extend the background into the two margins.
+  function display(key,x,z,y,w,H,c){
+    const scale=Math.min(w,H),wide=w>=H
+    const a=(w-scale)/2,b=(H-scale)/2
+    wall(x+.034,z,y,w,H,.044,c)
+    sprite(key,panel(x,z,y+b,scale,scale),0xffffff,0,1)
+    for(const d of [-1,1]){
+      const u0=d<0?0:.976
+      if(wide){
+        const p=panel(x,z+d*(scale+a)/2,y,a,H)
+        sprite(key,p,0xffffff,u0,u0+.024)
+      }else{
+        const v=y+(d<0?0:b+scale)
+        for(let j=0;j<5;j++)wall(x-.043,z,v+.22+j*.23,w*.41,.058,.054,champagne)
+      }
+    }
+  }
   podium(210.4,295.86,9.03,23.8,0,0xc9c1b5)
   wall(1.85,253.13,8.91,85.46,.34,6.18,0xe4dccc)
   const w=(295.86-210.4)/10
@@ -655,7 +677,20 @@ function danYao(k){
     glazing(.98,a+.17,a+w-.17,.54,4.14,i%2?11:10,4)
     wall(.78,s,4.67,w,4.31,1.43,i===0?0x672829:0x373538)
     if(i<2)sign(i===0?'LI-NING':'ANTA',-.035,s,5.13,6.64,1.24)
-    else sign([4,7,2,5,6][i%5],.01,s,5.11,w-.6,3.28,0xedecee)
+    else if(i<7)display([4,7,2,5,6][i%5],.01,s,5.11,w-.6,3.28,0xedecee)
+    else{
+      wall(-.16,s,4.29,w-.3,1.26,.48,0x49302a)
+      sign('亨得利',-.43,s,4.35,4.66,1.13,0xfff0ca)
+      wall(-.09,s,5.62,w-.79,3.25,.39,0x605242)
+      // The watch dials are round on the mounted boards.
+      const offset=i===8?0:1.26*(i===7?-1:1)
+      wall(-.34,s,5.71,w-1.09,3.07,.048,i===8?0x8ba1b2:0x62413c)
+      sign(i===8?7:5,-.38,s+offset,5.72,3.11,3.04)
+      wall(-.29,s,9.94,5.34,1.59,.66,0x535658)
+      sign('亨得利',-.67,s,10.22,3.28,.91,0xf1e6d2)
+      wall(-.49,s,11.51,5.47,.17,.99,champagne)
+      for(const d of [-1,1])wall(-.84,a+w/2+d*(w/2-.67),1.97,.13,6.39,.18,0x534339)
+    }
     if(i===1){
       wall(-.13,s,6.62,w,2.32,.28,0xdcc9b2)
       sign('丹耀大厦',-.31,s,7.28,6.94,1.54,0x922b25)
@@ -663,15 +698,37 @@ function danYao(k){
     }
     wall(-.44,a,.14,.78,8.92,1.47,0xcbb89f,'stone')
     wall(-.45,a,.13,.82,1.78,1.56,0x383737,'granite')
-    if(!edge){
+    if(!edge&&i<7){
       wall(-.37,s,10.42,5.1,.81,.62,0xabb8b1,'glass')
       wall(-.77,a,9.07,1.49,6.66,.72,champagne)
-      sign([4,7,1,5,6][i%5],-1.16,a,9.12,1.43,6.54)
+      display([4,7,1,5,6][i%5],-1.21,a,9.12,1.43,6.54,[0x8e5236,0x41678a,0x7d3243,0x67403a,0x378070][i%5])
     }
   }
   for(let i=0;i<3;i++)wall(-1.81+i*.38,253.13,.15+i*.13,85.46,.136,.42,0x6f6c68,'granite')
   wall(1.11,253.13,.12,85.46,.42,4.66,0xb6aba0,'granite')
   wall(-.3,295.48,.11,.76,8.94,1.67,0xc9bba4,'stone')
+  // A narrow band of glass blocks turns the corner onto Shuaifuyuan
+  // Hutong. The projecting slab signs face walkers approaching from
+  // the west. Keep the vertical sign clear of the tower's first bay.
+  for(let j=0;j<4;j++){
+    const y=11.91+j*2.91
+    wall(-.79,295.01,y,1.44,2.67,.37,0xb3b8af,'glass')
+    for(let m=-2;m<=2;m++)wall(-1.01,295.01+m*.285,y,.033,2.67,.07,pearl)
+    for(let m=0;m<=9;m++)wall(-1.04,295.01,y+m*.286,1.43,.03,.04,pearl)
+  }
+  wall(-.91,292.84,9.91,1.36,5.86,.6,0x493128)
+  function vertical(t,x,z,y,w,H,c){
+    for(let i=0;i<3;i++){
+      const a=.5+(i-1)*54/252
+      sprite(t,panel(x,z,y-i*H,w,H),c,a-.107,a+.107)
+    }
+  }
+  vertical('亨得利',-1.24,292.84,13.83,1.04,1.69,pearl)
+  block('anodized',17.14,297.55,4.8,.56,3.31,6.39,0xbe8d39)
+  for(let i=0;i<2;i++)block('metal',17.13,296.39,5.27+4.94*i,.71,1.26,.12,brass)
+  block('lit',16.83,298.08,4.96,.09,1.96,6.04,0xd8ab5a)
+  vertical('全聚德',16.74,298.08,9.82,1.19,.96,0x992f24)
+  vertical('烤鸭店',16.74,298.08,6.94,1.19,.96,0x992f24)
 }
 
 export function buildApmFront(shop){

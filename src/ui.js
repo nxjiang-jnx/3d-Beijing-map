@@ -1,8 +1,50 @@
 import {evidence} from './references.js'
 import {geo,palette} from './geometry.js'
 import {refinement} from './refine.js'
+import {northViews} from './views/north.js'
+import {southViews} from './views/south.js'
+import {wangfujingViews} from './views/wangfujing.js'
 
 export const sites={
+  jingshanGate:['景山南门','西城区','景山前街',116.390518248,39.922071299,37.8164,-12.1844,-2.3794,5.25],
+  jingSouthSteps:['景山门石狮和门扇','西城区','景山前街',116.390441893,39.922032802,15.1262,49.4969,-2.88,2.68],
+  jingEastWing:['景山门东侧值房','西城区','景山公园',116.390874479,39.922129563,21.1388,-155.6698,1.4367,3.61],
+  jingWestWing:['景山门西侧值房','西城区','景山公园',116.390149239,39.922115387,24.3297,-154.467,3.4167,3.25],
+  jingSouthWall:['西侧山墙及树列','西城区','景山前街',116.389448058,39.922032753,38.6002,65.52,3.8176,3.3],
+  qiWang:['绮望楼','西城区','景山公园',116.390490597,39.922627481,36.7943,-12.4703,-9.4798,9.5],
+  qiWangUp:['绮望楼外廊与栏板','西城区','景山公园',116.390496969,39.922565758,15.6858,43.3124,-3.3258,7.38],
+  qiWangYard:['绮望楼与景山门','西城区','景山公园',116.390502817,39.922357451,124.4957,-45.7203,37.3909,4.27],
+  eastBridges:['东华门内三座石桥','东城区','东华门内',116.394212127,39.914447492,27.5782,-19.6811,38.9479,1.112],
+  eastBridgeRail:['中桥与石栏','东城区','东华门内',116.394215657,39.914457142,12.3951,-7.7924,4.1083,1.265],
+  ...northViews,...southViews,...wangfujingViews,
+  beichiSouth:['北池子南段','东城区','北池子大街',116.396232474,39.916432491,74.23,38.121,41.543,3.66],
+  beichiBank:['北池子临河院落','东城区','北池子大街',116.396099814,39.916745002,83.51,-122.918,28.45,3.62],
+  beichiLanes:['北池子夹道','东城区','北池子大街',116.396230325,39.917134434,73.927,42.19,48.471,3.72],
+  beichiCourt:['北池子方院','东城区','北池子大街',116.396189853,39.917633147,60.271,-124.146,49.737,3.633],
+  beichiStreet:['北池子沿街房屋','东城区','北池子大街',116.396539932,39.917436478,58.477,21.551,17.667,3.464],
+  beichiWest:['北池子北段西侧','东城区','北池子大街',116.396192932,39.918396831,93.728,-31.381,42.448,4.167],
+  yuyaoSteps:['御药房前廊与石阶','东城区','南三所东侧',116.394851472,39.916728586,12.8169,-9.9696,-1.3412,2.68],
+  yuyaoRear:['南侧两排附房','东城区','南三所东侧',116.394878751,39.916094629,21.2077,79.4236,25.5295,2.56],
+  eastThree:['东华门内三座门','东城区','东华门内',116.39420626,39.914678929,19.8816,1.0496,-3.4603,3.25],
+  eastScreen:['三座门北影壁','东城区','东华门内',116.394170728,39.915478958,21.2678,0.0031,-3.0187,2.99],
+  shangsiField:['上驷院西侧球场','东城区','上驷院',116.393270061,39.915207772,29.2685,129.1111,30.6481,1.48],
+  annalsStore:['东华门内黄瓦长库','东城区','东华门内',116.395061864,39.914448576,46.7663,-116.7226,15.8464,6.8],
+  annalsSouth:['长库南侧附房','东城区','东华门内',116.394924351,39.914102818,41.342,-47.4821,31.352,3.3],
+  neizuo:['内左门','东城区','乾清门东侧',116.391456294,39.917751852,11.2501,1.4661,-10.5095,3.867],
+  neizuoLane:['内左门夹道','东城区','乾清门东侧',116.391299234,39.91778898,15.2497,94.198,-2.2737,2.705],
+  neizuoRoof:['乾清门东侧附屋','东城区','乾清门东侧',116.391222689,39.917777915,44.1158,14.7169,42.0538,3.45],
+  screenEast:['乾清门东影壁','东城区','乾清门东侧',116.390992527,39.917759649,17.2915,-34.2561,-6.3751,3.82],
+  twinCanopy:['东夹道双棚','东城区','太和殿东侧',116.392250871,39.916359535,22.5697,6.9184,24.3341,2.9],
+  eastGardenWall:['东侧黄瓦院墙','东城区','文华殿西侧',116.392683254,39.914831964,18.5224,-30.9629,10.7976,2.96],
+  qiandong:['乾东五所','东城区','东六宫北侧',116.392244204,39.920325487,106.3062,-39.8959,45.6363,3],
+  jingshi:['敬事房','东城区','乾东五所',116.392258393,39.920431404,13.352,1.9404,-11.1413,4.48],
+  tianqiong:['天穹宝殿','东城区','乾东五所东侧',116.392968221,39.919962928,19.6636,0.5226,-8.2483,4.881],
+  tianqiongGate:['天穹门','东城区','乾东五所东侧',116.392967791,39.919769022,8.5149,-1.2584,-11.0568,3.485],
+  ningFarEast:['宁寿宫北部东排房','东城区','宁寿宫',116.39475953,39.920135494,85.4985,21.0768,36.6197,3],
+  ningFarWest:['宁寿宫北部西墙','东城区','宁寿宫花园',116.393658676,39.9203617,77.6466,-69.4841,38.1837,4],
+  southHomes:['南池子民居','东城区','南池子大街',116.39615356,39.909696772,83.2586,44.1381,25.6192,3],
+  eastCourtRow:['东朝房','东城区','午门南侧',116.391877269,39.910849042,95.5092,-26.1335,15.1742,4],
+  southMoatGrove:['筒子河南岸林带','东城区','太庙北侧',116.393920955,39.911590439,62.49,172.5954,19.6366,3],
   taimiaoHall:['太庙享殿','东城区','劳动人民文化宫',116.393598364,39.910191967,90.2956,2.3778,-4.6372,15.3],
   taimiaoFull:['太庙三殿与外院','东城区','劳动人民文化宫',116.393618784,39.910030368,231.6074,2.3778,34.4448,7],
   taimiaoGlaze:['太庙琉璃门','东城区','劳动人民文化宫',116.393669189,39.908770018,28.0179,2.3778,-2.0454,5],
@@ -19,11 +61,11 @@ export const sites={
   taiyiyuan:['太医院','东城区','宁寿宫南侧',116.394870815,39.916335139,13.3855,2.3778,-11.8556,4.85],
   yuyao:['御药房','东城区','宁寿宫南侧',116.394854337,39.916749257,10.4642,3.4795,-6.2544,3.1],
   yuyaoSouth:['御药房与太医院院落','东城区','宁寿宫南侧',116.394860625,39.916524107,90.3562,-29.0125,40.0995,2.8],
-  shangsi:['上驷院','东城区','东华门内',116.393538191,39.915497493,36.6072,49.925,-1.5653,4.2],
+  shangsi:['上驷院','东城区','东华门内',116.393531655,39.915492777,28.1555,-61.2486,-3.0172,4.035],
   shangsiLane:['上驷院南排房','东城区','东华门内',116.393676897,39.914900693,32.2696,132.516,16.9355,2.6],
   shangsiCourt:['东华门内东院','东城区','东华门内',116.394205008,39.915223155,167.6134,-34.0915,46.9576,3.5],
-  shangsiEast:['东华门内东排房','东城区','东华门内',116.394968865,39.915211523,39.4245,-85.582,4.0727,3.3],
-  shangsiStele:['上驷院西南碑亭','东城区','东华门内',116.393337159,39.914775352,12.9097,2.3778,-2.2197,3.1],
+  shangsiEast:['东华门内东排房','东城区','东华门内',116.39505283,39.915512661,18.3979,-69.7278,-3.2343,3.388],
+  shangsiStele:['上驷院西南碑亭','东城区','东华门内',116.393337875,39.914775105,14.965,18.5,-9.07,4.998],
   leshouTang:['乐寿堂','东城区','宁寿宫',116.394057291,39.919859746,30.0857,2.1072,-9.7596,7.75],
   fuwang:['符望阁','东城区','宁寿宫花园',116.393632202,39.920333812,24.1053,2.0363,12.9695,7.91],
   suiChu:['遂初堂','东城区','宁寿宫花园',116.39358855,39.919773547,22.0114,2.6382,-1.8224,3.1],
@@ -602,7 +644,7 @@ export function interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossing
     '<p>正射视图可对照北京三号 2025 年 6 月与 12 月影像，近景 0.5 米。开启「建筑轮廓」可检查地面基底和内院，不含地标替换细部。高楼屋顶在影像中会偏离楼脚。语义视图按三维对象类别着色，树冠来自夏季影像颜色筛选。</p>')+
     '<p>坐标采用 WGS84。建筑、路网及水系来自 <a href="https://overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> 和 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>。部分高度使用 <a href="https://doi.org/10.5281/zenodo.7923866" target="_blank" rel="noopener">CNBH-10m</a> 估计，部分高楼参照 <a href="https://www.skyscrapercenter.com/city/beijing" target="_blank" rel="noopener">The Skyscraper Center</a>。仅供可视化。</p>'+
     '<p>实拍与素材来源　<a href="./data/palace/credits.json" target="_blank">故宫</a>　<a href="./data/gate/credits.txt" target="_blank">天安门</a>　<a href="./data/vegetation/sources.json" target="_blank">树木</a>　<a href="./data/patina/credits.json" target="_blank">端门</a>　<a href="./data/east/sources.json" target="_blank">楼顶字</a>　<a href="https://polyhaven.com" target="_blank">Poly Haven</a></p>')
-  function select(entry,hit){
+  function select(entry,hit,review=[]){
     const panel=$('selection')
     const [lon,lat]=geo(hit.point.x,hit.point.z)
     const score=entry?.overlap>0?row('OSM 轮廓交并比',Math.round(entry.overlap*100)+'%'):''
@@ -617,20 +659,49 @@ export function interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossing
     while(owner&&!owner.userData.landmark)owner=owner.parent
     const part=['roof','wall','building'].includes(hit.object.userData.kind)
     const info=owner?.userData.landmark
-    panel.querySelector('b').textContent=entry?.way?.[7]||entry?.name||info?.label||hit.object.name.split(' · ')[0]||categories[hit.object.userData.kind]||'地标构件'
-    if(part){
+    const face=review.length===1?review[0]:null
+    const ambiguous=review.length>1
+    const site=face?.site||(!review.length&&part?info?.site:null)
+    panel.querySelector('b').textContent=entry?.way?.[7]||entry?.name||
+      (ambiguous?'多个轮廓重合':face?.name||face?.note?.label||sites[site]?.[0])||
+      info?.label||hit.object.name.split(' · ')[0]||categories[hit.object.userData.kind]||'地标构件'
+    if(part||review.length){
       const status=document.createElement('p')
       status.textContent=entry?.sourceKey?'底库建筑 · '+(entry.facade||'立面推算')+' · 未逐栋核验':
-        info?.site?'专门建模 · 含推算细节':info?'地标区构件 · 细节待核':'建筑构件 · 关联待核'
+        ambiguous?'落点位于多个原始轮廓内，归属待核。':
+        face?.note?'现场依据待补 · 未签收':
+        face?.site?'落点轮廓已关联模型 · 细节含推算 · 未签收':
+        info?.site?'地标区构件 · 单栋归属待核':info?'地标区构件 · 细节待核':'建筑构件 · 关联待核'
       panel.append(status)
-      if(info?.site&&sites[info.site]){
+      if(face?.note){
+        const text=document.createElement('p')
+        text.textContent=face.note.description
+        panel.append(text)
+      }
+      for(const record of review){
+        const key=document.createElement('p')
+        key.className='source-face'
+        key.textContent='原始轮廓　'+record.key
+        if(Number.isSafeInteger(record.oid)&&record.oid>0){
+          const a=document.createElement('a')
+          a.href='https://www.openstreetmap.org/way/'+record.oid
+          a.target='_blank'
+          a.rel='noopener noreferrer'
+          a.textContent='OSM '+record.oid+' ↗'
+          key.append(document.createElement('br'),a)
+        }
+        panel.append(key)
+      }
+      if(site&&sites[site]){
         const a=document.createElement('a')
-        a.href='?view='+info.site
-        a.textContent='查看'+sites[info.site][0]+'及核验依据'
+        a.href='?view='+site
+        a.className='source-view'
+        a.textContent=(face?'关联机位':'区域机位')+' · '+sites[site][0]+'与依据'
         a.onclick=event=>{
+          if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
           event.preventDefault()
           close()
-          go(info.site)
+          go(site)
           $('evidence').click()
         }
         panel.append(a)
@@ -647,6 +718,7 @@ export function interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossing
       panel.append(key)
     }
     panel.hidden=false
+    panel.scrollTop=0
   }
   refinement({go,locate,toggle,close,manifest,sites,sources,rings})
   return {map,locate,activate,close,select,stats}

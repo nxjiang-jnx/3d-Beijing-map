@@ -191,7 +191,28 @@ function returns(shop){
   run([east(111.5),111.5],[east(184),184],10,'lane',[6,7])
   run([east(184),184],[east(210.4),210.4],4,'service',[2])
   run([east(210.4),210.4],[59.93,295.95],12,'service',[1,9],[5,6,7],south)
-  run([59.93,295.95],[0,295.86],8,'retail',[2,5],[],south)
+  // #222 has its own entrance. #227 ends in glass blocks, perforated
+  // stone and narrow lights rather than a continuation of these eight bays.
+  run([59.93,295.95],[16.45,295.89],6,'retail',[1,4],[],south)
+  const f=side(shop,[0,295.86],[16.45,295.89])
+  const {box,pane}=f
+  box('stone',8.22,-.04,.15,16.45,.31,23.65,0xc7beb0)
+  box('granite',8.22,-.28,.14,16.45,.23,.48,0x484644)
+  for(let j=0;j<3;j++){
+    const u=2.44+j*3.37
+    pane('glass',u,-.23,13.56,3.03,9.31,0xc3d6d5)
+    for(let k=-3;k<=3;k++)pane('metal',u+k*.43,-.26,13.56,.034,9.31,silver)
+  }
+  for(let j=0;j<=21;j++)pane('metal',5.8,-.29,13.55+j*.441,9.81,.051,silver)
+  for(let j=0;j<4;j++){
+    const h=3.2+j*5.06
+    for(const u of [12.38,14.8]){
+      pane('darkGlass',u,-.23,h,1.19,2.11,0xb3c7c0)
+      box('metal',u,-.38,h-.13,1.41,.32,.14,silver)
+    }
+  }
+  for(const h of [8.93,13.32,22.99,23.67])box('stone',8.22,-.23,h,16.51,.39,.23,light)
+  for(const u of [2.42,5.8,9.16])pane('louver',u,-.24,3.25,2.9,1.07,0x756b61)
 }
 
 
@@ -328,8 +349,9 @@ function towers(shop){
 }
 
 
-// The southern annex has an independent roof. Leave the west-facing
-// recess of way 258088926 open above the five-floor frontage.
+// The southern annex has an independent roof. #225 (way 258088926)
+// retains the west-facing recess above the common deck. The southeast
+// roof and its pyramidal light follow #222 (way 258088876).
 function southWing(shop){
   const recess=[[13.85,210.17],[56.86,210.4],[57.01,263.23],[13.69,263.3],
     [13.62,247.09],[36.63,247.15],[36.72,226.34],[13.81,226.28]]

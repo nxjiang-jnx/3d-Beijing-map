@@ -23,6 +23,8 @@ const B='building',W='wall',R='roof',pi=Math.PI
 const white=0xeee6d4,stone=0xc0b8aa,red=0x94291f,wood=0x58221b
 const gold=0xe3ae4e,teal=0x205346,jade=0x20653f,clay=0xb47229
 
+export {survey,rooms,panel,crown,wall,flower,gateway}
+
 // The measured runs deviate slightly both from the palace axes and from
 // each other. Project onto the long edge closest to the specified bearing.
 function survey(shop,q,bearing){
@@ -237,7 +239,7 @@ function gateway(g,w,d,h,r,style,open=true){
   const e=h-.227*d-.49,head=e-(plain?.716:1.074)
   const z=shou?.562:plain?.317:.413
   const plinth=shou?1.276:plain?.943:1.017
-  const wing=w/2-r-.176
+  const wing=w/2-r
   for(const k of signs){
     const x=k*(r+wing/2)
     block('base',x,0,.082,wing,depth+.04,plinth-.186,stone,W,1.31)
@@ -246,7 +248,7 @@ function gateway(g,w,d,h,r,style,open=true){
     if(!plain){
       block('panel',x,0,plinth-.432,wing+.085,depth+.136,.204,white,W)
       block('plain',x,0,plinth-.227,wing+.048,depth+.106,.081,0xb7a586,W)
-      panel(g,x,-depth/2-.009,plinth,wing,head-plinth)
+      panel(g,x,-depth/2-.009,plinth,wing-.124,head-plinth)
     }
     const steps=shou?3:plain?1:2
     for(let j=0;j<steps;j++){
@@ -255,7 +257,7 @@ function gateway(g,w,d,h,r,style,open=true){
     }
   }
   threshold(g,r,depth,head,z,open)
-  block('plain',0,0,head,w-.271,depth+.034,e-head-.09,teal,B)
+  block('plain',0,0,head,w,depth+.034,e-head-.09,teal,B)
   for(const k of signs){
     const n=k*(depth/2+.041)
     block(plain?'plain':'tie',0,n,head,w-.271,.173,plain?.349:.42,plain?jade:0xfce6b2,B,2.706)
@@ -375,11 +377,11 @@ function westScreen(shop,q){
   for(const [z,width,h,mat,tint] of [[.606,2.17,.19,'slab',gold],[.796,1.99,.489,'panel',clay],
     [1.285,2.141,.196,'ridge',0xffdeab],[1.481,2.189,.131,'plain',gold]])
     block(mat,0,0,z,w-.082,width,h,tint,W,1.104)
-  block('plaster',0,0,1.612,w-.294,1.747,4.519,0xe9b7ab,W)
-  panel(g,0,-.889,1.603,w-.254,4.533,true)
-  block('tie',0,0,6.131,w-.218,1.93,.437,0xe1c694,W,2.97)
-  block('dougong',0,0,6.568,w-.163,2.104,.438,0xe2caac,W,.717)
-  crown(g,w+.273,2.987,7.083,.638)
+  block('plaster',0,0,1.612,w-.294,1.747,4.146,0xe9b7ab,W)
+  panel(g,0,-.889,1.603,w-.254,4.16,true)
+  block('tie',0,0,5.758,w-.218,1.93,.437,0xe1c694,W,2.97)
+  block('dougong',0,0,6.195,w-.163,2.104,.438,0xe2caac,W,.717)
+  crown(g,w+.273,2.987,6.71,.638)
 }
 
 function shouLane(shop,ways,draw){
@@ -513,7 +515,7 @@ export function buildInnerLanes(shop,ways){
   // screen. Use the mapped orientation and 5 m height. Colour and
   // openings on the access side are uncertain.
   for(const id of [638959718,638959719,228767332])
-    draw(id,id===228767332?-pi/2:pi,(g,w,d)=>rooms(g,w,d,id===228767332?1:3,3.682,.786,false,true))
+    draw(id,id===228767332?-pi/2:pi,(g,w,d)=>rooms(g,w,d,id===228767332?1:3,3.43,.786,false,true))
   for(const id of [43534192,43534194,43534196,43534212,43534231]){
     const p=ways.get(id)?.p
     if(!p)continue

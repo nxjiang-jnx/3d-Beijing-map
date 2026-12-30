@@ -19,7 +19,7 @@ const clay=0x78675a,tile=0x476454,ridge=0x758672,green=0x63794c
 const circle=(x,z,r,n=48)=>Array.from({length:n},(_,i)=>[x+r*cos(2*PI*i/n),z+r*sin(2*PI*i/n)])
 const rect=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]]
 const pairs=(ring,fn)=>ring.forEach((a,i)=>fn(a,ring[(i+1)%ring.length],i))
-function line(shop,[x,z],[X,Z],sign=1){
+export function line(shop,[x,z],[X,Z],sign=1){
   const l=hypot(X-x,Z-z),a=(X-x)/l,b=(Z-z)/l
   const p=(u,t,h)=>[x+u*a+t*b*sign,z+u*b-t*a*sign,h]
   const box=(m,u,t,h,w,d,y,c,k=wall)=>shop.block(m,...p(u,t,h),w,d,y,c,k,atan2(b,a))
@@ -32,7 +32,7 @@ function line(shop,[x,z],[X,Z],sign=1){
   }
   return {l,p,box,pane,signboard}
 }
-const winding=ring=>Math.sign(ring.reduce((v,[x,z],i)=>{
+export const winding=ring=>Math.sign(ring.reduce((v,[x,z],i)=>{
   const [X,Z]=ring[(i+1)%ring.length];return v+x*Z-X*z
 },0))
 function names(shop){
@@ -77,7 +77,7 @@ function entry(edge,id,s,w,d,H=4.2){
   if(id!==null)signboard(id,s,d+.26,H-.08,Math.min(12,w),1.34)
   for(let i=0;i<3;i++)box('granite',s,2.2+i*.12,.07+.08*i,w+2.1-i*.28,4.1-i*.43,.08,ash,ground)
 }
-function equipment(shop,x,z,h,n,angle=0){
+export function equipment(shop,x,z,h,n,angle=0){
   const a=cos(angle),b=sin(angle)
   shop.block('louver',x,z,h,n*3.2,2.81,1.29,metal,roof,angle)
   for(let i=0;i<n;i++){
@@ -264,11 +264,11 @@ function westCampus(shop){
 // The historic ranges south of the east-west lane have masonry piers,
 // narrow grouped lights and low green hip roofs. Ridge placement follows
 // Beijing-3 and the Old Building directory on the hospital website.
-function masonry(shop,id,h,floors){
-  const ring=plan[id],dir=winding(ring)
+export function masonry(shop,id,h,floors,ring=plan[id],courts=[]){
+  const dir=winding(ring)
   const museum=id===296,newer=id===223||id===112
-  shop.extrude('stone',ring,.07,h-.13,museum?0x81756b:newer?0x9f9888:0x867e71)
-  shop.cap('ceramic',ring,h,id===223?0x60745a:tile)
+  shop.extrude('stone',ring,.07,h-.13,museum?0x81756b:newer?0x9f9888:0x867e71,wall,courts)
+  shop.cap('ceramic',ring,h,id===223?0x60745a:tile,roof,courts)
   pairs(ring,(a,b,i)=>{
     const e=line(shop,a,b,dir),{l,box,pane}=e
     if(l<2)return
@@ -298,7 +298,8 @@ function masonry(shop,id,h,floors){
   })
 }
 
-function hipped(shop,x,z,h,w,d,rise,a){
+const greenTiles=[0x4c6c59,0x526e5e,0x476756,0x547363]
+export function hipped(shop,x,z,h,w,d,rise,a,tiles=greenTiles){
   // A hip has a finite ridge, with the eaves turning up close to
   // the corners. Coordinates here follow the long axis of each wing.
   const C=cos(a),S=sin(a),half=(w-d*.89)/2
@@ -319,7 +320,7 @@ function hipped(shop,x,z,h,w,d,rise,a){
         const t=q*.2,r=t+.2
         const pts=[p(u,t),p(v,t),p(v,r)]
         if(long||q<4)pts.push(p(u,r))
-        shop.face('ceramic',pts,[0x4c6c59,0x526e5e,0x476756,0x547363][j%4],roof)
+        shop.face('ceramic',pts,tiles[j%tiles.length],roof)
         if(long||q<4)shop.quad('ceramic',[p(u,t,.056),p(u+.16/n,t,.056),p(u+.16/n,r,.056),p(u,r,.056)],ridge,roof)
       }
     }
@@ -355,7 +356,7 @@ function oldCampus(shop){
   masonry(shop,113,14.5,3)
   hipped(shop,225.09,263.52,14.5,51.89,17.88,4.62,PI/2+.046)
   hipped(shop,223.7,279.91,14.52,25.73,16.22,3.15,.046)
-  const center=[222.33,297.17]
+  const center=[222.33,302.83]
   shop.extrude('granite',circle(...center,11.21),.11,.18,sill,ground)
   shop.cap('paver',circle(...center,10.76),.3,0xc8b7a3,ground)
   for(let i=0;i<8;i++){
