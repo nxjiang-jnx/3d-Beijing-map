@@ -1,3 +1,4 @@
+import {mountLandmarkNav} from './landmarkNav.js'
 import {evidence} from './references.js'
 import {geo,palette} from './geometry.js'
 import {refinement} from './refine.js'
@@ -625,50 +626,15 @@ export function interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossing
     close()
     switchMode(el.dataset.mode)
   }
-  const campuses=new Set(['bnu','buaa','thu','thuHall','pku','pkuGate','ruc'])
-  const sorted=[...ids.filter(id=>!campuses.has(id)),...ids.filter(id=>campuses.has(id))]
-  const normalize=s=>s.normalize('NFKC').toLowerCase().replaceAll('環','环').replace(/[\s·・-]/g,'')
-  const matches=[]
-  sorted.forEach((id,i)=>{
-    if(campuses.has(id)&&!campuses.has(sorted[i-1])){
-      const h=document.createElement('h2')
-      h.textContent='北京高校'
-      $('sites').append(h)
-    }
-    const btn=document.createElement('button')
-    btn.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+sites[id][0]
-    btn.dataset.site=id
-    btn.onclick=()=>{close();go(id)}
-    $('sites').append(btn)
-    matches.push([btn,normalize([...sites[id].slice(0,3),id,campuses.has(id)?'北京高校':''].join(' '))])
-  })
-  const field=$('findSite')
-  function filterSites(){
-    const words=field.value.trim().split(/\s+/).map(normalize)
-    let n=0,colleges=false
-    for(const [btn,content] of matches){
-      btn.hidden=!words.every(w=>content.includes(w))
-      if(btn.hidden)continue
-      n++
-      if(campuses.has(btn.dataset.site))colleges=true
-    }
-    $('sites').querySelector('h2').hidden=!colleges
-    $('siteCount').textContent=n?n+' 个机位':'未找到'
-    $('sites').scrollTop=0
-  }
-  field.oninput=filterSites
-  field.onkeydown=e=>{
-    if(e.key==='Enter'&&!e.isComposing)matches.find(([btn])=>!btn.hidden)?.[0].click()
-  }
-  filterSites()
+  const activateSite=mountLandmarkNav($,sites,id=>{close();go(id)})
   function activate(id){
     $('details').hidden=true
-    for(const b of $('sites').children)b.classList.toggle('active',b.dataset.site===id)
+    activateSite(id)
   }
   $('browse').onclick=()=>{
     toggle('catalog')
     if(!$('catalog').hidden){
-      if(!matchMedia('(pointer: coarse)').matches)field.focus({preventScroll:true})
+      if(!matchMedia('(pointer: coarse)').matches)$('findSite').focus({preventScroll:true})
       $('sites').querySelector('.active:not([hidden])')?.scrollIntoView({block:'nearest'})
     }
   }
@@ -683,7 +649,12 @@ export function interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossing
     $(id).onclick=()=>orient(orbit.getPolarAngle(),orbit.getAzimuthalAngle(),orbit.getDistance()*factor)
   }
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape')close()
+    if(e.isComposing||e.keyCode===229)return
+    if(e.key==='Escape'){
+      if(!$('catalog').hidden)$('browse').focus()
+      close()
+    }
+    if(!$('catalog').hidden)return
     if(e.target.matches('input,select,textarea'))return
     if(e.key==='ArrowRight')cycle(1)
     if(e.key==='ArrowLeft')cycle(-1)

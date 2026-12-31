@@ -55,7 +55,14 @@ footer{position:fixed;bottom:14px;left:var(--gap);right:var(--gap);font:11px sys
 #siteCount{font-size:12px;color:#53645c;font-variant-numeric:tabular-nums}
 #catalog{display:flex;flex-direction:column;overflow:hidden;width:360px}
 #sites{overflow:auto;overscroll-behavior:contain;min-height:44px}
-#sites button{overflow-wrap:anywhere}
+#sites button{overflow-wrap:anywhere;min-height:44px}
+#sites button:focus-visible{outline-offset:-3px}
+#sites [data-area]{justify-content:space-between}
+#sites [data-area] small{white-space:nowrap}
+.siteNav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;min-height:32px;color:var(--ink);font-size:13px}
+.siteNav button{min-height:44px;padding:0 8px;border-radius:7px;color:#346353}
+.siteNav button:disabled{opacity:.45;cursor:default}
+@media(pointer:coarse){.siteSearch input{font-size:16px}}
 .blockReport{font-size:12px;background:#f5ecda;padding:9px;border-radius:7px;margin-top:9px}
 .blockReport summary{cursor:pointer;line-height:1.5;color:#6d4c22;font-weight:600}
 #sites h2{grid-column:1/-1;font-size:14px;letter-spacing:.1em;margin:10px 0 0;padding:14px 8px 6px;border-top:1px solid #0002}
@@ -129,6 +136,11 @@ body:has(#selection:not([hidden])) #legend{display:none}
   #loading{bottom:calc(50% - 130px)}#catalog,#map{bottom:102px;max-height:calc(100% - 240px)}
   aside{top:47%}.tools button{width:37px;height:38px}#north{width:41px;height:41px}
   .coords{font-size:10px;gap:8px;letter-spacing:0}#evidence{font-size:11px;padding:4px 6px}h1{font-size:min(7.2vw,30px);letter-spacing:1px}#north b{left:16px}
+}
+@media(max-height:560px){
+  body #catalog{bottom:8px;max-height:calc(100dvh - 16px);padding:10px;overflow:auto}
+  #catalog .catalog-title{margin-bottom:4px}
+  #catalog .siteSearch{margin:4px 0}
 }
 @media(max-width:335px){#rail i{display:none}}
 .harness{margin:8px 0 10px;border-radius:8px;background:#edf0e8;color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
