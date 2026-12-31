@@ -24,6 +24,9 @@ export const eastMeiHouBounds=[
   rect(1196.185,1765.576,31.277,100.819),
   // 什锦花园胡同北排
   rect(1245.706,1696.166,82.337,39.919),
+  // Keep city planting off the painted courts on either side of the path.
+  rect(1254.257,1661.417,47.845,29.914),
+  rect(1299.453,1666.627,48.746,50.586),
   // 南剪子巷南段
   rect(1231.288,1751.521,100.358,116.546),
   // 南吉祥胡同西院

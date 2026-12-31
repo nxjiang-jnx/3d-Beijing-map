@@ -1,7 +1,9 @@
 import {evidence} from './references.js'
 import {geo,palette} from './geometry.js'
 import {refinement} from './refine.js'
-import {exteriorReview} from './faceReview.js'
+// Before/after captures pair these cameras with older model snapshots.
+// Their field-note modules predate individual exterior review records.
+import * as faceReviews from './faceReview.js'
 import {northViews} from './views/north.js'
 import {southViews} from './views/south.js'
 import {wangfujingViews} from './views/wangfujing.js'
@@ -791,7 +793,7 @@ export function interfaceFor({go,switchMode,orbit,orient,manifest,rings,crossing
     const part=['roof','wall','building'].includes(hit.object.userData.kind)
     const info=owner?.userData.landmark
     const face=review.length===1?review[0]:null
-    const exterior=face&&part&&!entry?.sourceKey&&exteriorReview(face.key,face.site,face.oid)
+    const exterior=face&&part&&!entry?.sourceKey&&faceReviews.exteriorReview?.(face.key,face.site,face.oid)
     const ambiguous=review.length>1
     const site=face?.site||(!review.length&&part?info?.site:null)
     panel.querySelector('b').textContent=entry?.way?.[7]||entry?.name||

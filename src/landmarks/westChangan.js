@@ -6,6 +6,9 @@ import {folded} from './westStageRooms.js'
 import {telegraph,postGate} from './westChanganBell.js'
 import {offices} from './westChanganOffices.js'
 import {fuyou} from './westChanganFuyou.js'
+import {northCourts} from './westChanganCourts.js'
+import {hospitalDistrict} from './westChanganNorth.js'
+import {campus} from './westChanganCampus.js'
 
 export async function buildWestChangan(ctx){
   const [ox,oz]=ctx.xy(116.390987,39.91238)
@@ -18,5 +21,8 @@ export async function buildWestChangan(ctx){
   postGate(shop)
   offices(shop,buildings.filter(([,x,n])=>n< -269),rings)
   fuyou(shop,buildings.filter(([,x,n])=>n>=-269),rings)
+  northCourts(shop)
+  hospitalDistrict(shop)
+  campus(shop)
   await shop.finish()
 }

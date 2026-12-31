@@ -258,7 +258,11 @@ export function postGate(shop){
   for(let i=0;i<3;i++)g.block('plain',0,-4.053,12.316+i*.356,1.314,.389,.201,0xdfdac6,B)
   g.drum('plain',0,0,14.261,.086,.061,6.429,iron,R,9)
   pennant(g,0,0,20.491,1.962,1.257,.653)
-  g.block('court',0,-7.731,.126,19.982,16.452,.039,0x9c9995,'ground',1.859)
+  // Street kerbs reach 0.16 m. Continue one paving surface across
+  // the full opening, with a ramp down to road level on the south.
+  g.block('court',0,-7.528,.124,20.182,16.489,.128,0xaca8a0,'ground',1.859)
+  g.quad('court',[[-10.091,-17.382,.082],[10.091,-17.382,.082],
+    [10.091,-15.7725,.252],[-10.091,-15.7725,.252]],0xaca8a0,'ground',10.858,.872)
   // Both overhead images show the rectangular rear roof of 101
   // projecting north of the lintel. Keep the covered passage open.
   g.block('slab',-.389,10.148,7.592,22.311,14.267,.794,0xc7bfad,B,2.134)

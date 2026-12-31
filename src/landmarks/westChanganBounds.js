@@ -1,4 +1,7 @@
-// © OpenStreetMap contributors, ODbL. gardens7, tile -2_0.
+import {courtSurvey} from './westChanganCourtsSurvey.js'
+import {northSurvey} from './westChanganNorthSurvey.js'
+import {campusSurvey} from './westChanganCampusSurvey.js'
+// © OpenStreetMap contributors, ODbL. gardens7, tiles -2_0 and -2_-1.
 // Footprints in metres in the city-axis frame. Only used to replace
 // the corresponding source geometry. Open courtyards remain unroofed.
 export const outlines=[
@@ -334,7 +337,8 @@ export const outlines=[
 ]
 const c=Math.cos(.0415),s=Math.sin(.0415)
 const geo=([x,n])=>[116.390987+(c*x-s*n)/85500,39.91238+(s*x+c*n)/111034]
-export const westChanganBounds=outlines.map(([,p])=>p.map(geo))
+export const westChanganBounds=[...outlines.map(([,p])=>p.map(geo)),...courtSurvey.map(row=>row[8].map(geo)),
+  ...northSurvey.map(row=>row[8].map(geo)),...campusSurvey.map(row=>row[8].map(geo))]
 export const westChanganGardenBounds=[
   [[-1502,-610],[-1482,-611],[-1482,-639],[-1502,-638]],
   [[-1589,-734],[-1564,-735],[-1565,-700],[-1590,-699]],

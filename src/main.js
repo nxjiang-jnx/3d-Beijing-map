@@ -77,6 +77,8 @@ import {wfWestBounds,wfWalkBounds} from './landmarks/wfWestBounds.js'
 import {wfMacaoBounds} from './landmarks/wfMacaoBounds.js'
 import {wfWaldorfBounds} from './landmarks/wfWaldorfBounds.js'
 import {wfUnionBounds} from './landmarks/wfUnionBounds.js'
+import {wfDongdanBounds} from './landmarks/wfDongdanBounds.js'
+import {wfJinbaoBounds} from './landmarks/wfJinbaoBounds.js'
 import {wfOrientalBounds} from './landmarks/wfOrientalBounds.js'
 import {wfBeijingHotelBounds} from './landmarks/wfBeijingHotelBounds.js'
 import {wfDengshiBounds} from './landmarks/wfDengshiBounds.js'
@@ -136,6 +138,7 @@ const coverStreets=exclusions([...palaceSites,...[
   westBounds,skylineBounds,northBounds,miaoyingBounds,stationBounds,yongdingBounds,broadcastBounds,
   bnuBounds,buaaBounds,thuBounds,wangfujingBounds,apmBounds,apmStreetBounds,pkuBounds,rucBounds,imperialWestBounds,
   wfIn88Bounds,wfCentralBounds,wfWestBounds,wfMacaoBounds,wfWaldorfBounds,wfUnionBounds,
+  wfDongdanBounds,wfJinbaoBounds,
   archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds,
   wfDamoBounds,
   wfCaochangBounds,
@@ -869,6 +872,14 @@ async function init(){
     const module=await import('./landmarks/wfUnion.js')
     return module.buildWfUnion(ctx)
   }
+  async function buildWfDongdan(ctx){
+    const module=await import('./landmarks/wfDongdan.js')
+    return module.buildWfDongdan(ctx)
+  }
+  async function buildWfJinbao(ctx){
+    const module=await import('./landmarks/wfJinbao.js')
+    return module.buildWfJinbao(ctx)
+  }
   async function buildWfOriental(ctx){
     const module=await import('./landmarks/wfOriental.js')
     return module.buildWfOriental(ctx)
@@ -1074,6 +1085,8 @@ async function init(){
     [buildWfWest,[...wfWestBounds,...wfWalkBounds],48],
     [buildWfMacao,wfMacaoBounds,60],[buildWfWaldorf,wfWaldorfBounds,50],
     [buildWfUnion,wfUnionBounds,58],
+    [buildWfDongdan,wfDongdanBounds,36],
+    [buildWfJinbao,wfJinbaoBounds,47],
     [buildWfOriental,wfOrientalBounds,64],
     [buildWfBeijingHotel,wfBeijingHotelBounds,70],
     [buildWfDengshi,wfDengshiBounds,42],
@@ -1120,6 +1133,8 @@ async function init(){
       [buildWfCentral,'wfCentral'],[buildWfWest,'wfBaihuo'],
       [buildWfMacao,'wfMacao'],[buildWfWaldorf,'wfWaldorf'],
       [buildWfUnion,'wfUnion'],
+      [buildWfDongdan,'wfDdMedicine'],
+      [buildWfJinbao,'wfJbHotel'],
       [buildWfOriental,'oriental'],
       [buildWfBeijingHotel,'beijingHotel'],
       [buildWfDengshi,'tianlun'],

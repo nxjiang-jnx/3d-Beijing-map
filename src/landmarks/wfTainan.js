@@ -480,7 +480,15 @@ function mall(s,art){
         if((j*7+k*5+i)%13===2&&w>2){
           pane('plain',u,.18,y,w*.42,.64,iron)
           const q=(x,t,H)=>e.p(u+x,t,y+H)
-          s.face('hotelGlass',[q(-w*.21,.59,.42),q(w*.21,.59,.42),q(w*.21,.2,1.61),q(-w*.21,.2,1.61)],glass)
+          // A matte blue pane and the metal lips keep the opening
+          // recognisable in grazing sunlight at both street corners.
+          const W=w*.21
+          const frame=(x,v)=>q(x,.59-.39*v,.42+1.19*v)
+          const strip=(a,b,u,v,id,c)=>s.face(id,[frame(a,u),frame(b,u),frame(b,v),frame(a,v)],c)
+          strip(-W,W,0,.059,'anodized',iron)
+          strip(-W,W,.946,1,'anodized',metal)
+          for(const sign of [-1,1])strip(sign*W,sign*(W-.064),.059,.946,'anodized',iron)
+          strip(-W+.064,W-.064,.059,.946,'plain',0x456778)
         }
         for(const q of [-1,0,1])pane('anodized',u+w*q/4,.21,y,.065,height,bronze)
         if(strip)pane('anodized',u-d/2,.21,y,.082,height,metal)

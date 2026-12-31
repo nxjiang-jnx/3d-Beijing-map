@@ -47,7 +47,6 @@ export const eastXiTianGateTrees=[
   [-686,2025,8.81,3.82],
   [-664,2021,8.44,3.48],
   [-647,2013,10.26,3.67],
-  [-670,1992,8.32,3.94],
   [-692,1988,9.07,4.1]
 ]
 // Seven small roofs above the three openings of the southern gateway.

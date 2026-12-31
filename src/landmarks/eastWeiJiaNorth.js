@@ -1,12 +1,18 @@
-import {northCourt} from './eastJingShanDetail.js'
+import {northCourt,bike} from './eastJingShanDetail.js'
+import {frame} from './palaceCining.js'
 import {laneFront} from './eastLongFuDetail.js'
+import {glyph} from './palaceChangyin.js'
+import {signs} from './palaceSurface.js'
 
 // 魏家胡同北排. © OpenStreetMap contributors, ODbL.
 // gardens7/1_-2. Beijing-3, June and December 2025. Street references:
 // https://www.sohu.com/a/424582930_530645
 // https://map.baidu.com/?panotype=street&panoid=09002200121707091428175522M
+// https://map.baidu.com/?panotype=street&panoid=09002200121707091456202722M
+// https://map.baidu.com/?panotype=street&panoid=09002200121707091456214942M
 // Secondary roof lines, architectural details, eaves and hidden sides
 // are estimates. Coordinates in metres in the palace frame.
+const B='building',W='wall'
 const rows=[
   [561,1474.24,1948.99,6.087,4.948,1.656,3.304,1.195,2,[1]],
   [562,1460.687,1950.405,13.513,3.993,-0.041,3.304,0.993,4,[2]],
@@ -20,8 +26,8 @@ const rows=[
   [584,1371.155,1935.805,10.208,4.248,0.955,3.304,1.047,3,[1]],
   [585,1348.56,1927.935,5.002,3.909,2.208,3.304,0.975,1,[0]],
   [588,1357.99,1936.955,20.932,6.007,1.539,3.304,1.419,6,[1,4]],
-  [592,1341.723,1958.227,1.236,1.166,0.431,2.744],
-  [593,1342.074,1965.541,2.006,1.079,1.532,2.74],
+  [592,1342.895,1957.592,10.364,5.653,-1.597,3.422,1.252,4,[0,2]],
+  [593,1343.29,1965.897,5.985,5.866,-1.597,3.473,1.262,2,[0]],
   [594,1354.63,1960.012,11.752,2.7,-0.133,2.812],
   [595,1376.15,1962.12,3.957,3.941,0.422,3.304,0.981,1,[0]],
   [596,1367.949,1958.591,18.785,6.105,1.519,3.304,1.44,5,[2]],
@@ -135,7 +141,26 @@ export const eastWeiJiaNorthTrees=[
   [1348,1954,7.5,2.708],
   [1382,1920,7.9,2.852]
 ]
-
+// Baidu, east side of Nanjianzi Lane, July 2017. The two tiny
+// outlines cut into the carriageway. Use the continuous eave east of
+// the lane in both 2025 orthophotos, keeping the west edge open.
+function nanJianZiFront(shop){
+  const f=frame(shop,1340.368,1965.96,-1.597)
+  f.block('eastMasonry',0,0,.381,5.773,.182,2.681,0x88837b,W,2.327)
+  f.block('plain',-1.716,-.127,.424,1.679,.11,2.172,0x282622,B)
+  f.block('plain',-1.716,-.199,1.135,1.582,.096,1.296,0x413233,B)
+  f.block('plain',-1.716,-.236,2.422,1.721,.091,.158,0xb4afa7,B)
+  for(const t of signs)f.block('plain',-1.716+t*.835,-.226,.462,.069,.152,1.912,0xd5ccc4,B)
+  f.block('eastTimber',-.946,-.286,.39,.647,.113,1.936,0x7a352b,B)
+  f.block('plain',.597,-.119,1.401,1.738,.129,1.286,0xf4f1da,B)
+  f.block('plain',.596,-.192,2.221,1.704,.081,.439,0x4591a1,B)
+  glyph(f,.597,-.199,1.836,1.592,.383,'瑞通超市',0xac4539)
+  const g=frame(shop,1340.217,1958.6,-1.597)
+  g.block('plain',-.176,-.082,2.479,.993,.427,.647,0xd9d7c8,B)
+  g.block('houFan',-.176,-.306,2.511,.839,.059,.551,0xc5c4b9,B)
+  g.block('plain',.272,-.226,.28,.049,.066,2.315,0x987566,B)
+  bike(g,-3.751,-.501,.182,0x8d3728)
+}
 export function buildEastWeiJiaNorth(shop){
   northCourt(shop,rows,secondary,walls,pads,beds)
   laneFront(shop,1435.353,1981.696,3.034,8.442,3.237,1,1)
@@ -143,4 +168,5 @@ export function buildEastWeiJiaNorth(shop){
   laneFront(shop,1350.46,1983.972,3.028,14.768,3.237,0,2)
   laneFront(shop,1456.933,1982.691,3.164,8.852,3.237,1,1)
   laneFront(shop,1401.27,1992.433,-0.125,23.633,3.237,1,3)
+  nanJianZiFront(shop)
 }
