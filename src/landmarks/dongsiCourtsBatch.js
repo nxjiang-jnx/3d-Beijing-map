@@ -1,3 +1,15 @@
+import * as part0 from './dongsiIndividual0.js'
+import * as part1 from './dongsiIndividual1.js'
+import * as part2 from './dongsiIndividual2.js'
+import * as part3 from './dongsiIndividual3.js'
+import * as part4 from './dongsiIndividual4.js'
+import * as part5 from './dongsiIndividual5.js'
+import * as part6 from './dongsiIndividual6.js'
+import * as part7 from './dongsiIndividual7.js'
+import * as part8 from './dongsiIndividual8.js'
+import * as part9 from './dongsiIndividual9.js'
+import * as part10 from './dongsiIndividual10.js'
+import * as part11 from './dongsiIndividual11.js'
 import {drawDongsiPair} from './dongsiBespokePair.js'
 import {faces} from './dongsiCourtsBatchData.js'
 export {views,modeled} from './dongsiCourtsBatchData.js'
@@ -78,10 +90,22 @@ function house(shop,[,,h,,rgb,form,steps,open,raw]){
     }
   }
 }
+const drawings=new Map()
+for(const group of [part0,part1,part2,part3,part4,part5,part6,part7,part8,part9,part10,part11]){
+  for(const id of group.ids){
+    if(drawings.has(id))throw Error('Duplicate Dongsi drawing '+id)
+    drawings.set(id,group.replace)
+  }
+}
 export async function build(ctx){
   const {workshop}=await import('./palaceSurface.js')
   const [ox,oz]=ctx.xy(116.3908,39.914)
   const shop=await workshop(ctx,ox,oz,1,0)
-  for(const row of faces)if(!drawDongsiPair(shop,row))house(shop,row)
+  for(const row of faces){
+    if(drawDongsiPair(shop,row))continue
+    const draw=drawings.get(row[0])
+    if(!draw)house(shop,row)
+    else if(!draw(shop,row))throw Error('Missing Dongsi drawing '+row[0])
+  }
   await shop.finish()
 }
