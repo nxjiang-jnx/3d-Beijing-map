@@ -410,6 +410,13 @@ export function reviewGroups(rows,lookup,version){
 // faces and the exceptions seen on the four renders. Never infer a sign-off
 // from a render count or from overlap with a 3D object.
 const reports={
+  '1_-5_1':{
+    sources:{'-3_0':'0,3,9-34,39,135,137,139-143,145-146,153-171,177,184-188,190-191,193,195-199,203-206,208-212,215-216,218,230-231,233-245,258,294,386'},
+    version:'gardens7',date:'2026-12-31',faces:101,linked:101,tile:'-3_0',
+    reviewed:[],obscured:[],low:[39],
+    text:'西单路口西侧。核对源面清单、四向渲染和两季影像采样。100 面有建筑投影，39 号为铺地模型，不能据此确认原有建筑已拆除。3 号低层处理及 32、34、184、187、215 号的模型最高点与底库估高相差超过 8 米，仍待实测。投影覆盖不代表高度或立面准确。',
+    signed:false
+  },
   '1_-3_-3':{
     sources:{'-2_-2':'353-356,363-367,1056,1058,1066-1087,1089-1122,1124,1128-1130,1134-1145,1148-1157,1216-1240,1242-1263,1265,1298,1305-1307,1340-1341'},
     version:'gardens7',date:'2026-12-31',faces:147,linked:147,tile:'-2_-2',

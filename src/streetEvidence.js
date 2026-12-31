@@ -1559,6 +1559,15 @@ export function addStreetNotes(refs){
   add('xdIcbc xdNorthCorner xdMarket xdBank xdShowroom xdFastFood xdGlassCorner xdWine xdXisi xdNorthRoof xdHutongStrip',
     '按西单北大街与西四南大街分户轮廓建模。沿用底库高度，店招、门窗及背面为示意，租户现状待核。',
     ['西单北大街 · 地图','https://www.openstreetmap.org/#map=18/39.91626/116.36768'])
+  add('xdCourts01 xdCourts02 xdCourts03 xdCourts04 xdCourts05 xdCourts06 xdCourts07 xdCourts08 xdCourts09 xdCourts10 xdCourts11 xdCourts12 xdCourts13 xdCourts14 xdCourts15 xdCourts16',
+    '西单北大街院落。两季亮度剖面辅助推断屋坡，低坡、平顶、门窗及多数高度为估算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.917879764/116.367877185'])
+  add('jinbaoCourtsBatch jinbaoCourtsHip jinbaoCourtsEast jinbaoCourtsNorth',
+    '金宝街院落。1052、1057 有灰色四坡顶标签，其余屋形、层数及门窗为推断。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.917692563/116.411759064'])
+  add('dongsiCourts18 dongsiCourts1019 dongsiCourts26 dongsiCourts42 dongsiCourts147 dongsiCourts132 dongsiCourts156 dongsiCourts1022 dongsiCourts53 dongsiCourts51 dongsiCourts108 dongsiCourts1038 dongsiCourts1029 dongsiCourts536 dongsiCourts544 dongsiCourts571 dongsiCourts578 dongsiCourts549 dongsiCourts540 dongsiCourts569 dongsiCourts782 dongsiCourts777 dongsiCourts714 dongsiCourts518 dongsiCourts493 dongsiCourts484 dongsiCourts522 dongsiCourts325 dongsiCourts646 dongsiCourts472 dongsiCourts326 dongsiCourts458 dongsiCourts1152 dongsiCourts1145 dongsiCourts366 dongsiCourts1119',
+    '东四院落。323 号面有双季拟合屋脊候选；其余坡顶与平顶为推断，未核实立面。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.922115941/116.411961008'])
   add('dsGrid dsGridEast dsGridRoof',
     '朝阳门内大街南侧。按 2021、2023 年街景区分弧形玻璃、竖向遮阳与站亭，冬夏影像核对天窗和屋缘。高度、背墙及设备为推算。',
     pano('09002200122104231619073437C'),pano('09002200122301081453426951C'),
