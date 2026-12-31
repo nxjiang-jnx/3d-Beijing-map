@@ -1637,6 +1637,7 @@ export function addStreetNotes(refs){
   add('xs5b233 xs5b327 xs5b386 xs5b409 xs5b473',
     '西单商场街巷。依据原始轮廓与道路邻边、双季影像比对。树下体量及门窗、檐口为推算。',
     ['街区地图','https://www.openstreetmap.org/#map=18/39.90977697/116.37237368'])
+  add('xdPartyWall','1266 号与 84 号共墙，保留外轮廓，共墙不设挑窗。层数、入口及窗位为推算。',['原始轮廓','https://www.openstreetmap.org/way/257209918'])
   add('xdHengStrip','306 号源面与横二条道路重叠，按道路净空收窄。树冠遮挡，是否为独立建筑、屋面及高度均待核实。',['横二条','https://www.openstreetmap.org/way/217107637'])
   add('dsGrid dsGridEast dsGridRoof',
     '朝阳门内大街南侧。按 2021、2023 年街景区分弧形玻璃、竖向遮阳与站亭，冬夏影像核对天窗和屋缘。高度、背墙及设备为推算。',

@@ -481,6 +481,7 @@ const modeled=new Map([
   ['xs5b386',['gardens7/-2_0/386']],
   ['xs5b409',['gardens7/-2_0/409']],
   ['xs5b473',['gardens7/-2_0/473']],
+  ['xdPartyWall',[257209918]],
   ['xdHengStrip',['gardens7/-2_0/306']],
   ['dsGrid',[352521247]],
   ['dsMetroGlass',[476128609]],

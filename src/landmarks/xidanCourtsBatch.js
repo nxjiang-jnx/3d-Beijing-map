@@ -1,3 +1,4 @@
+import {replace as individual} from './northXidanIndividual.js'
 import {apmShop} from './apmSurface.js'
 import {lots} from './xidanCourtsBatchData.js'
 export {views,modeled} from './xidanCourtsBatchLinks.js'
@@ -66,6 +67,7 @@ function elevation(g,a,b,e,low,open,entry,paint){
 export function build(ctx){
   const g=apmShop(ctx,(x,z,y)=>[x,y,z])
   lots.forEach(([,h,,form,[r,bg,b],,mask],k)=>{
+    if(individual(g,lots[k]))return
     const ring=rings[k],low=form!=='deck',fold=form==='fold'
     const rise=fold?Math.min(1.51,h-2.52,.208*len(ring[1],ring[2])):low?.105:.265
     const e=h-rise,tint=r*65536+bg*256+b

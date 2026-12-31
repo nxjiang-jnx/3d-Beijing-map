@@ -1,3 +1,4 @@
+import * as partyWall from './mallPartyWall.js'
 import * as survey0 from './mallSurvey0.js'
 import * as survey1 from './mallSurvey1.js'
 import * as survey2 from './mallSurvey2.js'
@@ -41,7 +42,7 @@ function hengertiao(shop){
   shop.quad('plain',[[...strip[0],4.21],[...strip[1],4.21],b,a],0x87857a,'wall')
   for(const [u,v] of [[a,d],[b,c]])shop.quad('plain',[[u[0],u[1],4.21],u,v,[(u[0]+v[0])/2,(u[1]+v[1])/2,4.21]],0x928e81,'wall')
 }
-const additional=[extra0,extra1,extra2,extra3,extra4,extra5,extra6,extra7,survey0,survey1,survey2,survey3,survey4,survey5]
+const additional=[partyWall,extra0,extra1,extra2,extra3,extra4,extra5,extra6,extra7,survey0,survey1,survey2,survey3,survey4,survey5]
 export const bounds=[...rings,strip].map(p=>p.map(([x,n])=>[116.3908+x/85500,39.914+n/111034])).concat(additional.flatMap(group=>group.bounds))
 
 const drawings=new Map()

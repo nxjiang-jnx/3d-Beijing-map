@@ -1,3 +1,4 @@
+import {replace as individual} from './jinbaoIndividual.js'
 import {apmShop} from './apmSurface.js'
 import {line,winding} from './wfUnion.js'
 import {plans} from './jinbaoCourtsBatchBounds.js'
@@ -72,6 +73,6 @@ function house(s,row){
 }
 export function build(ctx){
   const s=apmShop(ctx,(x,z,h)=>[x,h,z])
-  for(const row of plans)house(s,row)
+  for(const row of plans)if(!individual(s,row))house(s,row)
   s.finish()
 }
