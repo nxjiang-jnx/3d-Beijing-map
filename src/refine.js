@@ -26,6 +26,19 @@ const limit=6
 // A source without a way ID uses its version, tile and stable face index.
 // The wfDd / wfDe and wfJb views cover the wfDongdan and wfJinbao modules.
 const modeled=new Map([
+  ['rf19fc1ac4c299ae84c3c5',['gardens7/1_1/9']],
+  ['rf34aeb0a200112d2a1028',['gardens7/1_1/292']],
+  ['rf382fc2f8635b3e7ce640',['gardens7/1_1/314']],
+  ['rf3d53530e4909b3c5c7db',['gardens7/1_1/318']],
+  ['rf5b1152db4a79dc6de956',['gardens7/1_1/325']],
+  ['rf6bcfbf9477545dbf682b',['gardens7/1_1/491']],
+  ['rf7b94b37c1772cefc6bbb',[478314216]],
+  ['rf9ecf36a9283235f7fc93',[478314227]],
+  ['rfbca1f76bd84fc70231e1',['gardens7/1_1/22']],
+  ['rfc4d62da0ab6aa9f4c02a',[478314217]],
+  ['rfd10e6ca816770c249d11',[478326377]],
+  ['rfe206f3ad0749c4cd5b1a',['gardens7/1_1/259']],
+  ['rffd635582cb654c90bdae',['gardens7/1_1/315']],
   ['rf0425b5dd528f9f362cff',['gardens7/-4_1/38']],
   ['rf0c13b4c305d71aadfc2c',['gardens7/-4_1/141']],
   ['rf1537cbdd1584ffd30179',[519416375]],
