@@ -69,10 +69,21 @@ const glazing = `
     vec3 street=mix(vec3(.43,.31,.227),vec3(.068,.121,.175),opening);
     street*=.7+.65*apmHash(floor(panel));
     float clear=smoothstep(-.13,.72,direction.y);
-    vec3 horizon=mix(vec3(.95,.90,.77),vec3(.17,.47,.76),clear);
+    vec3 horizon=mix(vec3(.91,.88,.76),vec3(.115,.436,.79),clear);
     horizon+=.32*smoothstep(.44,.76,apmNoise(7.*direction.xy+.7*direction.z));
     reflection=mix(vec3(.22,.16,.115),horizon,smoothstep(-.08,.012,direction.y));
-    reflection=mix(reflection,street,step(.1,h)*smoothstep(-.15,.14,min(opposite.y,h-opposite.y)));
+    // Tangential directions can miss both opposing streets at the
+    // corner. Do not project panes at an arbitrary range in open sky.
+    float visible=step(.1,h)*step(min(tx,tz),230.)*smoothstep(-.15,.14,min(opposite.y,h-opposite.y));
+    reflection=mix(reflection,street,visible);
+    #ifdef APM_SHOPFRONT
+      vec2 streetUV=vec2(s,opposite.y);
+      float signRow=smoothstep(3.2,3.8,streetUV.y)*(1.-smoothstep(5.3,5.9,streetUV.y));
+      float lights=smoothstep(.52,.76,apmHash(vec2(floor(streetUV.x*.21),1.)));
+      reflection+=visible*signRow*mix(vec3(.22,.065,.026),vec3(.66,.47,.29),lights);
+      float pavement=1.-smoothstep(-.29,-.015,direction.y);
+      reflection=mix(reflection,vec3(.24,.215,.193),pavement*.68);
+    #endif
   #endif
   float film=.88+.11*apmNoise(uv*vec2(.36,.22))+.035*apmNoise(uv*vec2(6.,.15));
   vec3 tint=mix(vec3(.031,.119,.18),vec3(.058,.226,.31),smoothstep(2.,33.,p.y));
@@ -88,7 +99,9 @@ const glazing = `
     #endif
     vec3 spec=reflection*skyWeight+film*vec3(.015,.064,.081);
     #ifdef APM_SHOPFRONT
-      diffuseColor.a=.21+.29*grazing+.075*step(.03,direction.y);
+      float sky=smoothstep(-.03,.29,direction.y);
+      diffuseColor.a=clamp(opacity+.26*grazing+.158*sky,.20,.67);
+      spec=reflection*(.98+.19*grazing)+film*vec3(.034,.075,.096);
     #endif
     totalEmissiveRadiance+=spec*diffuseColor.rgb*.56;
     diffuseColor.rgb*=spec*.62;
@@ -200,7 +213,27 @@ const hotelGlass = `
   diffuseColor.rgb*=film*.77;
 `
 
+// Exposed silver ribs have a much stronger view-dependent response
+// than the recessed dark steel. The broad, blurred street reflection
+// changes side at the folded returns. Preserve the base colour under it.
+const silverTrim = `
+  vec3 eyeRay=normalize(p-apmLocal(cameraPosition));
+  vec3 r=reflect(eyeRay,n);
+  float fres=pow(clamp(1.-abs(dot(eyeRay,n)),0.,1.),3.);
+  float falloff=smoothstep(-.12,.41,r.y);
+  vec3 reflected=mix(vec3(.18,.149,.113),vec3(.54,.685,.84),falloff);
+  float buildings=.17+.17*sin(r.x*9.6+r.z*3.8)+.063*cos(r.z*21.);
+  float cover=smoothstep(-.07,.14,buildings-r.y)*smoothstep(-.19,.06,r.y);
+  reflected=mix(reflected,vec3(.22,.184,.161),cover*.74);
+  float grain=apmNoise(vec2(uv.x*.63,uv.y*37.));
+  float band=smoothstep(.86,.99,abs(dot(r.xz,vec2(.723,.691))));
+  vec3 light=reflected*(.88+.34*fres)+vec3(.14,.13,.12)*band;
+  totalEmissiveRadiance+=diffuseColor.rgb*light*(.54+.09*grain);
+  diffuseColor.rgb*=.84+.12*grain;
+`
+
 const properties = {
+  apmSilver:[.23,.57,silverTrim],
   hotelGlass:[.27,.14,hotelGlass],
   panTiles:[.73,.025,panTiles],hutongBrick:[.84,.03,hutongBrick],dustCover:[.88,0,dustCover],
   plain:[.78,0],metal:[.34,.61,finish],anodized:[.39,.46,finish],

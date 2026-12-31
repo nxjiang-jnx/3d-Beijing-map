@@ -65,7 +65,7 @@ function hotel(s){
     }
   }
   function finish(e,u,t,y,w,H,c,pieces=2){
-    e.pane('plain',u,t-.024,y-.066,w+.12,H+.132,dark)
+    e.pane('plain',u,t-.053,y-.066,w+.12,H+.132,dark)
     e.pane('hotelGlass',u,t,y,w,H,c)
     for(let j=1;j<pieces;j++)e.pane('metal',u+w*(j/pieces-.5),t+.036,y,.083,H,bronze)
     e.pane('metal',u,t+.041,y+H*.72,w,.067,bronze)
@@ -174,7 +174,7 @@ function hotel(s){
   // and a ribbon of planting flanking the drop-off.
   for(const [u,w,d] of [[33.45,21.37,6.41],[102.74,17.78,5.54]]){
     const {box,pane,p}=front
-    box('granite',u,d*.49,.19,w+2.77,d+.34,.18,ash,ground)
+    box('granite',u,d*.49,.16,w+2.77,d+.34,.13,ash,ground)
     box('anodized',u,d*.51,5.23,w,d,.31,iron,roof)
     box('metal',u,.18,5.23,w,.61,.43,bronze,roof)
     for(let j=-3;j<=3;j++){
@@ -246,9 +246,229 @@ function hotel(s){
   s.extrude('granite',disk(29.75,1908.02,4.73),8.3,.59,metal,roof)
   s.cap('glass',disk(29.75,1908.02,4.35),8.93,glass,roof)
 }
+// Xinyi Jiayuan, north block, Dongdamochang Street. Baidu Maps
+// street panoramas dated 2023-01-04, west to east:
+// 09002200122301041548344877C, 09002200122301041545194497C,
+// 09002200122301041545183717C, 09002200122301041545162777C,
+// 09002200122301041545152457C, 09002200122301041545141837C,
+// 09002200122301041545099637C, 09002200122301041548211247C,
+// 09002200122301041548185147C. Shop names reflect those dates.
+// Individual widths, sill heights and the unseen back are estimates.
+function xinyiNorth(s){
+  const r=plans[111],h=32.44,base=5.32,pitch=(h-base-.4)/9
+  const salmon=0xd79b91,stone=0xdccbb9,reveal=0x594442,ivory=0xe8e4d8
+  const {l,box,pane,p}=line(s,r[1],r[2],winding(r))
+  const west=l/152.6
+  // Coordinates along the street are offsets east of the western gable.
+  const u=v=>l-v*west
+  s.extrude('hutongBrick',r,.14,h-.17,salmon)
+  s.cap('concrete',r,h,0x968c80)
+  const boards=[
+    [10.9,'金沙  科技美容',0x242427,0xf4ede5],[26.9,'鼎足立华养生会所',0x24345c,ivory],
+    [39.4,'',0x51312a,ivory],[49.3,'金沙  科技美容',0x28272a,ivory],
+    [62.4,'鑫敏恒永平典当行',0xf1e7d6,0x282525],[75.3,'金沙  科技美容',0x191c20,ivory],
+    [79.7,'崇外e家',0xa32826,0xffefc0],[94.1,'健康管理',0xdac8ba,0x953a26],
+    [104.4,'',0x634233,ivory],[116.7,'太平洋证券',0xf7f2e5,0x272d78],
+    [127.1,'大养·足德生',0x5b5958,ivory],[131.5,'HAIROLOGY',0x211f21,ivory],
+    [142.6,'卓瑜万代兰',0x422f6b,0xf4c166],[146.5,'',0xb7252e,ivory],
+    [152.6,'烟酒超市',0xb7252e,ivory]
+  ]
+  const cvs=document.createElement('canvas')
+  cvs.width=1024;cvs.height=1024
+  const g=cvs.getContext('2d')
+  g.fillStyle='white';g.font='bold 52px "Noto Sans CJK SC",Arial,sans-serif'
+  g.textAlign='center';g.textBaseline='middle'
+  boards.forEach(([,label],i)=>g.fillText(label,512,i*64+32,990))
+  const map=new T.CanvasTexture(cvs)
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+  const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaTest:.24})
+  material.addEventListener('dispose',()=>map.dispose())
+  s.material('damochangSigns',material)
+  for(let j=0;j<3;j++)box('granite',l/2,2.58-j*.34,.15+.127*j,l+.42,.39,.128,0x806b5d,ground)
+  box('granite',l/2,.99,.14,l,1.83,.386,0xa88c7c,ground)
+  box('metal',l/2,1.32,3.76,l,2.79,.19,0x644a40)
+  let a=0
+  for(const [i,[b,name,bg,c]] of boards.entries()){
+    const w=(b-a)*west,m=u((a+b)/2),n=Math.max(1,Math.round(w/4.89))
+    box('stone',m,1.38,3.94,w,2.74,1.4,ivory)
+    box('anodized',m,2.78,4.03,w-.06,.14,1.22,bg)
+    for(const y of [4.01,5.22])box('metal',m,2.87,y,w-.042,.149,.059,bronze)
+    if(name){
+      const half=Math.min(w*.46,name.length*(i===11?.29:.51))
+      const y=4.15,top=5.14,face=(x,h)=>p(m+x,2.87,h),v=1-i/16
+      const margin=(name.length*28+4)/1024
+      // p runs east to west, screen left to right when viewed from the road.
+      s.face('damochangSigns',[face(-half,y),face(half,y),face(half,top),face(-half,top)],c,'building',
+        [[.5-margin,v-.061],[.5+margin,v-.061],[.5+margin,v-.001],[.5-margin,v-.001]])
+    }
+    for(let j=0;j<n;j++){
+      const d=w/n,x=m+((j+.5)/n-.5)*w,door=j===(n>>1)
+      const pier=i===9||i===11||i===7?ivory:0x784539
+      box('stone',x-d/2+.23,.52,.51,.46,1.18,3.27,pier)
+      box('stone',x,.35,3.38,d,.83,.37,pier)
+      pane('plain',x,.102,.53,d-.44,2.91,0x241f20)
+      pane('hotelGlass',x,.193,.56,d-.57,2.74,door?0xadb5b6:0xcbd7d8)
+      // The outer pane, steel jamb, granite base and blind are separate.
+      for(const q of [-1,1]){
+        box('granite',x+q*(d*.5-.26),.431,.53,.176,.68,2.92,0x73584a)
+        box('metal',x+q*(d*.5-.35),.29,.53,.071,.218,2.93,bronze)
+      }
+      if(door){
+        box('metal',x,.331,.541,d-.71,.172,.173,0x998977)
+        for(const q of [-1,1]){
+          box('metal',x+q*.781,.39,.58,.076,.139,2.38,bronze)
+          box('metal',x+q*.37,.412,1.32,.68,.056,.066,bronze)
+        }
+      }else{
+        box('granite',x,.43,.53,d-.55,.529,.33,0x775749)
+        for(let q=-3;q<=3;q++)pane('metal',x+q*(d-.91)/8,.216,.89,.022,1.98,0x898074)
+        box('lit',x,.514,3.28,d*.68,.19,.051,0xffe5b7)
+      }
+      for(const t of [-1,0,1])box('metal',x+t*(d-.54)/3,.25,.54,.066,.11,2.82,i===9?ivory:iron)
+      box('metal',x,.25,2.96,d-.45,.11,.077,metal)
+      if(door)for(const t of [-1,1])box('metal',x+t*.106,.37,1.34,.042,.17,.66,bronze)
+      box('lit',x,2.1,3.72,.32,.22,.066,0xffe4b4)
+    }
+    a=b
+  }
+  // Recessed stair towers and four projecting banks of living rooms.
+  // Each bay has either a narrow vent, deep railed balcony or glazed nose.
+  function strip(a,b,types){
+    const stride=(b-a)/types.length
+    for(const [j,t] of [...types].entries()){
+      const x=u(a+(j+.5)*stride),w=stride*west
+      const narrow=t==='s',balcony=t==='b',shaft=t==='v',side=t==='e'
+      const D=shaft?.2:narrow?.09:balcony?1.25:side?.97:1.66
+      if(!narrow&&!shaft){
+        if(!balcony)box('stone',x,D*.47,base,w-.07,D,h-base,0xafa090)
+        box('hutongBrick',x-w/2+.147,D*.53,base,.291,D+.11,h-base+.27,stone)
+        box('granite',x,D*.52,h-.19,w+.03,D+.51,.31,stone,roof)
+      }
+      for(let k=0;k<9;k++){
+        const y=base+pitch*k
+        if(shaft){
+          pane('plain',x,.081,y+.21,w-.19,pitch-.33,iron)
+          if(k%3!==1){
+            box('louver',x,.35,y+.28,.85,.59,.67,0xb0aaa1)
+            box('metal',x,.4,y+.21,.95,.73,.079,metal)
+            for(const f of [-1,1])box('metal',x+f*.43,.668,y+.276,.068,.069,.68,0xb3aaa3)
+          }
+          for(const f of [-1,1])box('stone',x+f*(w*.5-.18),.47,y+.19,.22,.88,pitch-.14,stone)
+        }else if(narrow||balcony){
+          const width=Math.min(1.65,w*.65)
+          pane('plain',x,.064,y+.51,width+.11,1.82,reveal)
+          pane('hotelGlass',x,.103,y+.55,width,1.71,0xa8bcc1)
+          pane('metal',x,.147,y+.55,.076,1.71,ivory)
+        }else{
+          const tint=[0xbacacc,0x96a39f,0x9da89d,0xb7bec3,0x95a8a9][(j*3+k)%5]
+          pane('plain',x,D+.01,y+.2,w-.22,pitch-.41,reveal)
+          pane('hotelGlass',x,D+.065,y+.26,w-.38,pitch-.56,tint)
+          if((j*7+k)%5===1){
+            // A few drawn curtains behind the aluminium balcony frames.
+            const H=pitch-.64
+            pane('louver',x-.093*w,D+.079,y+.31,w*.47,H,k%2?0xb1b4ad:0x9d998e)
+          }
+          if(k===2||k===5||k===7){
+            box('anodized',x,D+.154,y+.85,w-.22,.129,.053,stone)
+            for(const f of [-1,0,1])box('metal',x+f*.278*w,D+.181,y+.28,.029,.081,.57,metal)
+          }
+          for(const f of (w<3.1?[0]:[-.26,0,.26]))
+            pane('metal',x+f*w,D+.098,y+.22,.069,pitch-.44,ivory)
+          if(k===1||k===4||k>=7)pane('metal',x,D+.117,y+1.32,w-.34,.056,ivory)
+        }
+        if(!narrow){
+          box('hutongBrick',x,D*.55,y,w-.042,D+.34,.26,stone)
+          if(!shaft&&(balcony||k===1||k===2)){
+            const z=D+.31
+            box('metal',x,z,y+1.14,w-.15,.061,.065,ivory)
+            for(let f=-3;f<=3;f++)pane('metal',x+w*f/8,z,y+.24,.037,.9,ivory)
+          }
+        }
+      }
+    }
+  }
+  strip(0,5,'se')
+  strip(5,25.5,'vgbggge')
+  strip(25.5,30.1,'ss')
+  strip(30.1,52.4,'evggbgg')
+  strip(52.4,74.8,'ggbggve')
+  strip(74.8,78.1,'s')
+  strip(78.1,90.8,'evgg')
+  strip(90.8,103.8,'sss')
+  strip(103.8,114.6,'gve')
+  strip(114.6,125.4,'sss')
+  strip(125.4,148.9,'evggbgg')
+  strip(148.9,152.6,'se')
+  // The thin stack of service vents in the end walls and glass returns.
+  for(const id of [0,2]){
+    const r0=line(s,r[id],r[id+1],winding(r))
+    // Lower brick wall and fenced planting on the west side (Jan 2016).
+    // The eastern corner has a projecting retail canopy and glazed return.
+    const westSide=id===2,c=westSide?.01:r0.l
+    const edge=v=>westSide?c+v:c-v
+    r0.box('hutongBrick',r0.l/2,.16,.23,r0.l,.56,3.76,0x815246)
+    r0.box('stone',r0.l/2,1.23,3.84,r0.l,2.45,1.48,0xbcafa8)
+    r0.box('anodized',edge(2.29),1.29,3.92,10.21,2.61,1.41,westSide?0x29282a:0xb1282b)
+    r0.box('metal',edge(2.29),1.39,3.81,10.26,2.77,.114,iron)
+    for(let j=0;j<4;j++){
+      const x=edge(-1.88+2.21*j)
+      r0.box('granite',x,1.18,.39,2.18,1.76,3.47,0x80564a)
+      r0.pane('hotelGlass',x,2.09,.52,2.05,3.11,0xb9c7cc)
+      for(const k of [-1,0,1])r0.box('metal',x+.97*k,2.16,.52,.057,.16,3.11,bronze)
+      r0.box('metal',x,2.16,3.04,2.04,.16,.077,bronze)
+      r0.box('granite',x,2.17,.41,2.16,.36,.24,ash)
+    }
+    if(westSide){
+      r0.box('hutongBrick',12.77,3.31,.19,12.44,.45,.68,0x955744)
+      for(const y of [.86,1.8])r0.box('metal',12.77,3.31,y,12.46,.089,.081,bronze)
+      for(let n=0;n<48;n++)r0.box('metal',6.68+n*.26,3.31,.87,.027,.081,.93,bronze)
+      for(let n=0;n<12;n++)r0.box('plain',7.13+n,1.57,.34,1.03,1.76,1.44+.28*cos(n),n%2?0x516647:0x5d7846,'green')
+    }else{
+      const v=1-14/16,front=(x,y)=>r0.p(r0.l-1.63+x,2.63,y)
+      s.face('damochangSigns',[front(-2.36,4.12),front(2.36,4.12),front(2.36,5.19),front(-2.36,5.19)],
+        ivory,'building',[[.389,v-.061],[.611,v-.061],[.611,v-.001],[.389,v-.001]])
+    }
+    for(let k=0;k<9;k++){
+      const y=base+k*pitch
+      r0.box('stone',r0.l/2,.082,y,r0.l,.23,.258,stone)
+      for(const f of [-1,0,1]){
+        const x=r0.l/2+2.1*f
+        r0.pane('plain',x,.146,y+1.32,.83,.81,reveal)
+        r0.pane('hotelGlass',x,.18,y+1.4,.72,.66,glass)
+        r0.box('metal',x,.208,y+1.88,.77,.11,.066,ivory)
+        r0.box('stone',x,.235,y+1.31,.88,.23,.091,ivory)
+      }
+      if(id===0){
+        const x=r0.l-2.16
+        r0.box('hotelGlass',x,.23,y+.18,4.53,.66,pitch-.29,glass)
+        r0.box('hutongBrick',x,.33,y-.016,4.84,.89,.29,stone)
+        for(const f of [-2,-1,0,1,2])r0.box('metal',x+f*1.103,.616,y+.22,.073,.112,pitch-.31,ivory)
+        r0.box('metal',x,.627,y+2.07,4.47,.115,.069,ivory)
+      }
+    }
+  }
+  // The south side faces the school. Its staggered glazed rooms are
+  // inferred from the other garden blocks.
+  const rear=line(s,r[3],r[0],winding(r))
+  for(let j=0;j<12;j++){
+    const w=rear.l/12,x=w*(j+.5)
+    rear.box('stone',x,.57,.16,w*.57,1.36,h-.22,stone)
+    for(let k=0;k<10;k++){
+      const y=.94+k*(h-.46)/10
+      for(const [v,t,span] of [[-.38,.11,.16],[-.136,1.29,.21],[.136,1.29,.21],[.38,.11,.16]]){
+        rear.pane('darkGlass',x+w*v,t,y,span*w,1.98,glass)
+        rear.pane('metal',x+w*v,t+.055,y,.079,1.98,pale)
+      }
+      rear.box('granite',x,1.28,y-.28,w*.59,.53,.22,pale)
+    }
+    rear.box('metal',x,.67,h-.26,w*.61,1.91,.44,metal,roof)
+    rear.box('stone',x,-12.1,h+.03,w*.46,4.91,2.29,ash,roof)
+    rear.box('metal',x,-12.1,h+2.32,w*.48,5.21,.19,metal,roof)
+  }
+}
 function apartments(s,id,h,n){
   const r=plans[id]
-  const south=id===111?3:2,north=(south+2)%4
+  const south=2,north=0
   publicWing(s,r,h,n,pale,[south,north],1)
   const e=line(s,r[south],r[(south+1)%4],winding(r)),l=e.l,count=Math.round(l/12.86),step=l/count
   const rear=line(s,r[north],r[(north+1)%4],winding(r)),bay=rear.l/count
@@ -314,7 +534,8 @@ export function buildWfNewWorld(ctx){
   const s=apmShop(ctx)
   hotel(s)
   school(s)
-  for(const row of [[46,28.39,9],[106,29.84,9],[107,29.13,9],[111,31.13,10]])apartments(s,...row)
+  xinyiNorth(s)
+  for(const row of [[46,28.39,9],[106,29.84,9],[107,29.13,9]])apartments(s,...row)
   for(const id of [44,45])publicWing(s,plans[id],12.61,4,ash)
   for(const id of [48,104,105,108,110,390,391,392,393,394,395,396])s.cap('plain',plans[id],.247,green,'green')
   for(const [x,z,w,d] of [[160.21,1773.62,131.32,25.28],[162.53,1838.74,90.11,34.37],[166.73,1898.49,99.73,27.29]])

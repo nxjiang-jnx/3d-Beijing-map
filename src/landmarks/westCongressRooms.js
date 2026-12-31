@@ -34,26 +34,35 @@ function opening(f,x,w,z,h,gate,bow){
 
 // Retain re-entrant angles, stair towers and chamfers. Optional court is
 // clockwise, linked to the outer roof by a pair of coincident edges.
-export function wing(shop,[id,h,p],levels,paint,roof,gate=0,arched=false,court=null){
+// A shared wall starts above the roof of its neighbour. Using the
+// height of the wing itself omits a fully hidden or custom elevation.
+export function wing(shop,[id,h,p],levels,paint,roof,gate=0,arched=false,court=null,shared=null){
   const eave=h-.273
   const ring=court?[...p,p[0],...court,court[0]]:p
   shop.horizontal('slab',ring,eave,roof,R,2.669)
   function elevation(p,inside){
-    shop.wall('plain',p,.102,eave-.103,paint,B)
+    if(!shared||inside)shop.wall('plain',p,.102,eave-.103,paint,B)
     const area=p.reduce((s,[x,n],i)=>s+x*p[(i+1)%p.length][1]-n*p[(i+1)%p.length][0],0)
     for(let j=0;j<p.length;j++){
       const [x,n]=p[j],[u,v]=p[(j+1)%p.length]
       const len=Math.hypot(u-x,v-n)
       if(len<.058)continue
+      const base=inside?0:(shared?.[j]??0)
+      if(base>=eave)continue
+      if(shared&&!inside){
+        const z=Math.max(.102,base)
+        shop.band('plain',[x,n,z],[u,v,z],eave-z,paint,B)
+      }
       const a=Math.atan2(v-n,u-x)+((area<0)!==inside?Math.PI:0)
       const f=frame(shop,(x+u)*.5,(n+v)*.5,a)
-      f.block('plain',0,0,.12,len+.096,.374,.584,0x827b71,B)
+      if(!base)f.block('plain',0,0,.12,len+.096,.374,.584,0x827b71,B)
       f.block('plain',0,0,eave-.224,len+.239,.529,.226,stone,B)
       f.block('plain',0,0,eave,len+.211,.365,.271,metal,R)
       if(len<2.615||(!inside&&j===gate&&id===117))continue
       const count=Math.max(1,Math.round(len/(arched?3.914:3.45)))
       const pitch=(eave-.68)/levels
       for(let l=0;l<levels;l++){
+        if(base>.389+l*pitch)continue
         if(l)f.block('plain',0,-.04,.42+l*pitch,len+.098,.33,.138,stone,B)
         for(let i=0;i<count;i++)opening(f,len*(i+.5-count/2)/count,len/count,.389+l*pitch,
           pitch-(arched&&!l?.517:0),!l&&!inside&&j===gate&&i===Math.floor(count/2),arched&&!l)

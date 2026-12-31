@@ -148,7 +148,7 @@ function tower(g,drum){
   range(g,8.038,8.166,3,{H:3.878,z:.825,glass:true,cover:'none',sides:3})
   palaceRoof(g,0,0,8.556,8.554,4.703,1.425,5.137,5.137,1)
   g.block('plain',0,0,5.863,5.823,5.832,.364,0x67291e,B)
-  for(let j=0;j<4;j++)front(frame(g,0,0,j*E),5.142,5.142,6.227,3.308,1,[],{open:true,rail:true})
+  for(let j=0;j<4;j++)front(frame(g,0,0,j*E),5.142,5.142,6.227,3.308,1,[],{open:true,rail:true,sharedCorner:1})
   if(drum){
     g.drum('plain',0,0,6.248,1.116,1.216,1.187,0x80251d,B,16)
     g.drum('plain',0,0,7.435,1.219,1.179,.172,0xddba86,B,16)

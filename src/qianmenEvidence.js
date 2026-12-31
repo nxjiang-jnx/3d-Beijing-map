@@ -1,0 +1,108 @@
+// Field notes cover the named street or group. A road view does not
+// establish details behind a building or beneath a tree canopy.
+export function addLaneNotes(refs){
+  const osm=(id,label)=>[label+' · OSM','https://www.openstreetmap.org/way/'+id]
+  const street=(name,pid)=>[name+' · 百度街景','https://map.baidu.com/?panotype=street&panopid='+pid]
+  const add=(keys,note,...links)=>{
+    for(const key of keys.split(' '))refs[key]=[note,...links]
+  }
+  add('wfJinyuHomes wfDengArch wfDengBalcony',
+    '金鱼胡同与灯市口。按街景核对红色住宅的拱窗、阳台、护栏和空调位。楼层高度、内院窗格和个别设备有估计。',
+    street('金鱼胡同北侧 2023 年 1 月','09002200122301091140292941C'),street('灯市口大街 2023 年 1 月','09002200122301081531156671C'),
+    street('沿街住宅 2023 年 1 月','09002200122301081531181631C'),
+    osm(263037370,'住宅轮廓'),osm(476128730,'街坊位置'))
+  add('wfMacauRibbon wfMacauEntry wfMacauShops',
+    '澳门中心。按金鱼胡同、王府井东街实拍绘制深色石柱、金色雕塑、门廊和斜面雨篷。雕塑按轮廓近似，店招反映 2023 年初的街景。楼层高度和背立面仍需核实。',
+    street('北门与雕塑 2023 年 1 月','09002200122301091140277621C'),street('北门斜视','09002200122301091140317591C'),
+    street('王府井东街店面','09002200122301091250300861C'),street('裙楼与商铺','09002200122301091250337431C'),
+    osm(986528990,'裙房轮廓'))
+  add('wfHiltonShelter wfHiltonStair',
+    '王府井希尔顿酒店南门。格栅雨棚、入口台阶和车道玻璃围挡参照 2017 年街景。雨棚进深和檐下灯距按外观估算，街景与现况可能有别。',
+    street('酒店南门 2017 年 7 月','09002200121707111128206912M'),street('入口侧面','09002200121707111128255162M'),
+    street('车道转角','09002200121707111128161102M'),osm(368736558,'酒店轮廓'))
+  add('wfUnionFrieze wfUnionCourtGate wfUnionLettering',
+    '协和医院。参照帅府园胡同实景分别绘制石柱廊、院史馆长窗、金属围栏、绿瓦门楼和石阶。浮雕只保留外轮廓，未复原图案。',
+    ['北京协和医院 · 院区图','https://www.pumch.cn/azimuth.html'],
+    street('帅府园胡同 2017 年 7 月','09002200121707111130560632M'),street('帅府园胡同 2023 年 1 月','09002200122301091309441901C'))
+  add('wfUnionHall wfUnionSide',
+    '协和学术会堂。按实景区分会堂宽玻璃门厅和院史馆深色长窗。台阶、扶手和路牌比例为估计，东侧花窗仅保留主要格纹。',
+    street('会堂台阶 2017 年 7 月','09002200121707111130478392M'),street('会堂东侧与连廊','09002200121707111130509872M'),
+    street('路牌与东墙 2023 年 1 月','09002200122301091309441901C'))
+  add('wfBaihuoHeritage wfBaihuoDoor',
+    '北京市百货大楼。正门三道弧拱、两侧海报、金色圆饰和门前栏链参照北京市公开照片及街景。广告、陈列和临时设施随时间变化。',
+    ['北京市政府 · 照片一','https://www.beijing.gov.cn/tsbj/sys/zwm/202108/W020210823365805378116.jpg'],
+    ['北京市政府 · 照片二','https://www.beijing.gov.cn/tsbj/sys/zwm/202108/W020210823365805575468.jpg'],
+    street('王府井大街 2013 年 8 月','0100220000130824130408018J5'))
+  add('wfLishengStreet',
+    '利生体育商厦。对照王府井大街两期街景及 2025 年正面实拍核对首层入口和上层门窗。海报、招贴与檐下广告为示意。',
+    ['利生体育商厦 · 2025 年 10 月','https://commons.wikimedia.org/wiki/File:Beijing_Lisheng_Sports_Store_20251002142710.jpg'],
+    street('王府井大街 2017 年 7 月','09002200121707101512046962M'),street('王府井大街 2019 年 1 月','09002200121901271311124282K'))
+  add('wfGuardianCorner',
+    '嘉德艺术中心。按东北角实拍区分上层悬挑、砖墙和旗杆。石幕墙孔隙、拼缝与后侧门窗有估算。',
+    ['嘉德艺术中心 · 2020 年 9 月','https://commons.wikimedia.org/wiki/File:Guardian_Art_Center_(20200924181520).jpg'],
+    street('五四大街与王府井大街 2023 年 1 月','09002200122301081526118401C'))
+  add('wfPrimeTerrace',
+    '华侨大厦。按沿街实景修正入口门廊、二层石栏和露台。柱距、栏板宽度和背面窗格为估计。',
+    ['华侨大厦 · 2020 年 9 月','https://commons.wikimedia.org/wiki/File:Prime_Hotel_Beijing_(20200924170716).jpg'],
+    street('路口街景 2023 年 1 月','09002200122301081556254741C'))
+  const archivePhoto=['第一历史档案馆东立面 · 2022 年','https://commons.wikimedia.org/wiki/File:The_First_Historical_Archives_of_China_(20220215111322).jpg']
+  add('wfArchives wfArchivesDoor wfArchivesRoof wfArchivesWest',
+    '中国第一历史档案馆。东立面参照 2022 年实拍，围合的两处天井按独立内环留空。屋面机房位置对照两季正射，主檐高度、门厅进深和遮阳构件尺寸为估计。',
+    archivePhoto,osm(1041481347,'档案馆轮廓'))
+  add('wfGifts wfGiftsCourt giftsSouthWing archiveAnnex',
+    '礼品文物中心与档案馆附楼。南楼按双天井、退台和连廊分段，西侧小楼单列。依据 2025 年冬夏影像判断屋面，院内门窗和设备有推定。北侧档案馆照片仅作街区方位参照。',
+    osm(1041481347,'相邻档案馆'),archivePhoto)
+  add('wfNewWorld wfNewWorldDrive wfNewWorldSouth wfNewWorldFacade wfNewWorldCanopy',
+    '北京新世界酒店。按酒店公布的西北外观和露台照片分出六联竖窗、深色雨棚和露台木平台。主屋面约 36 米，南端低屋面、背街窗型和设备位置仍需核实。',
+    ['酒店官网 · 西北立面','https://newworldhotels.com/wp-content/uploads/2024/12/NWBJG_Exterior-酒店外观图的副本2.jpg'],
+    ['酒店官网 · 聚贤荟露台','https://newworldhotels.com/wp-content/uploads/2024/12/NWBJG_Residence-Club-Terrace-聚贤荟露台-1.jpg'],
+    street('祈年大街 2019 年 1 月','09002200121901251452435762Q'))
+  add('wfXinyi wfXinyiGarden wfXinyiShops wfXinyiBalcony wfXinyiWest wfXinyiEast wfXinyiShopDoors xinyiNorthCourt xinyiSouthCourt',
+    '新怡家园。北楼按 2023 年 1 月东打磨厂街九处街景区分首层十五段店面、粉红色山墙、内退阳台和凸窗。商铺会更替，另几排住宅的背立面和高度仍按影像估计。',
+    street('北楼西段','09002200122301041548344877C'),street('沿街窗墙','09002200122301041545183717C'),
+    street('底商与阳台','09002200122301041545152457C'),street('街角','09002200122301041545099637C'),
+    street('东段店面','09002200122301041548172497C'),street('东山墙 2017 年 7 月','09002200121707021634080372Q'))
+  add('wfXinyiSchool xinyiSchoolYard wfDongxinglong xingLongEastRow xingLongWestRow',
+    '东兴隆街一带。按 2025 年两季正射影像区分校舍、操场、低层附房和街南两栋长楼，保留体育场地。楼层高度、院内窗距及围网未经实测。',
+    osm(707995795,'新怡家园周边轮廓'),osm(707995796,'相邻街坊'))
+  add('wfTainan wfTainanCorner wfTainanWest taiNanNorth taiNanCourts taiNanAvenue',
+    '台南大厦与相邻院楼。路口实拍可见圆角开敞柱廊、银行竖牌、通高窗与切角石墙。西侧各院按两季屋顶拆分，窗格数量、进深和层高取近似值。',
+    street('西打磨厂街 2023 年 1 月','09002200122301041449310997C'),street('祈年大街 2023 年 1 月','09002200122301041647126377C'))
+  add('wfNewLife wfNewLifeCorner wfNewLifeEast wfTaijiRoad wfChongwenWest newLifeNorth newLifeEastCourt chongwenCourt',
+    '新活馆和崇文门西大街。依据路口街景、地图和两季屋顶，分开广告裙房、采光带、凹院及两侧高楼。东侧球场保留空地。广告画面、屋顶设备和背街开间为估计。',
+    street('祈年大街 2019 年 1 月','09002200121901251452238742Q'),street('祈年大街 2023 年 1 月','09002200122301041647126377C'),
+    osm(478330689,'路口轮廓'),osm(478330684,'街坊东侧轮廓'))
+  add('wfLifeWestArch wfLifeSouth wfLifeRose wfLifeEastArch wfLifeStores',
+    '新活馆南面与两侧转角。按街景区分三个入口、玻璃圆厅、紫色圆柱和粉色金属饰板。花纹为近似绘制，店招采用拍摄时名称，檐高、弧面进深和屋面设备为估计。',
+    street('西南转角 2023 年 1 月','09002200122301041545320077C'),street('西段沿街商铺','09002200122301041545244917C'),
+    street('宝鼎中心 B 座','09002200122301041548344877C'),street('南门与圆厅','09002200122301041545183717C'),
+    street('宝鼎中心 A 座','09002200122301041545152457C'),street('东段沿街商铺','09002200122301041545141837C'),
+    street('东南转角 2017 年 7 月','09002200121707021645290772Q'),osm(478330684,'街坊轮廓'))
+  add('wfQinianWest wfDaiJia wfDaiJiaGate qiNianSouthTurn',
+    '戴家胡同。冬季影像补足树下的短屋顶，2017 年街景用于核对红砖窗墙、单坡附房和木门。旧门脸是否仍保留有待核实。',
+    street('戴家胡同 2017 年 7 月','09002200121707081443194932Q'))
+  add('wfTongrentang wfTongrentangCourt wfXiheyan wfFuhong wfXinglongWest xiHeEastRow fuHongSouthCourt tongRenNorthCourt',
+    '祈年大街西侧、同仁堂中医医院与西河沿。按轮廓和冬夏屋顶拆出主翼、连廊与采光棚。胡同低房以灰瓦和金属平顶区分，院内开间、雨棚和管线属推测。',
+    osm(1431673187,'街坊轮廓'),osm(1431673181,'相邻院落'),osm(59216979,'街道位置'))
+  add('wfQianmenEast wfZhengyiSchool wfXiheNorth wfZhengyiNorth wfQianmenBank wfQianmenForeign wfQianmenBridge zhengyiSchoolEast zhengyiAvenueEast zhengyiAvenueWest qianmenLongRows xiHeCourts schoolForeignCourt zhengyiNorthWest qianmenBankWest qianmenCrossRow',
+    '前门东大街、正义路口与校园。按各自轮廓重建临街楼、教学楼和附楼。路口院地与操场按两季影像保留开敞空间，门厅、分窗、场地标线和设备均有估算。',
+    osm(477732082,'前门东大街一带'),osm(478555219,'沿街轮廓'),osm(962574353,'周边院落'))
+  add('wfZhengyiSouth wfMochangEast wfFuhongWest wfBeixiangEast wfMochangLane wfXiheHomes wfMochangGate fuHongSouth fuHongEast mochangEastYard beiXiangCorner xiHeSouth mochangInner beixiangEastLane xiHeCourtyardEast',
+    '西打磨厂街东段至北翔凤胡同。南侧木格门窗、台阶和架空线依据 2017 年街景，瓦房轮廓参照 2025 年两季影像。店铺现状、背巷窗格和墙顶高度仍需复核。',
+    street('西打磨厂街 2017 年 7 月','09002200121707081358223222Q'),osm(1431673178,'街坊位置'),osm(30752919,'院落轮廓'))
+  add('wfCaochang wfLuangqing wfLuangqingEast wfHaijing wfNanshen wfBeixiangWest wfMochangShops wfLuanLane wfLuanWestGate caochangWestRow caochangNorthRow caochangWestYard luanQingSouthWest luanQingSouthEast luanQingEastRow northStreetSouth northStreetWest luanWestLane',
+    '銮庆胡同、好景胡同与西打磨厂街西段。按两季影像分出硬山瓦屋、平顶棚、树带和临时覆盖。北侧墙裙、高窗和电线参考 2015 年街景，翻修改动及门牌未核实。',
+    street('銮庆胡同 2015 年 9 月','09002200011509190328015165E'),osm(982838522,'街坊位置'),osm(30765865,'沿巷轮廓'))
+  add('wfDamo wfCaochangEight wfCaochangSix wfCaochangThree wfCaochangOne wfXianyukou wfChangxiang wfThreeGate caochangEastTurn caochangEastYard caochangNorthYard caochangMiddle caochangFirstYard xianYuWest caochangThreeYard',
+    '西兴隆街、草厂各条北口至鲜鱼口。草厂三条的院墙、门墩和屋脊参考 2022 年冬季街景。其他屋面按两季影像拆分，树下附屋、胡同内墙面和开口位置仍有推定。',
+    street('西兴隆街 2022 年 12 月','09002200122212301054564501C'),osm(59217085,'街坊位置'),osm(30765872,'院落轮廓'))
+  add('wfOrientalEastGate wfOrientalWestGate wfOrientalColonnade',
+    '东方新天地。对照东西入口及东长安街实景，分开转角圆筒、内退双层拱门、通高圆柱和条窗。拱深和背街开间为估计。',
+    ['东方广场官网','https://www.orientalplaza.com/Menu/view/id/6.html'],
+    ['项目照片','https://www.orientalplaza.com/upfile/202502/67aad1fe82cc9.png'],
+    street('东长安街 2022 年 12 月','09002200122212301011348831C'),street('东单一侧 2023 年 1 月','09002200122301091258216981C'))
+  add('wfTaijiRedDoor wfTaijiArches wfTaijiCourt',
+    '台基厂大街与台基厂二条。街面实拍用于核对 245 号源面的低院红门、211 号上层拱窗和墙身退线。院内房屋位置、檐高和屋面坡度仍待核实。',
+    street('台基厂大街 2023 年 1 月','09002200122301041630035601C'),street('台基厂二条 2023 年 1 月','09002200122301041602411241C'),
+    street('街巷 2019 年 1 月','09002200121901251321132342Q'))
+}

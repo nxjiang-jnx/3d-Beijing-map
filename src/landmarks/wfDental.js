@@ -79,6 +79,11 @@ function shops(e,n){
   box('lit',l*.5,1.94,4.17,l,.11,.11,0xffd494)
 }
 
+// The east front has three distinct levels of shopfronts, poster
+// cases and the taller central curtain wall with offset metal lettering.
+// Baidu Maps 09002200121707101512046962M (2017-07-10) and
+// 09002200121901271311124282K (2019-01-27). The 2025 photograph
+// takes precedence for the foreground corner and its roofline.
 function lisheng(s){
   const r=[...sites[907].slice(0,-1),[-44.81,-194.53],[-40.97,-198.58]],h=29.12
   s.extrude('stone',r,.11,h-.11,0xbfaead)
@@ -111,6 +116,30 @@ function lisheng(s){
     if(i===5){
       const mid=l*.53
       box('anodized',mid,.13,8.99,17.84,.32,11.92,frame)
+      // Corner mullions and the bevelled copper rim stand proud of the
+      // brickwork. Narrow punched openings remain at both ends.
+      for(const t of [-1,1]){
+        box('anodized',mid+t*8.82,.44,8.93,.29,.84,12.14,0x5d4b42)
+        box('metal',mid+t*8.68,.82,9.04,.094,.16,11.92,0xd0b68c)
+        box('stone',mid+t*9.34,.24,8.93,.69,.59,12.1,0xb38472)
+      }
+      for(const y of [8.95,20.83]){
+        box('metal',mid,.41,y,17.94,.94,.167,0x6a5249)
+        box('lit',mid,.92,y+.044,17.81,.057,.056,0xffe0a6)
+      }
+      for(let k=0;k<6;k++){
+        const y=9.14+k*3.16
+        for(const t of [-1,1]){
+          const W=t<0?mid-9.69:l-mid-9.69
+          box('stone',mid+t*(9.69+W/2),.064,y,W,.27,.118,0xa27766)
+        }
+      }
+      for(let j=-3;j<=3;j++){
+        const a=mid+j*2.06
+        box('metal',a,1.32,8.47,.087,1.54,.099,frame)
+        box('metal',a,2.12,8.53,.46,.26,.21,slate)
+        box('lit',a,1.965,8.57,.37,.065,.11,0xffe6ba)
+      }
       pane('glass',mid,.34,9.19,17.41,11.43,0x8abbea)
       for(let j=-5;j<=5;j++)pane('metal',mid+j*1.49,.39,9.23,.089,11.33,frame)
       for(let j=1;j<5;j++)pane('metal',mid,.41,9.2+j*2.28,17.3,.079,frame)

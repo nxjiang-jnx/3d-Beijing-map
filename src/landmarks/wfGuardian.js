@@ -90,6 +90,10 @@ function facades(s){
   s.material('guardianGlass',mat)
 }
 
+// Street views, 2023-01-08, Baidu Maps 09002200122301081526118401C,
+// 09002200122301081556254741C and 09002200122301081556280991C.
+// The east fence is white infill between grey brick posts. The corner
+// plinth and the set-back flagpoles are separate from the dark galleries.
 function artCenter(s,label){
   const x=-67.37,z=-971.87,w=57.38,d=71.86,H=31.51,podium=15.58
   const top=rect(x,z,w,d),voidRing=rect(-68.87,-972.4,35.91,48.44)
@@ -164,15 +168,43 @@ function artCenter(s,label){
     s.block('louver',X,Z,H+1.82,6.59,11.76,.29,iron,roof)
   }
   const fence=line(s,[-34.71,-968.51],[-34.94,-941.13],-1)
-  fence.box('stone',13.69,0,.18,27.38,.52,2.24,stone,wall)
-  fence.box('ceramic',13.69,0,2.42,27.61,.79,.23,slate,roof)
-  for(let i=0;i<=9;i++)fence.box('stone',i*3.04,0,.19,.47,.72,2.35,cream,wall)
+  const bay=fence.l/8
+  fence.box('hutongBrick',fence.l/2,0,.18,fence.l,.52,2.57,grey,wall)
+  fence.box('ceramic',fence.l/2,0,2.76,fence.l+.27,.79,.23,slate,roof)
+  for(let i=0;i<=8;i++){
+    const u=i*bay
+    fence.box('hutongBrick',u,0,.19,.48,.77,2.71,0x7b7975,wall)
+    fence.box('granite',u,0,2.89,.77,.87,.14,grey,wall)
+    if(i===8)continue
+    fence.box('stone',u+bay/2,-.251,.46,bay-.56,.08,1.32,0xe5dfd2,wall)
+    for(let j=-2;j<=2;j++)fence.box('stone',u+bay/2+j*.499,-.249,2.01,.34,.078,.54,pale,wall)
+  }
+  const fore=line(s,[-92.44,-1012.26],[-45.65,-1012.26])
+  fore.box('granite',fore.l/2,-1.74,.19,fore.l,3.77,.39,0x696767,ground)
+  for(let i=0;i<3;i++){
+    const u=21.42+i*3.39
+    fore.box('metal',u,-1.46,.52,.114,.114,12.68,steel)
+    fore.box('anodized',u,-1.46,13.21,.167,.167,.24,cream)
+    fore.box('metal',u,-1.46,.58,.28,.28,.41,iron)
+  }
+  // Recessed corner loggia. Break the horizontal blocks with letterbox
+  // openings and the deep black soffit beneath the glass overhang.
+  const edge=line(s,[-39.06,-1007.08],[-39.06,-985.39])
+  edge.box('plain',edge.l/2,-1.77,13.96,edge.l,4.03,.49,0x2c2d30)
+  for(let j=0;j<3;j++){
+    const u=4.07+j*6.14
+    edge.box('granite',u,-.78,.27,4.77,1.68,.64,0x555554,ground)
+    edge.box('plain',u,-.69,.91,4.29,1.44,.72,0x465338,'green')
+  }
   for(const [X,Z,W,D] of [[-59.23,-1010.79,40.48,3.69],[-35.57,-997.21,3.59,15.62],[-35.68,-954.48,2.12,22.37]]){
     s.block('granite',X,Z,.17,W,D,.33,grey,ground)
     s.block('plain',X,Z,.5,W-.61,D-.53,.63,green,'green')
   }
 }
 
+// The short centre pavilion has an open pale balustrade. Compare
+// 09002200122301081526150131C (2023) and 09002200121707101406440572M
+// (2017). The two projecting end wings remain separate.
 function primeHotel(s){
   // The front rises to two end pavilions, each four paired windows
   // across. Their upper hip turns at right angles to the main roofs.
@@ -249,6 +281,14 @@ function primeHotel(s){
   }
   box('stone',38.12,.43,13.84,33.67,1.65,.42,cream)
   for(const y of [14.52,15.18])box('stone',38.12,.98,y,32.42,.24,.13,pale)
+  box('stone',38.12,1.2,13.45,34.07,3.59,.61,pale)
+  for(const y of [14.04,15.06])box('granite',38.12,2.81,y,33.21,.27,.21,0xf1eadd)
+  for(let j=-13;j<=13;j++){
+    const u=38.12+j*1.26
+    box('stone',u,2.81,14.18,.21,.26,.93,pale)
+    box('stone',u,2.81,15.19,.28,.32,.27,0xf2ede3)
+    if(j<13)for(let k=1;k<4;k++)box('stone',u+k*.315,2.81,14.19,.098,.11,.89,pale)
+  }
   hipped(s,15.79,z,18.26,36.16,14.18,2.47,PI/2,tiles)
   s.block('glass',32.01,z,10.18,15.71,21.61,.87,glass,roof)
   for(let i=-4;i<=4;i++)s.block('metal',32.01,z+2.38*i,11.06,15.87,.13,.15,steel,roof)
@@ -266,9 +306,9 @@ function primeHotel(s){
   box('anodized',38.12,7.67,6.96,33.27,.23,.16,iron)
   for(let j=-3;j<=3;j++){
     const u=38.12+j*4.08
-    box('granite',u,3.41,.19,.84,.85,5.72,stone)
-    box('lit',u,3.88,1.18,.28,.09,3.44,0xf9dda7)
     if(j){
+      box('granite',u,3.41,.19,.84,.85,5.72,stone)
+      box('lit',u,3.88,1.18,.28,.09,3.44,0xf9dda7)
       box('metal',u,5.49,4.71,.043,.046,1.17,iron)
       const light=Array.from({length:12},(_,j)=>west.p(u+.34*cos(j*PI/6),5.49+.34*sin(j*PI/6),0).slice(0,2))
       s.extrude('ceramic',light,4.32,.72,0xa42d23)

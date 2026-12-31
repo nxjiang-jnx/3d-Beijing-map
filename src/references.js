@@ -1,5 +1,8 @@
 // Per-view source notes. Positions below are the scene targets, not
 // necessarily the survey centroid of an individual structure.
+import {addStreetNotes} from './streetEvidence.js'
+import {addLaneNotes} from './qianmenEvidence.js'
+import {exteriorViews} from './faceReview.js'
 const wiki=name=>['形制资料 · '+name,'https://zh.wikipedia.org/wiki/'+name]
 const photo=(id,label='实拍照片')=>[label+' · '+id,'https://commons.wikimedia.org/?curid='+id]
 const tower=(id,name,label)=>[label+' · '+id,'https://www.skyscrapercenter.com/building/'+name+'/'+id]
@@ -25,6 +28,8 @@ const refs={
   apmJinyu:['金鱼胡同一侧的双层橱窗、分段灯箱、金属竖肋、雨棚和塔下入口依据项目照片与沿街实拍调整。商户、招贴、玻璃反射及展台为近似。',apmPhoto,apmSite,wfStreet],
   apmWestEntry:['按王府井侧门店实拍区分竖向百叶、深门廊、入口玻璃门和相邻商铺。标识与檐下灯具按比例近似。',wfStreet,apmPhoto,wfArcade],
   apmShowroom:['弧屏宽度参照发展商近年图像约占弧面一半，门厅和临窗展陈参照 Apple 门店照片。屏幕图案和照明为示意。',wfApple,apmPhoto],
+  apmBannerHigh:['西北角两侧楼亭、挑起的瓦檐和转角屏参照新鸿基地产项目图。视点距地约 6.4 米，可辨认双亭和两侧楼翼的重檐。塔楼窗格、屏幕内容和现场光照为近似。',apmPhoto,apmSite,wfStreet],
+  apmRuqin:['西门银色竖肋、入口雨棚、两层通高玻璃与树池参照王府井大街沿街实拍。折板反光、商铺陈列和花箱位置为估计。',['王府井西门实拍 · Ruqin Travel','https://ruqintravel.com/wp-content/uploads/2024/12/Beijing-Wangfujing-Shopping-8-8.webp'],apmPhoto,wfApple],
   nlNanluoExit01:['南锣鼓巷地铁站。南锣鼓巷站的长条轮廓位于地下，保留地面广场。按 OSM 节点分建 E、F 口，入口形制参考沿线实拍，侧厅和自行车位估算。',['街区参照 1','https://baike.sogou.com/v75298955.htm'],['街区参照 2','http://mt.sohu.com/20150920/n421632706.shtml'],['街区参照 3','https://cj.sina.com.cn/articles/view/1617264814/606580ae02001qmtr'],['开源地物轮廓','https://www.openstreetmap.org/way/188456530']],
   nlDiAnAvenue01:['地安门东大街北排。地安门东大街北侧的门面、院墙及坡顶根据两季影像与街景布置，门位未逐户实测。',['街区参照 1','http://tianqi.moji.com/liveview/picture/81953562'],['街区参照 2','https://so.html5.qq.com/page/real/search_news?docid=70000021_24565363e4413252'],['街区参照 3','https://www.163.com/dy/article/ENRFTJ0E0519G74V.html']],
   nlFireWest01:['火药局胡同。火药局北侧按两季影像补入 20 片屋面、绿网和临时围挡。B 口按站点位置与 579 合并，修正影像偏移造成的重复屋盖。576 与车道重合，地表留空。内院高度及门窗估算。',['街区参照 1','https://baike.sogou.com/v75298955.htm'],['街区参照 2','https://m.ke.com/bj/xiaoqu/1111027382617/'],['街区参照 3','https://cj.sina.com.cn/articles/view/1617264814/606580ae02001qmtr']],
@@ -63,57 +68,9 @@ const refs={
   nlJiAnAlley01:['吉安所北巷。吉安所北巷按复杂楼翼拆分主楼及附属房，墙带、住宅阳台和屋顶设备参考同片区建筑。',['街区参照 1','https://www.thepaper.cn/newsDetail_forward_7931350'],['街区参照 2','https://wap.bjd.com.cn/news/2023/09/29/10580023.shtml']],
   nlLianZiCourt01:['黄化门街西口。跨图块黄化门街西口两个小体量按原轮廓分别放置，近街门窗与标高估算。',['街区参照 1','https://www.163.com/dy/article/L5QKP4EQ05566S50.html'],['街区参照 2','https://www.toutiao.com/w/1840653338603652/']],
   nlBuYaWest01:['东不压桥西侧。东不压桥西侧跨图块斜向小屋沿实测底图朝向，周围设施与檐高估算。',['街区参照 1','https://m.takefoto.cn/news/2023/12/08/10642174.shtml'],['街区参照 2','https://so.html5.qq.com/page/real/search_news?docid=70000021_015648ef28a29952']],
-  hpPlaza:['全国人大机关办公楼。124 蓝顶折角、两处八角冠和设备台。123、127 与院侧两栋单列。各层窗数与转角细节为推算。据北京建院实拍复原玻璃幕墙、深窗和挑檐，徽饰简化。',['全国人大机关办公楼 · 建筑资料','https://zh.wikipedia.org/zh-cn/%E5%85%A8%E5%9B%BD%E4%BA%BA%E5%A4%A7%E6%9C%BA%E5%85%B3%E5%8A%9E%E5%85%AC%E6%A5%BC'],['北京建院 · 项目实拍','https://www.biad.com.cn/project/id/59/']],
-  hpSports:['北侧学校运动场。1384、1425 跨越蓝色球场，与相邻格共用场地。1385 斜穿北部教学楼和院内通道，改按可见西翼及连廊。1426 以院内步道和草地为主。1427 横向采光顶连到东翼。'],
-  hpBlockNW:['前门西大街南侧长楼西段。1547 的多处楼梯间沿灰色长屋顶独立出挑。西端几栋平顶楼分开处理。层数、窗台、入口未经测量。'],
-  hpBlockNE:['前门西大街南侧长楼东段。1549、189 分两栋，189 东段偏折留出错台，按正射沿屋面长向排多个楼梯间。窗台间距估计。'],
-  hpBlockSW:['前门西河沿街北侧西院。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。'],
-  hpBlockSM:['前门西河沿街北侧中院。1555 为球场西侧平顶楼，1556 北临长条屋顶。楼梯间数量推断。'],
-  hpBlockSE:['前门西河沿街北侧东院。191 影像可见红色屋顶，194 为深灰，195 位于蓝色球场东侧。'],
-  hpZhengyi:['正乙祠戏楼与前院。271 戏楼灰色大屋顶与 273 北向门房，参考临街实拍设五步台阶、双狮、高窗及朱门。雕刻和铭牌为简化表达。',['正乙祠沿革','https://baike.baidu.com/item/%E6%AD%A3%E4%B9%99%E7%A5%A0/5883346'],['北京市文旅局','https://whlyj.beijing.gov.cn/zwgk/xwzx/hycz/202205/t20220513_2709083.html']],
-  hpSchool:['南侧学院回廊与东操场。1495 留出折线中庭，1496 东侧为看台，1497 为南端八角屋顶，265 中部铺地。1498 和 1500 仅按南缘可见轮廓估计。'],
-  hpYard36:['余家胡同 4 · 7。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard56:['汾州胡同 6 · 7。低层按灰瓦、片材和平台区分。临巷面参考三井胡同、汾州胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard55:['大耳胡同 6 · 6。低层按灰瓦、片材和平台区分。临巷面参考汾州胡同、大耳胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard45:['大耳胡同 5 · 6。低层按灰瓦、片材和平台区分。临巷面参考大耳胡同、延寿街走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard34:['前门西河沿街 4 · 5。低层按灰瓦、片材和平台区分。临巷面参考前门西河沿街走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard26:['余家胡同 3 · 7。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard46:['汾州胡同 5 · 7。低层按灰瓦、片材和平台区分。临巷面参考延寿街、三井胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard25:['余家胡同 3 · 6。低层按灰瓦、片材和平台区分。临巷面参考余家胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard43:['前门西大街 5 · 4。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard01:['东松树胡同 1 · 2。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。树冠影响 1280，可信度低。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard24:['前门西河沿街 3 · 5。低层按灰瓦、片材和平台区分。临巷面参考前门西河沿街、余家胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard14:['前门西河沿街 2 · 5。低层按灰瓦、片材和平台区分。临巷面参考前门西河沿街、余家胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard35:['余家胡同 4 · 6。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard47:['三井胡同 5 · 8。低层按灰瓦、片材和平台区分。临巷面参考延寿街走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard57:['三井胡同 6 · 8。低层按灰瓦、片材和平台区分。临巷面参考耀武胡同走向。院内开间与遮挡墙面未实测。树冠影响 586，可信度低。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard66:['汾州胡同 7 · 7。低层按灰瓦、片材和平台区分。临巷面参考汾州胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard21:['东松树胡同 3 · 2。低层按灰瓦、片材和平台区分。临巷面参考东松树胡同走向。院内开间与遮挡墙面未实测。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard31:['东松树胡同 4 · 2。北侧校园西边 1405、1408、1441 位于院内步道，保留露天。树冠影响 1430、1442，可信度低。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard54:['前门西河沿街 6 · 5。低层按灰瓦、片材和平台区分。临巷面参考前门西河沿街走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard64:['前门西河沿街 7 · 5。低层按灰瓦、片材和平台区分。临巷面参考前门西河沿街走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard65:['大耳胡同 7 · 6。低层按灰瓦、片材和平台区分。临巷面参考大耳胡同走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard44:['前门西河沿街 5 · 5。低层按灰瓦、片材和平台区分。临巷面参考前门西河沿街走向。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard27:['余家胡同 3 · 8。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard53:['前门西大街 6 · 4。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard37:['余家胡同 4 · 8。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard50:['东中胡同 6 · 1。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard11:['东松树胡同 2 · 2。低层按灰瓦、片材和平台区分。临巷面参考东松树胡同走向。院内开间与遮挡墙面未实测。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard02:['前门西大街 1 · 3。道路及林带边缘两小块，影像缺少持续屋顶特征，保留原路地。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard04:['前门西河沿街 1 · 5。低层按灰瓦、片材和平台区分。临巷面参考前门西河沿街走向。院内开间与遮挡墙面未实测。树冠影响 261、280、283，可信度低。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard13:['前门西大街 2 · 4。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard15:['余家胡同 2 · 6。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard16:['余家胡同 2 · 7。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard67:['三井胡同 7 · 8。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard00:['东中胡同 1 · 1。低层按灰瓦、片材和平台区分。临巷面参考东松树胡同、东中胡同走向。院内开间与遮挡墙面未实测。树冠影响 1250，可信度低。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard10:['东中胡同 2 · 1。低层按灰瓦、片材和平台区分。临巷面参考东松树胡同、东中胡同走向。院内开间与遮挡墙面未实测。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard20:['东中胡同 3 · 1。低层按灰瓦、片材和平台区分。临巷面参考东松树胡同、东中胡同走向。院内开间与遮挡墙面未实测。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard30:['东中胡同 4 · 1。低层按灰瓦、片材和平台区分。临巷面参考东松树胡同走向。院内开间与遮挡墙面未实测。',['北京旅游网','https://www.visitbeijing.com.cn/article/47QkwnolTzA']],
-  hpYard63:['前门西大街 7 · 4。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  hpYard17:['余家胡同 2 · 8。低层按灰瓦、片材和平台区分。院内开间与遮挡墙面未实测。',['街巷资料 · 搜狐','https://www.sohu.com/a/536746705_121106842'],['周边实拍 · 新浪','https://fashion.sina.cn/l/ds/2018-06-12/detail-ihcufqif7517072.d.html?vt=4'],['院落资料 · 北京旅游网','https://lyzz.visitbeijing.com.cn/news/detail?id=24987']],
-  jingXiGreen:['景山西街两侧。对照两季正射图绘制绿顶主楼、两翼、北侧园坪和相邻多段灰顶楼。沿街照片仅作树带参照，门窗和台阶为推估。',['街景 · 景山西街','https://commons.wikimedia.org/?curid=153562752'],['西翼轮廓','https://www.openstreetmap.org/way/656342771']],
+  jingXiGreen:['景山西街两侧。按冬夏屋脊复原绿瓦主楼、两翼、北侧园坪及灰顶合院。2022 年沿街照片用于定位大高玄殿东墙、台地与门道，檐口高度和内院窗型为推估。',['景山西街 · 实拍','https://commons.wikimedia.org/?curid=153562752'],['西翼轮廓','https://www.openstreetmap.org/way/656342771'],['东墙南段 · 2022','https://map.baidu.com/?panotype=street&amp;panopid=09002200122212280956344021C'],['树池与砖台 · 2022','https://map.baidu.com/?panotype=street&amp;panopid=09002200122212280956311991C'],['门道及护栏 · 2022','https://map.baidu.com/?panotype=street&amp;panopid=09002200122212280956254641C']],
   jingNorthBed:['两季可见北墙长房、几何花圃和东侧曲折色带。棚盖开敞度、花色、植株数量与檐部为估计。',['园区与道路范围','https://www.openstreetmap.org/#map=17/39.92567/116.38841'],['园区沿革','https://zh.wikipedia.org/wiki/景山公园']],
-  jingNorthStreet:['景山后街北面院落。按长条绿顶、回折楼、操场和西侧狭长厢房拆分。没有逐窗实测，门廊与教室细节待补证。',['街区图','https://www.openstreetmap.org/#map=18/39.92752/116.38872']],
+  jingNorthStreet:['景山后街北侧。参考两季影像、建筑轮廓及 2021 和 2022 年街景，分绘外凸封窗、山墙、透空檐栏、红墙及两处院门。背面开间、玻璃反光、树下细部和公告栏画面为推估。',['长楼轮廓','https://www.openstreetmap.org/way/276198670'],['临街封窗 · 2022','https://map.baidu.com/?panotype=street&amp;panopid=09002200122212280955270671C'],['山墙与门柱 · 2022','https://map.baidu.com/?panotype=street&amp;panopid=09002200122212280955249991C'],['西侧院门 · 2021','https://map.baidu.com/?panotype=street&amp;panopid=09002200122104230957529777C'],['绿篱与街道 · 2022','https://map.baidu.com/?panotype=street&amp;panopid=09002200122212280955296611C']],
   jingEastEntry:['景山东门按三开间、敞开的中路与两侧石狮建模。红墙、行道树和花篱对照冬夏两季影像。售票小屋、山道小屋与檐下构造仍为估计。',['实拍 · Commons 52793512','https://commons.wikimedia.org/?curid=52793512'],['实拍 · Commons 52793523','https://commons.wikimedia.org/?curid=52793523'],['开源轮廓 · 26390175','https://www.openstreetmap.org/way/26390175']],
   jingGuanEntry:['观德殿、观德门与忠义庙分别按各自殿址复原。实拍可核南侧花篱和过门，正殿隔扇、彩画、殿后与西侧厢庑缺少近景测量。',['实拍 · Commons 61774137','https://commons.wikimedia.org/?curid=61774137'],['实拍 · Commons 61774139','https://commons.wikimedia.org/?curid=61774139'],['开源轮廓 · 26390170','https://www.openstreetmap.org/way/26390170'],['建筑沿革 · 景山公园','https://zh.wikipedia.org/wiki/景山公园']],
   jingYongGate:['景山东北部旧院按两期影像表示低矮蓝色覆顶和院内地面。未推演已毁正殿。北部长房和服务院的层高、构件和用途仍待核实。',['开源轮廓 · 584628603','https://www.openstreetmap.org/way/584628603'],['开源轮廓 · 654418877','https://www.openstreetmap.org/way/654418877'],['开源轮廓 · 26390168','https://www.openstreetmap.org/way/26390168']],
@@ -153,14 +110,10 @@ const refs={
   wfCapitalHotel:['首都宾馆。官网与照片均显示独立高层，旧轮廓 27.4 米无法反映楼座差异。A 座屋面约 60.3 米，塔帽和杆件约 76.6 米，B 座约 44.1 米。高度、玻璃分格与前庭陈设为推定。',['宾馆简介','http://www.capitalhotel.com.cn/about/index.html'],['客房楼层','http://www.capitalhotel.com.cn/rooms/index.html'],['官网照片','http://www.capitalhotel.com.cn/img/img6.jpg'],['建筑实拍','https://commons.wikimedia.org/wiki/File:Capital_Hotel_(20200907145737).jpg']],
   wfTaiji:['台基厂头条。按地图层数和屋面明暗分开楼梯间、阳台、红瓦短屋脊和酒店侧翼。胡同内门窗、附房与屋面设备有推定。',['地图楼层','https://www.openstreetmap.org/way/478326367'],['相邻楼体','https://www.openstreetmap.org/way/478326369'],['南侧院落','https://www.openstreetmap.org/way/368736547']],
   wfBJHospital:['北京医院西院。地图记录主楼六层、北楼五层。按夏冬影像分开屋面采光带与设备组，188 号保留院内铺地。实际层高、背面和邻近民居需复核。',['主楼记录','https://www.openstreetmap.org/way/478314180'],['北楼记录','https://www.openstreetmap.org/way/478314175'],['医院实景','https://commons.wikimedia.org/wiki/File:Beijing_Hospital_(20250830152002).jpg'],['早年照片','https://commons.wikimedia.org/wiki/File:北京医院_-_panoramio.jpg']],
-  qmCongress:['全国人大常委会办公楼。保留三处中庭和曲折的街墙，中央低盖、两侧绿地和球场按正射图复核。采光顶高度和立面分格有推定。',['设计单位资料','https://www.biad.com.cn/project/id/59/']],
-  qmPage:['北京坊书店立面参照设计资料。玻璃折面沿体块逐段连接，修去穿过橱窗的墙。内部陈设、屋顶折线和店招现状待核。',['书店设计实景','https://office-aio.com/zh/works/pageone']],
-  qmQuanye:['北京坊与前门西侧街区。按地图、街巷资料和两季影像调整楼体、天窗和胡同尺度。门窗、广告和院内灰瓦仍有估算。',['北京坊周边','http://m.cyol.com/gb/articles/2023-12/27/content_dqONnoh07L.html'],['街区照片','https://www.sohu.com/a/658073265_121124760']],
   qeGate:['正阳门城楼与箭楼分别核对城台、门洞与檐顶层次。隐蔽侧面和斗拱近似，东侧空场未保留旧高层。',['正阳门资料','https://peking.bjd.com.cn/content/s64f19969e4b03b71707d728c.html'],['城门实拍','https://commons.wikimedia.org/?curid=178135111'],['箭楼实拍','https://commons.wikimedia.org/?curid=178141291']],
   qeArch:['前门大街北口。牌楼、轨道和商铺分开建模。参照街景区别木栏、雨篷、窗套、店牌和灯具。品牌、临时广告与铺面现状需实地核对。',['前门大街街景','https://xinwen.bjd.com.cn/content/s6757f7a6d5deebfff5b357d8.html']],
   qeRail:['正阳门东站旧址。按实景核对拱顶、钟楼、锯齿檐和正门馆名，刻字为标准字，钟面时刻示意。西侧旅馆按照片和轮廓估计。',['站房实景','https://s.visitbeijing.com.cn/gallery/27304'],['站史','https://www.dswxyjy.org.cn/n1/2025/1201/c244516-40615190.html'],['旅馆参考','https://hk.trip.com/hotels/beijing-hotel-detail-3182529/sheng-qi-hotel/']],
   qeExpo:['北京市规划展览馆。临街玻璃、石材翼楼、主楼屋顶按公开照片和两季影像分开。玻璃分格、层高和背面设备待复核。',['展览馆资料','https://baike.baidu.com/item/%E5%8C%97%E4%BA%AC%E5%B8%82%E8%A7%84%E5%88%92%E5%B1%95%E8%A7%88%E9%A6%86/6797042']],
-  qmCourt00:['前门西大街两侧按冬夏屋面、院墙和支巷的交接重建。树下绿化及院地单列，门窗与坡度含推定。',['街区资料','http://m.cyol.com/gb/articles/2023-12/27/content_dqONnoh07L.html']],
   qeCourt00:['前门东侧按街坊逐段核对，车道、树地和停车处单列。同地图编号的六段低屋保留分离的瓦顶。侧街门窗、附屋和檐高仍为近似。',['前门街景','https://xinwen.bjd.com.cn/content/s6757f7a6d5deebfff5b357d8.html']],
   jiAnRightCorner:['吉安所右巷与景山后街转角。1337 分四翼和短檐，1351、1353 分开转折。树下附屋、院墙和檐高仍需核实。',['吉安所右巷 · 参考 1','https://baike.sogou.com/m/v10984939.htm'],['吉安所右巷 · 参考 2','https://www.thepaper.cn/newsDetail_forward_7931350']],
   jiAnLeftNorth:['吉安所左巷北段。516、1370 沿斜向院墙分翼。门窗朝向、后院低棚和灰墙高度估算。',['吉安所左巷北段 · 参考 1','https://www.toutiao.com/w/1821825137588416/'],['吉安所左巷北段 · 参考 2','https://m.thepaper.cn/rss_newsDetail_7931350']],
@@ -570,7 +523,8 @@ const refs={
   qianqingWay:['乾清门北侧高台甬路连至乾清宫月台。依据故宫图录布置四座香炉，南面两梯和东西踏跺对齐各自轮廓。栏板、踏步数与香炉细部为推算。',museum('乾清门',236473),museum('乾清宫',236472),osm('御路',638807694),osm('月台',638981261)],
   jiaotai:['后三宫共用约 2 米高的工字形台基。交泰殿四面明间各四扇隔扇门，南面次间槛窗。东西踏跺两旁各有五间小房。门扇角度、小房檐高和墙顶装饰为推算。',museum('交泰殿',236467),wiki('交泰殿'),osm('交泰殿',638981229),osm('东阶',638981192),osm('西阶',638981193)],
   kunning:['坤宁宫面阔九间、进深三间。南面东次间双扇板门，其余窗按直棂吊搭窗表现。北阶和东西暖殿围墙按地图定位，北窗、五金与屋顶高度为推算。',wiki('坤宁宫'),osm('坤宁宫',639012193),osm('北阶',639012133),osm('西侧围墙',639012166)],
-  baoyun:['故宫记录北楼每层 376.8 平方米，东西楼各 118.2 平方米。三楼均有两层和半地下室。按实拍分设白色连廊、入口雨棚、石匾山花和侧楼双向台阶。檐高、背面开窗、石雕与咸安门木构为推算。',['故宫博物院 · 修缮记录','https://www.dpm.org.cn/classify_detail/180962.html'],['北楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/60278.jpg'],['侧楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/60282.jpg'],museum('咸安宫',236576),osm('宝蕴楼',40586549),osm('咸安门',40542452)],
+  baoyun:['故宫修缮资料记载，北楼每层 376.8 平方米，东西楼各 118.2 平方米。三楼均为地上两层及半地下室。按划格红浆水泥外墙、白色窗线、双层铁窗和鱼鳞状牛舌瓦分别制作。院方照片为修缮前记录，背立面、檐高、开启角和现状色差仍需复核。',['故宫博物院 · 修缮记录','https://www.dpm.org.cn/classify_detail/180962.html'],['北楼实拍','https://img.dpm.org.cn/Uploads/Picture/dc/60278.jpg'],['侧楼与双向石阶','https://img.dpm.org.cn/Uploads/Picture/dc/60282.jpg'],['露台石狮与屋瓦','https://img.dpm.org.cn/Uploads/Picture/dc/60281.jpg'],osm('宝蕴楼',40586549)],
+  xianan:['咸安门。匾额按故宫照片中的竖排金字、蓝地和红色卷边复原，彩画与字形为手绘近似。檐下木构与门扇尺寸有估算。',museum('咸安宫',236576),['故宫博物院 · 匾额近景','https://img.dpm.org.cn/Uploads/Picture/dc/8279[1024].jpg'],osm('咸安门',40542452)],
   fanglue:['旧图的方略馆等轮廓与现状有出入。按故宫公布的工字形布局及夏冬两季影像合并旧面，保留两排长屋脊、中部连接和南侧突出部。开间、铺装和高度含估计。',['故宫博物院 · 北区改造','https://www.dpm.org.cn/classify_detail/236625.html'],osm('旧图轮廓',40586556)],
   westOffices:['内金水河西岸的灰顶院落、北侧折角浅屋面及窄条房按两期正射定位。旧图与现状不完全一致，沿河屋高、开间及门向为推算，建筑用途待核。',osm('北房',40586551),osm('西北院',650787467),osm('北条房',650787466),museum('咸安宫旧址',236576)],
   zhendu:['太和门西为贞度门，东为昭德门。按各自台基、门道和两侧庑房轮廓定位，区分南侧实墙与北侧柱廊。小阶高差、门钉和山花按实拍推算。',museum('太和门',236439),commons('南面','Beijing_(November_2016)_-_345.jpg'),commons('北面','Beijing_(November_2016)_-_363.jpg'),osm('贞度门',638320793),osm('昭德门',638320792)],
@@ -883,19 +837,11 @@ refs.wfFriendshipSide=refs.wfFriendship
 refs.wfCapitalHotelEntry=refs.wfCapitalHotelCourt=refs.wfCapitalHotel
 refs.wfTaijiHotel=refs.wfTaijiLane=refs.wfTaijiMiddle=refs.wfTaijiNorth=refs.wfTaijiResidence=refs.wfTaijiSouth=refs.wfTaiji
 refs.wfBJHospitalCourt=refs.wfBJHospitalLane=refs.wfBJHospitalNorth=refs.wfBJHospitalSouth=refs.wfBJHospital
-refs.qmOffice=refs.qmOfficeYard=refs.qmAnnex=refs.qmCongress
-refs.qmPageN=refs.qmPage
-refs.qmMall=refs.qmHutong=refs.qmRoast=refs.qmTai=refs.qmQuanye
 refs.qeArrow=refs.qeOpen=refs.qeGate
 refs.qeArchN=refs.qeAvenue=refs.qeAvenueE=refs.qeCoffee=refs.qeTea=refs.qeTianfu=refs.qeArch
 refs.qeMiniso=refs.qeSweets=refs.qeWax=refs.qeArch
 refs.qeClock=refs.qeRailN=refs.qeLodge=refs.qeStationSign=refs.qeRail
 refs.qeExpoE=refs.qeExpo
-refs.qmCourt02=refs.qmCourt03=refs.qmCourt04=refs.qmCourt05=refs.qmCourt10=refs.qmCourt12=refs.qmCourt00
-refs.qmCourt13=refs.qmCourt14=refs.qmCourt15=refs.qmCourt20=refs.qmCourt22=refs.qmCourt23=refs.qmCourt00
-refs.qmCourt24=refs.qmCourt25=refs.qmCourt32=refs.qmCourt33=refs.qmCourt34=refs.qmCourt35=refs.qmCourt00
-refs.qmCourt41=refs.qmCourt42=refs.qmCourt43=refs.qmCourt44=refs.qmCourt45=refs.qmNW=refs.qmCourt00
-refs.qmSW=refs.qmCourt00
 refs.qeCourt01=refs.qeCourt02=refs.qeCourt03=refs.qeCourt04=refs.qeCourt05=refs.qeCourt11=refs.qeCourt00
 refs.qeCourt12=refs.qeCourt13=refs.qeCourt14=refs.qeCourt15=refs.qeCourt20=refs.qeCourt21=refs.qeCourt00
 refs.qeCourt22=refs.qeCourt23=refs.qeCourt24=refs.qeCourt25=refs.qeCourt30=refs.qeCourt31=refs.qeCourt00
@@ -934,17 +880,11 @@ refs.jingZhenGate=refs.jingZhenHall=refs.jingZhenRoof=refs.jingGuanEntry
 refs.jingYongNorth=refs.jingYongRear=refs.jingYongEast=refs.jingYongCourt=refs.jingYongWall=refs.jingYongPlan=refs.jingYongGate
 refs.jingXiGreenCourt=refs.jingXiGreenWing=refs.jingXiPond=refs.jingXiSquare=refs.jingXiSchool=refs.jingXiClass=refs.jingXiGreen
 refs.jingXiTrack=refs.jingXiAnnex=refs.jingXiLong=refs.jingXiPlot=refs.jingXiGreen
+refs.jingXiWallDoor=refs.jingXiPaving=refs.jingXiRed=refs.jingXiGreen
 refs.jingNorthLawn=refs.jingNorthEast=refs.jingNorthWest=refs.jingNorthEaves=refs.jingNorthCorner=refs.jingNorthGarden=refs.jingNorthBed
 refs.jingNorthTent=refs.jingNorthCanopy=refs.jingNorthBeds=refs.jingNorthBed
 refs.jingNorthFront=refs.jingNorthReturn=refs.jingNorthCourts=refs.jingNorthHouse=refs.jingNorthHall=refs.jingNorthPlan=refs.jingNorthStreet
-refs.hpBlueE=refs.hpBlueS=refs.hpNPC=refs.hpPlaza
-refs.hpCourt=refs.hpSports
-refs.hpTerrace=refs.hpBlockNW
-refs.hpTerraceE=refs.hpBlockNE
-refs.hpGate=refs.hpGateSide=refs.hpHall=refs.hpZhengyi
-refs.hpCollege=refs.hpWestSchool=refs.hpSchool
-refs.hpYardE=refs.hpYard55
-refs.hpYardDoor=refs.hpYard25
+refs.jingNorthDisplay=refs.jingNorthParapet=refs.jingNorthVerge=refs.jingNorthStreet
 refs.nlNanluoExit02=refs.nlNanluoExit03=refs.nlNanluoExit04=refs.nlNanluoExit05=refs.nlNanluoExit01
 refs.nlDiAnAvenue02=refs.nlDiAnAvenue03=refs.nlDiAnAvenue01
 refs.nlFireWest02=refs.nlFireWest03=refs.nlFireWest04=refs.nlFireWest05=refs.nlFireWest01
@@ -1065,7 +1005,8 @@ refs.chongSW=refs.chongSE=refs.chongNE=refs.chongNW
 refs.hanxu=refs.nanhu
 refs.huanzhang=refs.ningdao
 refs.zuoyi=refs.youyi
-refs.baoyunFront=refs.xianan=refs.baoyun
+refs.baoyunFront=refs.baoyunCourt=refs.baoyunWestWing=refs.baoyunEastWing=refs.baoyunWindow=refs.baoyunLion=refs.baoyunTiles=refs.baoyun
+refs.xiananSign=refs.xianan
 refs.westBend=refs.westOffices
 refs.zhaode=refs.zhendu
 refs.zhongzuo=refs.houzuo=refs.houyou=refs.zhongyou
@@ -1092,10 +1033,16 @@ refs.templePark=refs.temple
 refs.qianGate=refs.qianmen
 refs.qianArrow=refs.qianmen
 
+addStreetNotes(refs)
+addLaneNotes(refs)
+
 export function evidence(id,site){
   const [note,...links]=refs[id]??['此位置由坐标指定，尚未逐栋核查。点击建筑可查看数据来源。']
+  const exterior=exteriorViews(id)
+  const approval=exterior?'<p><b>沿街精修通过 · '+exterior.label+'</b><br>'+exterior.date+'　'+exterior.checked+exterior.limits+'</p>':''
+  if(exterior)links.unshift(['同机位对比 · '+exterior.label,'./review/index.html#'+(exterior.views.includes(id)?id:exterior.views[0])])
   const [,,,lon,lat]=site
   links.unshift(['地图定位 · OpenStreetMap','https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon])
-  return '<p>'+note+'</p><p>取景中心　'+lon.toFixed(6)+'° E　'+lat.toFixed(6)+'° N</p>'+
+  return approval+'<p>'+note+'</p><p>取景中心　'+lon.toFixed(6)+'° E　'+lat.toFixed(6)+'° N</p>'+
     links.map(([label,url])=>'<p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a></p>').join('')
 }

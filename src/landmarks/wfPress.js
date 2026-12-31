@@ -256,14 +256,14 @@ export function courtyardHouse(s,x,z,w,d,h,a=0,c=slate,wall=0xa49689){
   s.block('ceramic',x,z,h+.96*H,w+.98,.39,.29,grey,roof,a)
 }
 
-export function streetRange(s,r,h,floors,c,style=0){
+export function streetRange(s,r,h,floors,c,style=0,customSide=-1){
   const dir=winding(r)
   s.extrude('stone',r,.11,h-.13,c)
   s.cap('concrete',r,h,style===1?0x817a71:0xa39d92)
   for(let i=0;i<r.length;i++){
     const e=line(s,r[i],r[(i+1)%r.length],dir),{l,pane,box}=e
     box('stone',l/2,.04,h-.37,l,.37,.68,c,roof)
-    if(l<3.18)continue
+    if(l<3.18||i===customSide)continue
     const count=Math.max(1,Math.round(l/[3.54,2.98,4.14,4.38][style])),w=l/count
     const horizontal=Math.abs(r[i][0]-r[(i+1)%r.length][0])>l*.7
     const wide=horizontal&&l>16,W=w*[.63,.54,.74,.79][style]

@@ -589,20 +589,41 @@ export function buildParks(ctx) {
       [380265,928600],[380276,928609],[380277,928667]],
     [[379847,928409],[379839,928617]],
   ]
-  for(const walk of walks)for(let i=1;i<walk.length;i++)
-    link(xy(...walk[i-1]),xy(...walk[i]),len=>{
-      box('bridge',stone,0,.46,0,len+.72,.51,3.12)
+  // eastWuLong supplies the five roofs and the stone parapets. Stop
+  // the curved bridge rails at the platforms instead of crossing them.
+  const wulong=[[379384,928536],[379614,928492],[379854,928416],[380080,928513],[380292,928580]]
+  const spans=[10.481,10.944,13.838,10.596,10.571]
+  const decks=wulong.map((p,i)=>[...xy(...p),spans[i]/2-.091])
+  for(const walk of walks)for(let i=1;i<walk.length;i++){
+    const a=xy(...walk[i-1]),b=xy(...walk[i])
+    const along=t=>[mix(a[0],b[0],t),mix(a[1],b[1],t)]
+    let from=0,to=1
+    for(const [x,z,r] of decks){
+      const inside=([u,v])=>Math.max(Math.abs(u-x),Math.abs(v-z))<r
+      const start=inside(a),end=inside(b)
+      if(start&&end){to=0;break}
+      if(start===end)continue
+      let lo=0,hi=1
+      for(let j=0;j<12;j++){
+        const t=(lo+hi)*.5
+        if(inside(along(t))===start)lo=t
+        else hi=t
+      }
+      if(start)from=Math.max(from,hi)
+      else to=Math.min(to,lo)
+    }
+    if(to-from<.006)continue
+    link(along(from),along(to),len=>{
+      box('bridge',stone,0,.303,0,len+.72,.508,3.12)
       for(const side of [-1,1]){
-        rail(-len/2,side*1.48,len/2,side*1.48,.97,'bridge')
+        rail(-len/2,side*1.48,len/2,side*1.48,.812,'bridge')
         box('bridge',paving,-len/2,-1.8,side*1.14,.51,2.32,.51)
       }
     })
-  const wulong=[[379384,928536],[379614,928492],[379854,928416],[380080,928513],[380292,928580]]
+  }
   wulong.forEach(([x,z],i)=>site(x,z,1,()=>{
-    const w=i===2?14.4:11
-    box('bridge',paving,0,-2.04,0,w,2.15,w)
-    if(i%2===0) pavilion(w,i===2?13:10.8,4,2,green,gold,false)
-    else hall(w,w*.92,8.3,3,1,green,true)
+    const w=spans[i]-.247
+    box('bridge',paving,0,-2.04,0,w,1.063,w)
   }))
   finish('五龙亭')
 
@@ -616,20 +637,16 @@ export function buildParks(ctx) {
       at(0,.78,25,0,()=>hall(15,5,8,3,1,green,true))
     })
   })
-  // Xitian Fanjing and the 25.86 × 6.65 × 1.42 m double-sided screen.
+  // The Xitian Fanjing halls and towers are built by eastBeiHaiNorth.
+  // Retain the park paving, enclosure, planting and Nine Dragon Screen.
   site(382162,930838,.11,()=>{
     box('ground',paving,0,-.08,27,57,.11,77)
-    hall(40,22.5,15.8,7)
     for(const a of [-1,1]) {
-      at(a*25.2,.1,21.8,PI/2,()=>hall(18,8.5,7,5,1,grey))
-      at(a*25.5,.1,49,0,()=>hall(11,9,8,3,1,grey))
       wall(a*28,-11,a*28,67)
       wall(a*28,67,a*11,67)
       for(let i=0;i<6;i++)tree(a*17,0,20+i*6,6.5+random()*2)
     }
   })
-  site(382169,930513,.16,()=>hall(23.8,11.2,10.5))
-  site(382122,930235,.16,()=>hall(24.5,8.6,9,5,1,green,true))
   site(381340,930472,.08,()=>{
     box('wall',stone,0,0,0,26,.81,1.72)
     box('wall',green,0,.81,0,25.86,.75,1.55)

@@ -134,24 +134,129 @@ function machine(s,x,z,y,theta=0){
   for(let i=-2;i<=2;i++)s.block('metal',x+i*.51,z,y+2.29,.081,2.79,0,grey,roof)
 }
 
+// The street fronts have a two-storey portal, two pairs of round stone
+// columns between the glass strips, and a single row of smaller lights
+// running over the three tall central bays. East Chang'an Avenue, Baidu
+// Maps 09002200122212301011348831C and 09002200122105031155518137C.
+function streetTower(s,a,b,wind,front){
+  const {L,box,face,p}=frontage(s,a,b,wind),u=L/2
+  const W=L*.44,slot=W*.29
+  function column(x,y,H,r,c=stone){
+    for(let j=0;j<12;j++){
+      const pt=i=>p(x+r*cos(i*PI/6),.66+r*sin(i*PI/6),y)
+      s.band('stone',pt(j),pt(j+1),H,c)
+    }
+  }
+  const store=(x,d,index)=>{
+    const frame=front===1&&index?0x252326:front===2?0x383536:0x665545
+    box('stone',x,-.15,.16,d,.91,6.23,stone)
+    box('granite',x,.31,.19,d,.29,.42,0x504a45)
+    box('plain',x,.34,.64,d-1.14,.41,5.29,frame)
+    face('darkGlass',x,.591,.72,d-1.52,3.47,0xacb7b9)
+    for(const f of [-1,0,1])box('metal',x+f*(d-1.5)*.258,.63,.68,.059,.14,3.66,silver)
+    box('metal',x,.56,4.22,d-1.21,.28,.11,brass)
+    // The sides of the eastern entrance have separate black and white
+    // display boxes. No recent lease was confirmed for the western wing.
+    if(front===2){
+      box('granite',x,.48,4.32,d-1.19,.26,1.48,index?pale:charcoal)
+      for(const dx of [-.31,0,.31])box('metal',x+dx,.64,4.81,.126,.15,.54,index?charcoal:silver)
+    }else box('lit',x,.57,4.94,d*.34,.18,.18,0xffe9bf)
+  }
+  const gap=front===1?13.12-a[0]:front===2?a[0]-469:a[1]-135.11
+  if(gap>.36){
+    box('darkGlass',u,-gap*.5,.21,L-.08,gap,6.34,0x485964)
+    box('granite',u,-gap*.5,6.49,L,gap+.02,.18,0x917b6e,ground)
+  }
+  box('stone',u,-.5,6.31,L,1,wallTop-6.31,stone)
+  const side=(L-W)/2
+  for(const f of [-1,1]){
+    const v=u+f*(W+side)/2
+    store(v,side,f>0)
+    for(let k=0;k<2;k++){
+      const x=u+f*(W/2+side*(k+.5)/2),w=side*.34
+      face('plain',x,.055,6.92,w+.23,6.98,charcoal)
+      face('pane',x,.091,7.03,w,6.74,0x96b2c4,3,2)
+      for(let j=0;j<10;j++){
+        const y=14.94+j*4.03,H=j===9?2.56:2.91
+        face('plain',x,.07,y-.08,w+.22,H+.14,charcoal)
+        face('pane',x,.139,y,w,H,blue,3,1)
+        box('anodized',x,.22,y-.1,w+.14,.26,.086,grey)
+      }
+      for(const y of [6.5,13.74]){
+        box('metal',x,.92,y,.09,1.84,.1,grey)
+        box('metal',x,1.78,y-.12,.45,.25,.2,grey)
+      }
+    }
+    box('stone',v,.29,6.2,side,.61,.62,stone)
+    box('stone',v,.23,14.07,side,.55,.62,stone)
+  }
+  // The two square-edged bays above the portal have very deep soffits.
+  // Continuous stone jambs return into the tinted glass.
+  box('plain',u,-.1,.17,W,.43,13.98,0x353232)
+  for(const [y,H,n] of [[.35,13.68,3],[18.43,15.64,4],[38.57,11.53,3]]){
+    face('pane',u,.15,y,W-.18,H,0x91aec6,10,n)
+    for(const d of [-1,1]){
+      box('stone',u+d*(W-.29)/2,.63,y,.44,1.42,H,stone)
+      column(u+d*slot*.73,y,H,.69)
+    }
+    box('stone',u,.65,y+H,W,1.61,.38,pale)
+    box('granite',u,.74,y-.22,W,1.61,.22,sand)
+    for(const dx of [-.42,-.31,-.11,0,.11,.31,.42])
+      box('metal',u+W*dx,.198,y,.079,.14,H,grey)
+  }
+  for(const y of [14.96,35.09,51.2]){
+    for(const d of [-1,0,1]){
+      const w=slot*(d?.76:1.07),x=u+d*slot*1.12
+      face('plain',x,.071,y-.1,w+.18,2.83,charcoal)
+      face('pane',x,.159,y,w,2.66,blue,3,1)
+    }
+  }
+  for(const y of [0.16,5.8]){
+    box(y<1?'granite':'anodized',u,1.56,y,W-.44,3.32,.23,y<1?granite:silver)
+    if(y>1)for(let j=-2;j<=2;j++)box('lit',u+j*W/6,2.66,y-.06,.19,.21,.06,0xffefca)
+  }
+  for(let i=0;i<8;i++){
+    const x=u+(i-3.5)*(W-.53)/8
+    face('darkGlass',x,.33,.42,(W-.74)/8,4.91,dark)
+    box('metal',x,.41,.39,.085,.16,4.96,brass)
+  }
+  box('stone',u,.07,54.29,L,.53,1.43,pale)
+}
+
 // Four separately oriented L-shaped crowns enclose each courtyard. The
 // outboard curved volume terminates below the chamfered stone tower.
 function cornerTower(s,cx,dx,dz,innerRound){
   const wind=dx*dz
   const map=([x,z])=>[cx+dx*x,axis+dz*z]
   const p=(x,z)=>map([x,z])
-  const ring=[[9.4,37],[28.5,37],[37,28.5],[37,9.2],[63.7,9.2],[63.7,35.2],[35.2,63.7],[9.4,63.7]].map(map)
+  // Meter offsets from the court centres. The eight outer returns and
+  // drum centres differ on the mapped 1_0 footprints. Columns are the
+  // outer x, z, ends of the chamfer, glass centre and radius.
+  const [X,Z,x0,z0,U,V,r]=cx===west
+    ?dx<0
+      ?dz<0?[68.65,66.5,44.5,33.7,59,49,14.7]   // 12
+        :[68.25,66.9,35.9,33.9,53.7,51.8,14.4] // 26
+      :dz<0?[67.1,65.0,38.9,33.7,54.6,51.2,14.1] // 21
+        :[69.5,67.8,37.5,37.4,55.1,54.2,14.2] // 25
+    :dx<0
+      ?dz<0?[67.9,71.1,35.5,39.5,53.2,56.5,14.3] // 92
+        :[69.1,65.5,37.9,32.4,55.2,50.6,14.4] // 95
+      :dz<0?[71.8,69.3,45.6,35.9,57.1,53.2,14.6] // 64
+        :[63.4,70.7,29.3,40.1,47.2,56.8,14.5] // 91
+  const ring=[[9.4,37],[28.5,37],[37,28.5],[37,9.2],[X,9.2],[X,z0],[x0,Z],[9.4,Z]].map(map)
   edges(ring,(a,b,i)=>{
     if(i===5){
       const {L,face,box}=frontage(s,a,b,wind)
       face('stone',L/2,0,deck,L,wallTop-deck,stone)
       face('pane',L/2,.09,12.8,28.03,41.6,dark,16,10)
       for(let u=0;u<=16;u++)box('anodized',L/2+(u-8)*1.74,.16,12.8,.14,.34,41.6,silver)
-    }else stoneWall(s,a,b,wind)
+    }else if(i===4&&innerRound)streetTower(s,a,b,wind,cx===west?1:2)
+    else if(i===6&&dz>0)streetTower(s,a,b,wind,3)
+    else stoneWall(s,a,b,wind)
     crown(s,a,b,wind)
   })
   s.cap('concrete',ring,wallTop,0xc5b9a7)
-  const drum=arc(49.25,49.25,16.46,-PI*.25,PI*.75,32).map(map)
+  const drum=arc(U,V,r,-PI*.25,PI*.75,32).map(map)
   const drumTop=wallTop-6.06
   glassArc(s,drum,.1,drumTop-.1,0x99bbcf,1)
   s.cap('concrete',drum,drumTop,granite)
@@ -287,50 +392,98 @@ function centre(s){
     s.extrude('anodized',disk(mid+d*(14.1+j*3.33),104-j*.6,.097,10),deck+.06,18.8-j,silver)
 }
 
-function gate(s,[x,z],[a,b]){
+// The east and west entrance close-ups show two outer panes across
+// each jamb, seven vertical rows, and a much smaller, recessed arch.
+// Baidu Maps 09002200122301091258216981C (east, 2023-01-09),
+// 09002200011602210911566832Q (west, 2016-02-21), and
+// 0100220000130824133622159J5 (southwest, 2013-08-24).
+function gate(s,[x,z],[a,b],depth){
   const L=hypot(a-x,b-z),ux=(a-x)/L,uz=(b-z)/L
-  const theta=atan2(uz,ux)
+  const theta=atan2(uz,ux),r=L/2,h=12.33,R=r*.501
   const p=(u,d,y)=>[x+u*ux-uz*d,z+u*uz+ux*d,y]
-  const slab=(m,u,d,y,w,D,H,c)=>s.block(m,...p(u,d,y),w,D,H,c,building,theta)
-  const r=L/2,h=10.9
-  // Semicircular glazed retail arch beneath a taller pair of stone towers.
+  const slab=(m,u,d,y,w,D,H,c,k=building)=>s.block(m,...p(u,d,y),w,D,H,c,k,theta)
+  const q=(t,radius,d)=>p(r+radius*cos(t),d,h+radius*sin(t))
+  const edge=(m,i,j,u,v,d,c)=>s.face(m,[q(i,u,d),q(j,u,d),q(j,v,d),q(i,v,d)],c)
+  const trim=0xd3d6d3,shade=0x4a5e6b
   for(const sign of [-1,1]){
-    const u=r+sign*(r-.95)
-    slab('anodized',u,0,.14,1.86,2.54,h,silver)
-    slab('pane',u,1.34,.32,1.47,.14,h-.41,blue)
-    for(let i=1;i<=5;i++)slab('metal',u,1.43,i*1.89,1.54,.14,.095,silver)
+    const u=r+sign*(r+R)*.5,w=r-R
+    slab('pane',u,.11,.16,w,.28,h-.12,0x8da8b9)
+    slab('darkGlass',r+sign*(r-.08),(.34-depth)*.5,.16,.18,depth+.34,h,0x8292a4)
+    slab('darkGlass',r+sign*(R+.08),(.34-depth)*.5,.16,.18,depth+.34,h,0x738692)
+    for(const d of [r-.1,(r+R)/2,R+.09])
+      slab('anodized',r+sign*d,.39,.14,.175,.34,h,trim)
+    for(let j=0;j<=7;j++){
+      const y=.16+(h-.16)*j/7
+      slab('anodized',u,.43,y-.061,w,.23,.134,trim)
+      if(j>0)slab('metal',r+sign*(r-.01),(.36-depth)*.5,y-.06,.12,depth+.39,.131,grey)
+    }
   }
-  slab('pane',r,-.42,.17,L-3.6,1.1,h-.09,0x9fbadb)
-  const q=(a,i,d=1.28)=>p(r+(r-i)*cos(a),d,h+(r-i)*sin(a))
-  for(let i=0;i<24;i++){
-    const a=PI*i/24,b=PI*(i+1)/24
-    s.face('anodized',[q(a,0),q(b,0),q(b,1.84),q(a,1.84)],silver)
-    s.face('pane',[q(a,.22,1.31),q(b,.22,1.31),q(b,1.67,1.31),q(a,1.67,1.31)],blue)
-    s.face('metal',[q(a,0,-2.14),q(b,0,-2.14),q(b,0),q(a,0)],aluminium)
-    s.face('pane',[p(r,.21,h),q(a,1.8,.21),q(b,1.8,.21)],dark,building,[[4,0],[4+4*cos(a),3*sin(a)],[4+4*cos(b),3*sin(b)]])
-    s.face('anodized',[q(a,1.8,-2.14),q(b,1.8,-2.14),q(b,1.8),q(a,1.8)],grey)
+  // Radial mullions, lintels and the outer shell run back to the mall.
+  for(let i=0;i<28;i++){
+    const a=PI*i/28,b=PI*(i+1)/28
+    edge('pane',a,b,R,r,.26,0x99afbf)
+    for(const k of [R+.1,(r+R)*.5,r-.1])edge('anodized',a,b,k-.086,k+.086,.48,trim)
+    if(i>0&&i%2===0)edge('anodized',a-.014,a+.014,R,r,.501,trim)
+    for(const u of [R,r]){
+      s.face('pane',[q(a,u,-depth),q(b,u,-depth),q(b,u,.33),q(a,u,.33)],u===r?blue:shade)
+      if(i%2===0)s.face('anodized',[q(a,u+.031,-depth),q(a+.027,u+.031,-depth),q(a+.027,u+.031,.43),q(a,u+.031,.43)],trim)
+    }
+    s.face('pane',[p(r,-.83,h),q(a,R,-.83),q(b,R,-.83)],dark,building,
+      [[4,0],[4+4*cos(a),3*sin(a)],[4+4*cos(b),3*sin(b)]])
+    edge('anodized',a,b,1.74,1.89,-.71,trim)
+    if(i>0&&i%7===0)edge('metal',a-.022,a+.022,1.89,R,-.69,trim)
   }
-  slab('anodized',r,1.01,5.42,L-3.54,.81,4.19,0x8b604c)
-  title(s,0,p(2.34,1.44,0),p(L-2.34,1.44,0),5.93,3.07)
-  for(let i=1;i<7;i++)slab('metal',1.81+(L-3.62)*i/7,.55,.17,.12,1.13,5.32,silver)
-  slab('metal',r,1.49,5.07,L-3.27,4.69,.38,silver)
+  const span=2*R-.06
+  slab('pane',r,-.96,9.42,span,.24,h-9.42,blue)
+  for(const sign of [-1,1]){
+    slab('anodized',r+sign*1.81,-.7,9.4,.16,.17,h-9.4,trim)
+    slab('metal',r+sign*(R+1.8)/2,-.68,h-.07,R-1.8,.18,.14,trim)
+  }
+  slab('anodized',r,-.61,5.38,span,.72,4.13,trim)
+  slab('anodized',r,-.26,5.57,span-.23,.1,3.77,0x853d33)
+  title(s,0,p(r-R+.47,-.17,0),p(r+R-.47,-.17,0),6.06,2.82)
+  slab('plain',r,-1.07,.17,span,.21,5.21,0x24282e)
+  for(let i=0;i<6;i++){
+    const w=span/6,u=r+(i-2.5)*w
+    slab('darkGlass',u,-.88,.23,w-.067,.087,5.11,0x889b9e)
+    slab('anodized',u,-.77,3.58,w,.12,.098,silver)
+    slab('metal',u-w/2,-.78,.19,.063,.11,5.19,grey)
+    if(i===2||i===3)slab('metal',r+(i-2.5)*.37,-.63,1.12,.061,.16,1.09,brass)
+  }
+  // Distinct forecourts. The east entrance has stone tubs, the west
+  // one dark planted pots. Keep an accessible central gap at each door.
+  const side=Math.abs(uz)>.5,west=uz>0
+  if(side){
+    slab('granite',r,1.17,.121,L+1.2,8.21,.082,0xc2b9ae,ground)
+    for(const v of [-7.68,-4.45,-1.54,1.54,4.45,7.68]){
+      const X=p(r+v,west?4.21:3.4,.21),rad=west?.47:.66
+      s.extrude('granite',disk(X[0],X[1],rad,14),.202,west?.58:.94,west?0x543d36:granite,ground)
+      s.extrude('anodized',disk(X[0],X[1],rad+.027,14),west?.77:1.14,.088,west?charcoal:brass,ground)
+      for(let j=0;j<3;j++)s.extrude('plain',disk(X[0],X[1],rad*[.78,.96,.68][j],10),
+        (west?.85:1.22)+j*.19,.201,[0x435335,0x536636,0x647548][j],'green')
+    }
+  }
 }
 
 function mall(s){
   // The retail floor connects all eleven mapped upper outlines. A
   // cut-out at the central staircase exposes the full run to grade.
-  const site=[[7,8],[18,2],[152,2],[171,9],[314,9],[336,1],[465,1],[476,9],
-    [476,124],[465,138.44],[mid+24,138.44],[mid+13.4,112.44],[mid-13.4,112.44],
-    [mid-24,138.44],[19,138.44],[7,125]]
+  const site=[[13.12,8],[18,2],[152,2],[171,9],[314,9],[336,1],[465,1],[469,9],
+    [469,124],[465,135.11],[mid+24,135.11],[mid+13.4,112.44],[mid-13.4,112.44],
+    [mid-24,135.11],[19,135.11],[13.12,125]]
   s.extrude('anodized',site,.09,deck-.09,charcoal)
   s.cap('granite',site,deck+.035,0xc6beb2,ground)
   edges(site,(a,b,i)=>{
     if(i===10||i===11||i===12)return
-    const {L,box,face}=frontage(s,a,b)
+    const {L,box,face,p}=frontage(s,a,b)
     const n=Math.max(1,Math.round(L/6.84))
     face('pane',L/2,.085,.41,L,4.82,blue,n*4,2)
     for(let j=0;j<n;j++){
       const u=L*(j+.5)/n
+      // Only the recessed stretches between the towers have this
+      // shallow, one-storey shopfront. The stone portals reach grade.
+      const x=p(u,0,0)[0]
+      if(i===7||i===15||((i===9||i===13)&&(x<124||x>363)))continue
       box('stone',j*L/n,.36,.19,.74,1.08,6.51,pale)
       face('lit',u,.18,5.29,L/n-.86,.16,0xf1dcac)
       const w=L/n-.88
@@ -351,7 +504,7 @@ function mall(s){
         box('anodized',u,.61,5.91,w+.44,1.38,.19,grey)
       }
     }
-    box('stone',L/2,.48,6.13,L+.03,1.55,.62,stone)
+    if(i!==7&&i!==15)box('stone',L/2,.12,6.13,L+.03,.63,.48,stone)
   })
   for(const cx of [west,east]){
     for(const d of [-1,1])for(const k of [-1,1])cornerTower(s,cx,d,k,cx===west?d<0:d>0)
@@ -368,7 +521,7 @@ function mall(s){
       const a=2*PI*i/24,b=a+2*PI/24
       s.face('metal',[glass(4.07,deck+1.85,a),glass(4.07,deck+1.85,b),glass(0,deck+7.02,a)],silver)
     }
-    gate(s,[cx-8.95,139.07],[cx+8.95,139.07])
+    gate(s,[cx-8.95,139.07],[cx+8.95,139.07],5.21)
     // The transversely glazed links connect each pair of upper malls.
     for(const d of [-1,1]){
       const x=cx+d*51.09
@@ -377,8 +530,8 @@ function mall(s){
       for(let i=0;i<10;i++)s.block('pane',x,axis-8.55+i*1.9,deck+5.17,20.92,1.76,.14,blue,roof)
     }
   }
-  gate(s,[6.14,axis-8.95],[6.14,axis+8.95])
-  gate(s,[476.86,axis+8.95],[476.86,axis-8.95])
+  gate(s,[6.14,axis-8.95],[6.14,axis+8.95],7.66)
+  gate(s,[476.86,axis+8.95],[476.86,axis-8.95],8.57)
 }
 
 function plaza(s){

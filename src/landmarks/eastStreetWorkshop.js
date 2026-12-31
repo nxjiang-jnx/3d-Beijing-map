@@ -7,6 +7,18 @@ import {serviceRoom} from './westMoatSouth.js'
 // recorded width is the ridge span, doors face local south. Work in
 // metres. Use the existing palace tile and wood surface batches.
 const B='building',R='roof',W='wall',stone=0xb7afa3
+// Match brick coursing across long walls and returns, including sloped
+// lots. A texture repeat spans eight stretchers by twenty-four courses.
+export function masonry(f,x,y,z,w,d,h,tint){
+  const a=w/2,b=d/2
+  for(const k of signs){
+    const p=(u,v,t)=>[x+u,y+v,z+t],s=2.016
+    f.quad('eastMasonry',[p(-a,k*b,0),p(a,k*b,0),p(a,k*b,h),p(-a,k*b,h)],tint,W,w/s,h/s,x/s,z/s)
+    f.quad('eastMasonry',[p(k*a,-b,0),p(k*a,b,0),p(k*a,b,h),p(k*a,-b,h)],tint,W,d/s,h/s,y/s,z/s)
+  }
+  f.block('plain',x,y,z+h,w,d,0,tint,W)
+}
+
 export function hutongRange(shop,[id,x,n,w,d,yaw,e,rise,bays,doors]){
   // Open features keep the underlying lane or court material.
   if(!e)return
@@ -27,7 +39,7 @@ export function hutongRange(shop,[id,x,n,w,d,yaw,e,rise,bays,doors]){
   }
   const f=frame(shop,x,n,yaw),pitch=(w-.632)/bays,front=-d/2+.419
   f.block('base',0,0,.056,w-.172,d-.392,.356,stone,B,1.751)
-  f.block('base',0,0,.412,w-.299,d-.834,e-.534,[0xa39d94,0x88877f,0x908d89,0xb4b0a4,0x979996][id%5],W,1.897)
+  masonry(f,0,0,.412,w-.299,d-.834,e-.534,[0xb7afa6,0x9b9a92,0xa49f9b,0xc7c4b7,0xaaaaa8][id%5])
   f.block('plain',0,0,e-.328,w-.177,d-.362,.186,0x594d41,B)
   for(let j=0;j<bays;j++){
     const u=(j+.5-bays/2)*pitch,r=Math.min(1.429,pitch*.373),door=doors.includes(j)
@@ -50,12 +62,12 @@ export function hutongRange(shop,[id,x,n,w,d,yaw,e,rise,bays,doors]){
       f.block('plain',u,v+.108,h-.104,1.572,.25,.109,0x746f67,B)
     }
   }
-  pitchRoof(f,w,d,e,e+rise)
+  pitchRoof({...f,grid:(mat,rows)=>f.grid('clay',rows,id%3?0x626467:0x6c6b68,R)},w,d,e,e+rise)
 }
 
 export function brickScreen(shop,x,y,u,v,h=2.473){
   const f=frame(shop,(x+u)/2,(y+v)/2,Math.atan2(v-y,u-x)),w=Math.hypot(u-x,v-y)
-  f.block('base',0,0,.057,w,.334,h-.057,0x938f89,W,1.427)
+  masonry(f,0,0,.057,w,.334,h-.057,0xa7a39d)
   f.block('plain',0,0,h,w+.073,.486,.126,0x565752,W)
   f.block('plain',0,0,h+.126,w+.052,.272,.088,0x494a47,W)
   f.block('base',0,0,.051,w,.441,.491,0x656361,W,1.634)
@@ -133,7 +145,7 @@ export function hipTop(f,w,d,e,rise,colour){
 export function streetBuilding(shop,x,n,w,d,yaw,levels,e,rise,bays,col,roof=0x777875){
   const f=frame(shop,x,n,yaw),a=w/2,b=d/2,level=(e-.694)/levels
   f.block('base',0,0,.071,w-.334,d-.33,.485,stone,B,1.794)
-  f.block('plain',0,0,.556,w-.673,d-.756,e-.674,col,W)
+  f.block('lime',0,0,.556,w-.673,d-.756,e-.674,col,W)
   f.block('plain',0,0,e-.416,w-.278,d-.314,.192,0xd7cdb9,B)
   for(const k of signs){
     const p=(w-.997)/bays,v=k*(b-.347)
@@ -143,7 +155,7 @@ export function streetBuilding(shop,x,n,w,d,yaw,levels,e,rise,bays,col,roof=0x77
       for(let i=0;i<bays;i++){
         const u=(i+.5-bays/2)*p,r=Math.min(1.483,p*.333)
         const door=!j&&k<0&&i===Math.floor(bays/2),lo=door?.453:z+level*.236,hi=z+level*.846
-        f.block('plain',u,v,lo,2*r,.119,hi-lo,(i+j)%3?0x49595d:0x5c696a,B)
+        f.block('houGlass',u,v,lo,2*r,.119,hi-lo,(i+j)%3?0xacb8be:0xc4c8c6,B,1.745)
         for(const s of [-1,0,1])f.block('plain',u+s*r,v+k*.076,lo,.073,.083,hi-lo,0xd9d0bb,B)
         f.block('plain',u,v+k*.088,hi-.471,2*r,.082,.058,0xd9d0bb,B)
         f.block('plain',u,v+k*.094,lo-.087,2*r+.197,.232,.096,0xe1d6c4,B)

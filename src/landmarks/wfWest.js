@@ -91,6 +91,11 @@ function lettering(k){
 // https://www.beijing.gov.cn/tsbj/sys/zwm/202108/W020210823365805378116.jpg
 // https://www.beijing.gov.cn/tsbj/sys/zwm/202108/W020210823365805575468.jpg
 // https://www.sina.cn/news/detail/5313721086772294.html
+// The three raised central bays, triple lights and gilded medallions
+// are visible along the entrance axis in Baidu Maps 2013-08-24,
+// 0100220000130824130408018J5, 0100220000130824130405834J5,
+// 0100220000130824130415257J5 and 0100220000130824130428299J5.
+// Use the permanent masonry details, not the 2013 display campaigns.
 function oldDepartment(k,art){
   const clay=0xc7856c,peach=0xd4977c,brick=0xb17463,darkRed=0x7c483f
   const f=elevation(k,art,oldStore[3],oldStore[0])
@@ -127,7 +132,7 @@ function oldDepartment(k,art){
       piece('stone',x+s*(w/2-.28),4.75,d+.201,.48,side?13.9:17.43,.59,peach)
       piece('stone',x+s*(w/2-.57),4.91,d+.126,.134,13.5,.32,brick)
     }
-    if(Math.abs(i)===1){
+    if(Math.abs(i)===2){
       piece('metal',x,5.33,d+.12,w-1.03,13.19,.29,brass)
       sign('poster'+(i<0?0:1),x,5.48,d+.292,w-1.25,12.94)
     }else windows(f,x,d,side?2:3,side?1.96:1.58,4)
@@ -135,9 +140,18 @@ function oldDepartment(k,art){
       panel('glass',x,19.38,d+.055,w-1.03,1.78,0xc8f1da)
       for(let j=-1;j<=1;j++)piece('metal',x+j*1.23,19.35,d+.128,.105,1.83,.175,dark)
       if(Math.abs(i)<2){
-        piece('stone',x,19.27,d+.39,w,.71,.84,clay)
-        for(let j=-5;j<=5;j++)piece('stone',x+j*.45,19.99,d+.63,.14,.43,.17,peach)
-        piece('stone',x,20.39,d+.62,w,.136,.34,peach)
+        piece('stone',x,19.27,d+.39,w,.51,.84,clay)
+        for(let j=-5;j<=5;j++)piece('stone',x+j*.45,19.78,d+.63,.14,.43,.17,peach)
+        piece('stone',x,20.18,d+.62,w,.136,.34,peach)
+        // Shallow segmented arches recess behind the crown moulding.
+        const q=(n,h,t)=>point(x+(n/6-1)*2.51,20.94+.37*sin(PI*n/12)+h,d+t)
+        for(let j=0;j<12;j++){
+          k.face('stone',[q(j,0,.73),q(j+1,0,.73),q(j+1,.22,.73),q(j,.22,.73)],peach)
+          k.face('stone',[q(j,0,.73),q(j+1,0,.73),q(j+1,0,.09),q(j,0,.09)],darkRed)
+          k.face('plain',[point(x+(j/6-1)*2.51,20.31,d+.19),point(x+((j+1)/6-1)*2.51,20.31,d+.19),q(j+1,0,.19),q(j,0,.19)],0x68453a)
+        }
+        piece('stone',x,21.22,d+.81,.31,.36,.24,peach)
+        for(const b of [-1,1])piece('stone',x+b*2.47,20.26,d+.36,.26,.73,.76,peach)
       }
     }
     // Door portals, illuminated transoms, canopy returns, granite pilasters.
@@ -167,7 +181,13 @@ function oldDepartment(k,art){
     for(let j=0;j<6;j++){
       const a=x+.215*w*(j-2.5)*.69
       const disk=Array.from({length:12},(_,q)=>point(a+.308*cos(q*tau/12),4.103+.355*sin(q*tau/12),d+.571))
-      k.face('metal',disk,0xe8bf6d)
+      k.face('metal',disk,0xd3a053)
+      for(let q=0;q<12;q++){
+        const pos=(i,r,h)=>point(a+r*cos(i*tau/12),4.103+r*1.14*sin(i*tau/12),d+.571+h)
+        k.face('metal',[pos(q,.309,0),pos(q+1,.309,0),pos(q+1,.227,.051),pos(q,.227,.051)],0xe9c77f)
+        k.face('metal',[pos(q,.227,.051),pos(q+1,.227,.051),pos(q+1,.19,.01),pos(q,.19,.01)],0x896237)
+      }
+      piece('anodized',a,4.02,d+.609,.14,.17,.076,0xf2cb7a)
     }
     piece('metal',x,4.56,d+.86,w,.24,2.07,brass)
     piece('stone',x,4.75,d+.97,w,.32,2.28,cream)
@@ -177,6 +197,20 @@ function oldDepartment(k,art){
     [22.37,32.34,1.51,.13,peach]])piece('stone',u,h,1.89,W,H,D,c)
   for(let j=-8;j<=8;j++)piece('metal',u+j*1.184,5.05,3.41,.062,2.18,.084,brass)
   sign('old',u,5.174,3.546,20.93,2.44)
+  for(let j=-5;j<=5;j++){
+    piece('metal',u+j*2.24,4.37,3.17,.096,.21,1.08,0x735742)
+    piece('lit',u+j*2.24,4.44,3.73,.42,.12,.21,0xffde99)
+  }
+  // The flush stone forecourt is interrupted only by the paired chains.
+  for(const d of [-1,1])for(let j=0;j<6;j++){
+    const x=u+d*(3.91+j*.21),t=5.22+3.92*j
+    piece('metal',x,.17,t,.104,.87,.104,dark)
+    piece('metal',x,.95,t,.147,.13,.147,brass)
+    piece('granite',x,.168,t,.31,.09,.31,iron,ground)
+    if(j===5)continue
+    const chain=(v,h)=>point(x+d*.21*v,.91-.27*sin(PI*v)+h,t+3.92*v)
+    for(let n=0;n<8;n++)k.face('metal',[chain(n/8,0),chain((n+1)/8,0),chain((n+1)/8,.033),chain(n/8,.033)],dark)
+  }
   piece('metal',u,22.35,-.67,.079,6.33,.079,iron,roof)
   for(let i=0;i<3;i++){
     const g=elevation(k,art,oldStore[i],oldStore[i+1])

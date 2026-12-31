@@ -71,17 +71,142 @@ function homes(s,id,h,n,c){
   }
 }
 
+// Taijichang, west elevations. Street sources are visual references.
+// 2023-01-04 Baidu Maps 09002200122301041630035601C and
+// 09002200122301041630024351C show the red gate and one low ridge
+// where the public height fallback for plot 245 suggested four floors.
+// Roof slopes, painted finishes and heights behind the walls are estimates.
+function headLane(s){
+  const wall='wall',grey=0x80776c,wood=0x77362b
+  s.extrude('hutongBrick',plans[245],.14,3.38,grey)
+  gardenHip(s,-11.61,979.62,23.62,10.66,3.59,1.52,slate,PI/2-.016)
+  function stretch(a,b){
+    const {l,box,p}=line(s,a,b,-1)
+    box('hutongBrick',l/2,0,.14,l,.43,3.04,grey,wall)
+    box('granite',l/2,.02,.12,l,.53,.29,0x675e55,wall)
+    box('hutongBrick',l/2,0,3.18,l,.66,.17,grey,wall)
+    box('ceramic',l/2,0,3.35,l,.81,.14,slate,roof)
+    for(const d of [-1,1])s.face('panTiles',[p(0,0,3.75),p(l,0,3.75),p(l,.53*d,3.43),p(0,.53*d,3.43)],0x6b645c,roof,l,.61)
+    box('ceramic',l/2,0,3.71,l,.17,.13,slate,roof)
+  }
+  const at=z=>[-18.74+(z-968)*.009,z]
+  stretch(at(957.9),at(984.35))
+  stretch(at(987.61),at(998.33))
+  stretch(at(998.33),[.8,997.95])
+  const {box,pane,p}=line(s,at(984.35),at(987.61),-1)
+  const x=1.63
+  box('granite',x,.34,.16,3.45,1.02,.21,ash,ground)
+  box('plain',x,.24,.35,3.35,.22,2.88,0x3c211a,wall)
+  for(const d of [-1,1]){
+    box('plain',x+d*.72,.39,.35,1.412,.12,2.81,0x8b2b21,wall)
+    box('plain',x+d*1.55,.36,.36,.24,.43,2.9,wood,wall)
+    pane('metal',x+d*.14,.482,1.41,.087,.22,0x9b7344,wall)
+    box('plain',x+d*1.59,.48,3.16,.34,.77,.47,wood,wall)
+    s.face('panTiles',[p(-.62,0,4.41),p(3.89,0,4.41),p(3.89,d*1.09,3.76),p(-.62,d*1.09,3.76)],0x6a5d51,roof,4.51,1.27)
+  }
+  box('plain',x,.37,3.17,3.99,.69,.51,wood,wall)
+  box('ceramic',x,0,4.38,4.57,.23,.16,slate,roof)
+  for(let i=-7;i<=7;i++)box('plain',x+i*.284,.62,3.63,.16,.91,.14,0x682f28,wall)
+}
+// The yellow two-storey return has open upper loggias, a balustrade and
+// a wrought iron fence. 2016-01-26 09002200011601261403269872K and
+// 2019-01-25 09002200121901251322323292Q.
+function sideCourt(s){
+  const cream=0xe8d9bc
+  for(const [x,z,w,H] of [[-6.78,1013.4,7.55,9.75],[-6.44,1067.66,8.71,8.09]]){
+    const {box,pane}=line(s,[x,z-w/2],[x,z+w/2],-1)
+    const m=w/2
+    box('stone',m,.29,.18,w,.61,H-.21,cream)
+    for(const y of [.73,H*.51]){
+      box('plain',m,.62,y,w-.83,.19,H*.39,0x54483a)
+      for(let i=-1;i<=1;i++){
+        pane('darkGlass',m+i*(w-.94)/3,.76,y+.08,(w-1.27)/3,H*.35,0x949b93)
+        for(const t of [-.33,.33])pane('metal',m+i*(w-.94)/3+t,.8,y+.08,.066,H*.35,putty)
+      }
+      for(let i=0;i<=4;i++)box('stone',.34+i*(w-.68)/4,1.21,y,.48,.59,H*.4,cream)
+    }
+    box('granite',m,.96,H*.485,w+.09,1.52,.3,cream)
+    for(let j=0;j<=24;j++)box('stone',.22+j*(w-.44)/24,1.35,H*.5,.107,.14,.89,cream)
+    box('stone',m,1.34,H*.5+.85,w,.29,.15,pale)
+    box('stone',m,.92,H*.89,w+.43,1.86,H*.11,cream)
+    box('granite',m,1.06,H-.16,w+.76,2.03,.26,pale)
+  }
+  for(const [a,b,fence] of [[1008.37,1028.9,false],[1037.41,1052.7,false],[1052.7,1079.2,true]]){
+    const {l,box}=line(s,[-13.17,a],[-12.97,b],-1)
+    box('hutongBrick',l/2,0,.12,l,.43,fence?1.18:3.51,0x898985,'wall')
+    if(fence){
+      for(let i=.11;i<l;i+=.243)box('metal',i,0,1.28,.044,.058,2.44,0x343130,'wall')
+      for(const h of [1.43,3.28,3.46])box('metal',l/2,0,h,l,.084,.059,dark,'wall')
+      for(let i=.14;i<l;i+=5.19)box('hutongBrick',i,0,.14,.49,.62,3.72,ash,'wall')
+    }else box('granite',l/2,0,3.64,l,.69,.18,slate,'wall')
+  }
+}
+// The long upper gallery along Taijichang Ertiao has paired arched
+// windows above a banded grey wall. The painted cornice turns the corner.
+// 2023-01-04 09002200122301041602411241C, 09002200122301041602338741C,
+// 09002200122301041602491711C. West side and tiled boundary wall:
+// 2019-01-25 09002200121901251321132342Q, 09002200121901251321091962Q,
+// 09002200121901251321062902Q and 09002200121901251321033372Q.
+function secondLane(s){
+  const r=plans[211],wall='wall',red=0x79433b
+  publicWing(s,r,8.17,2,ash,[0,1])
+  for(const i of [0,1]){
+    const e=line(s,r[i],r[i+1],winding(r)),{l,p,pane,box}=e
+    box('hutongBrick',l/2,.11,4.59,l,.27,3.44,0x9f8e7f)
+    box('plain',l/2,.44,7.93,l+.11,.92,.35,red)
+    for(const y of [7.81,8.27])box('metal',l/2,.72,y,l+.14,.46,.092,red)
+    const n=Math.round(l/5.84)
+    for(let j=0;j<n;j++)for(const t of [-1,1]){
+      const u=(j+.5)*l/n+t*.85,w=.696
+      box('hutongBrick',u,.38,5.44,1.61,.39,.19,0x806a5c)
+      pane('plain',u,.38,5.57,1.42,1.57,0x4d3432)
+      pane('stone',u,.399,5.59,1.29,.43,0xa7a79b)
+      for(const side of [-1,1])pane('glass',u+side*.32,.408,6.09,.542,.972,glass)
+      const point=(k,d=0)=>p(u+(w+d)*(k/4-1),.42,7.1+.23*sin(PI*k/8)+d)
+      for(let k=0;k<8;k++){
+        s.face('plain',[point(k),point(k+1),point(k+1,.12),point(k,.12)],0x584136)
+        s.face('darkGlass',[p(u+w*(k/4-1),.4,7.06),p(u+w*((k+1)/4-1),.4,7.06),point(k+1),point(k)],glass)
+      }
+    }
+  }
+  function boundary(a,b,vents=false,sign=-1){
+    const {l,pane,box,p}=line(s,a,b,sign)
+    box('plain',l/2,0,.14,l,.44,4.53,0x9c9da1,wall)
+    box('granite',l/2,0,.14,l,.51,.67,0x727373,wall)
+    for(let j=0;j<6;j++)box('plain',l/2,0,.87+.658*j,l,.47,.048,0x535256,wall)
+    box('hutongBrick',l/2,0,4.66,l,.59,.26,0x848080,wall)
+    for(let j=.25;j<l;j+=.36)box('ceramic',j,0,4.61,.154,.66,.24,0x6f6964,roof)
+    for(const d of [-1,1])s.face('panTiles',[p(0,0,5.21),p(l,0,5.21),p(l,d*.53,4.87),p(0,d*.53,4.87)],0x71675c,roof,l,.62)
+    box('ceramic',l/2,0,5.19,l,.2,.15,slate,roof)
+    if(vents)for(let i=2;i<l;i+=4.28){
+      box('stone',i,.26,2.38,1.16,.16,1.01,0xbdb8b0,wall)
+      pane('plain',i,.36,2.47,.94,.78,0x343133,wall)
+      for(let j=-2;j<=2;j++)pane('metal',i+j*.156,.385,2.47,.037,.78,slate,wall)
+    }
+  }
+  boundary([-10.2,1090.47],[142.26,1087.47],false,1)
+  boundary([-10.2,1090.47],[-12.48,1092.88])
+  boundary([-12.48,1092.88],[-12.33,1110.11])
+  boundary([-12.33,1114.87],[-11.33,1197.16],true)
+  s.block('metal',-12.28,1112.46,.17,.24,4.81,3.95,0x66696d,wall)
+  for(let i=0;i<11;i++){
+    const z=1099.3+i*8.71,x=-14.01+.012*(z-1100)
+    if(i===1||i===2)continue
+    s.block('plain',x,z,.27,.98,7.77,.82,0x596c42,'green')
+  }
+}
+
 function north(s){
   for(const row of [[527,15.78,5,stone],[528,15.78,5,brown],[529,17.47,5,putty],
     [532,13.75,4,stone],[550,16.03,5,ash],[555,16.91,5,stone],[565,18.16,5,putty],
     [566,17.56,5,stone],[567,15.78,5,brown],[589,15.78,5,putty],[525,12.59,4,putty]])homes(s,...row)
   for(const [id,h,n,c] of [[32,25.93,8,stone],[526,25.66,8,pale],[569,23.52,7,putty],
-      [587,26.26,8,stone],[588,19.87,6,putty],[245,13.48,4,ash],[533,9.13,2,pale],
-      [535,9.81,3,stone],[537,9.16,2,putty],[538,9.33,2,stone]])
+      [587,26.26,8,stone],[588,19.87,6,putty],[533,9.13,2,pale],
+      [535,9.81,2,stone],[537,4.66,1,putty],[538,9.33,2,stone]])
     publicWing(s,plans[id],h,n,c,[],id===588?1:0)
   for(const row of [[45.23,1031.33,30.44,22.19,9.21,3.58,tile,-.018],
       [61.63,1037.13,13.35,11.14,9.26,2.39,tile,-.018],[9.06,1013.29,32.28,9.21,9.86,2.32,tile,-.018],
-      [11.68,974.79,32.91,18.75,9.24,2.84,slate,PI/2+.017],
+      [11.68,974.79,32.91,18.75,4.74,2.34,slate,PI/2+.017],
       [52.76,974.83,21.23,20.58,9.41,3.19,slate,-.009]])gardenHip(s,...row)
   for(const [x,z,h,n,a=0] of [[244.61,1093.22,26.31,4],[248.19,1058.58,23.57,5],
       [218.78,1085.49,25.69,3],[193.34,1087.14,25.97,3],[155.28,1065.17,19.91,3],
@@ -94,7 +219,7 @@ function north(s){
 function southernCourt(s){
   for(const [id,h,n,c] of [[199,4.04,1,putty],[200,21.37,6,pale],[201,24.84,7,stone],
     [202,19.31,5,pale],[203,14.71,4,stone],[204,15.64,4,putty],[207,13.24,3,putty],
-    [208,12.72,3,stone],[209,13.19,4,ash],[210,16.79,5,stone],[211,9.88,3,ash],
+    [208,12.72,3,stone],[209,4.18,1,ash],[210,16.79,5,stone],
     [212,14.79,4,putty],[213,8.16,2,stone]])publicWing(s,plans[id],h,n,c,[],id===200?1:0)
   for(const row of [
     [8.87,1169.9,23.38,9.97,4.09,1.62,slate,PI/2-.07],
@@ -103,10 +228,10 @@ function southernCourt(s){
     [34.31,1190.33,29.68,12.04,15.69,2.01,slate,-.036],
     [26.61,1150.84,16.71,15.41,13.33,3.22,slate,-.072],
     [48.79,1123.87,50.97,12.61,12.8,2.48,slate,-.036],
-    [5.18,1133.61,28.17,12.63,13.27,2.63,slate,PI/2-.041],
+    [5.18,1133.61,28.17,12.63,4.23,1.87,slate,PI/2-.041],
     [106.61,1122.51,52.61,11.89,16.86,2.53,slate,-.036],
-    [67.69,1096.72,149.78,12.99,9.96,2.45,slate,-.021],
-    [1.61,1101.59,20.59,17.19,10.06,2.61,slate,PI/2-.021],
+    [67.69,1096.72,149.78,12.99,8.31,1.66,slate,-.021],
+    [1.61,1101.59,20.59,17.19,8.32,1.79,slate,PI/2-.021],
     [20.19,1067.49,16.14,12.36,8.22,2.13,tile,-.011],
     [6.07,1065.82,29.71,15.36,8.32,3.17,tile,PI/2],
     [45.92,1065.66,41.58,24.69,8.31,3.53,tile,-.012]])gardenHip(s,...row)
@@ -132,6 +257,9 @@ export function buildWfTaiji(ctx){
   const s=apmShop(ctx)
   north(s)
   southernCourt(s)
+  headLane(s)
+  sideCourt(s)
+  secondLane(s)
   for(const id of [33,205,206,531,536,539,554])s.cap('plain',plans[id],.241,green,'green')
   for(const [x,z,w,d,a=0] of [[29.21,1003.17,71.04,4.82],[22.21,1047.89,42.71,4.87],
     [104.94,1040.3,6.18,25.46],[170.36,1015.72,86.75,4.18,-.034],[224.76,997.95,81.43,4.19,-.027],

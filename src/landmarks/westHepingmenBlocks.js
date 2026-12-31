@@ -2,6 +2,9 @@ import {frame} from './palaceCining.js'
 import {wing} from './westCongressRooms.js'
 import {block,hip,hedge} from './westCoreRooms.js'
 import {ballCourt} from './westLakeGate.js'
+import {apartments} from './westHepingmenHomes.js'
+import {classrooms,college} from './westHepingmenCampus.js'
+import {hotel} from './westHepingmenHotel.js'
 
 // 1_-2_3. © OpenStreetMap contributors, ODbL. The longitudinal notch
 // lines of the roof, rounded east corner and two pavilions are visible
@@ -26,92 +29,137 @@ function vents(g,x,n,w,d,a,h,count){
     f.drum('plain',u,0,h+1.164,.591,.524,.18,0x666962,R,12)
   }
 }
-// The main entrance and bays are based on the architect's south view.
-// https://www.biad.com.cn/project/id/59/
-// https://www.biad.com.cn/upload/202105/1620799911525.jpg
-// https://commons.wikimedia.org/wiki/File:National_People%27s_Congress_Building_(20200904130106).jpg
-// This is the former row of windows on edge 16. The end-wall joints,
-// door setback and simplified crest still require survey measurements.
-function npcFront(shop){
-  const g=frame(shop,-640.849,-1423.513,-.00666)
-  const warm=0xddd3c6,dark=0x4b5556,bronze=0xd9a341
-  const f=frame(g,0,-.724,0)
-  f.block('plain',0,.017,.14,129.193,.574,29.719,warm,B)
-  // Stone lintels and returns stand proud of the continuous glass foyer.
-  f.block('plain',0,-.398,.839,29.377,.192,23.729,0x365561,B)
-  for(let i=-7;i<=7;i++){
-    const x=i*1.926
-    f.block('plain',x,-.558,.894,.094,.128,23.61,0x71888c,B)
-    if(Math.abs(i)<5){
-      f.block('plain',x,-.773,1.032,1.812,.233,3.41,0x354447,B)
-      f.block('plain',x+.855,-.96,1.052,.126,.224,3.438,0x85755c,B)
+// #124 has blue tile cornices and a two-storey glazed corner.
+// East and west façades viewed from the street in 2019, 2021, 2022.
+// The southeast arcade is lower than the tower and set forward of it.
+function bankGlazing(g,w,h,gate){
+  const count=Math.max(1,Math.round(w/4.363))
+  const base=6.281,step=(h-base-1.192)/6
+  g.block('plain',0,.173,.157,w+.009,.397,h-.138,0xbaa58d,B)
+  g.block('plain',0,-.054,.343,w,.283,5.878,0x958873,B)
+  for(let j=0;j<6;j++){
+    const z=base+j*step
+    g.block('plain',0,-.171,z,w,.494,.506,0xc3b49b,B)
+    g.block('plain',0,-.045,z+.491,w,.302,step-.516,0x625e59,B)
+    for(let i=0;i<count;i++){
+      const x=w*((i+.5)/count-.5)
+      g.block('plain',x,-.231,z+.772,w/count-.517,.202,step-1.021,j%2?0x4f6271:0x465866,B)
+      g.block('plain',x,-.401,z+.693,.081,.103,step-.893,0x828685,B)
+      g.block('plain',x,-.349,z+step-.739,w/count-.512,.15,.062,0x9a9b95,B)
     }
   }
-  for(let j=0;j<=11;j++)f.block('plain',0,-.627,1.017+2.077*j,29.316,.138,.103,0x768784,B)
-  f.block('plain',0,-.971,24.004,34.184,2.231,2.284,warm,B)
+  for(let i=0;i<count;i++){
+    const x=w*((i+.5)/count-.5),main=gate&&Math.abs(x)<6.773
+    g.block('plain',x,-.256,main?.144:1.539,w/count-.411,.244,main?5.739:3.847,0x3e4749,B)
+    g.block('plain',x,-.409,1.544,.133,.181,4.216,0xa69983,B)
+  }
+  for(let i=0;i<=count;i++){
+    const x=w*(i/count-.5)
+    g.block('plain',x,-.289,.233,.426,.737,h-1.197,0xc6b498,B)
+    if(i%2===0)g.block('plain',x,-.697,.127,.887,1.327,6.248,0xcebea7,B)
+  }
+  g.block('plain',0,-.671,6.081,w+.463,1.372,.321,0x52716d,R)
+  g.block('plain',0,-.717,h-1.119,w+.763,1.788,.334,0xcfbfa6,R)
+  g.block('plain',0,-.572,h-.781,w+1.332,2.313,.536,0x35595c,R)
+  for(let j=0;j<count*4;j++)g.block('plain',w*((j+.5)/(count*4)-.5),-1.416,h-1.374,.161,.487,.287,0xa3937d,B)
+  if(!gate)return
+  g.block('plain',0,-1.424,5.761,17.942,3.926,.387,0x605849,B)
+  g.block('plain',0,-1.618,5.017,13.091,.634,.873,0x277776,B)
   for(const k of [-1,1]){
-    f.block('plain',k*15.873,-1.074,.863,2.682,2.932,24.312,warm,B)
-    f.block('plain',k*14.392,-1.167,1.072,.337,2.978,23.026,0xb6ad9f,B)
-    const screen=frame(f,k*19.278,-.31,0)
-    for(const side of [-1,1])for(let j=0;j<5;j++)
-      screen.block('plain',side*.627,-.061,1.779+j*4.521,.793,.205,3.087,dark,B)
-    for(let i=0;i<9;i++){
-      const x=k*(23.484+i*4.406)
-      for(let j=0;j<5;j++){
-        const w=j?2.941:1.552,z=j?1.612+4.44*j:1.202
-        f.block('plain',x,-.367,z,w,.138,3.101,0x405868,B)
-        f.block('plain',x,-.511,z+.05,.088,.182,3.121,0x848982,B)
-        f.block('plain',x,-.483,z-.048,w+.232,.413,.118,0xb1a99f,B)
-        f.block('plain',x,-.503,z+2.18,w,.084,.093,0x737f81,B)
-        for(const s of [-1,1])f.block('plain',x+s*(w*.5+.056),-.409,z-.019,.119,.164,3.25,0xafa8a0,B)
-      }
-    }
-    f.block('plain',k*41.116,-.547,5.144,40.712,.467,.33,0xc0b7aa,B)
-    f.block('plain',k*62.237,-.358,1.254,1.243,.188,23.512,0x435b64,B)
-  }
-  for(let j=-15;j<=15;j++)f.block('plain',j*4.095,-.342,26.677,3.471,.157,2.016,dark,B)
-  f.block('plain',0,-1.782,29.048,139.568,4.297,.847,warm,R)
-  f.block('plain',0,-1.758,29.895,139.961,4.612,.179,0x654734,R)
-  for(let j=-66;j<=66;j++)f.block('plain',j*1.034,-1.992,28.721,.247,3.583,.359,0x847867,B)
-  for(let j=0;j<6;j++)f.block('slab',0,-2.841-j*.622,.09,33.924,1.432,1.049-.164*j,pale,B)
-  // Red field and decorative gilt rim at the head of the glazed opening.
-  const pt=(i,r,n)=>[r*Math.cos(i*Math.PI/20),n,21.284+r*Math.sin(i*Math.PI/20)]
-  for(let j=0;j<40;j++){
-    f.face('plain',[[0,-.962,21.284],pt(j,1.697,-.962),pt(j+1,1.697,-.962)],0xa82d21,B)
-    f.quad('plain',[pt(j,1.657,-.972),pt(j+1,1.657,-.972),pt(j+1,1.886,-.978),pt(j,1.886,-.978)],bronze,B)
-  }
-  for(const [x,z,r]of [[0,22.224,.432],[-.731,22.144,.178],[.731,22.144,.178],[-1.107,21.764,.173],[1.107,21.764,.173]]){
-    const p=i=>[x+Math.sin(i*Math.PI/5)*r*(i%2?.408:1),-.988,z+Math.cos(i*Math.PI/5)*r*(i%2?.408:1)]
-    for(let i=0;i<10;i++)f.face('plain',[[x,-.988,z],p(i),p(i+1)],bronze,B)
-  }
-  for(const [z,w]of [[20.316,2.337],[20.759,1.872],[21.017,1.432]])f.block('plain',0,-1.003,z,w,.126,.138,bronze,B)
-  for(const k of [-1,1]){
-    const fence=frame(g,k*43.231,-8.692,0)
-    fence.block('plain',0,0,.128,49.128,.274,.373,0x96968e,B)
-    for(let j=0;j<=154;j++)fence.block('plain',(j-77)*.319,0,.498,.046,.058,1.226,dark,B)
-    for(const y of [.667,1.511])fence.block('plain',0,0,y,49.201,.11,.081,dark,B)
+    g.block('plain',k*7.623,-2.883,.216,.627,.639,5.564,0xc7b59f,B)
+    g.drum('plain',k*5.447,-3.127,4.124,.372,.439,.667,0xa42b24,B,12)
   }
 }
-function blueRoof(shop,[id,h,p]){
-  wing(shop,[id,h,p],8,0xd7cdbc,0xb0ada3,14)
-  // Narrow dark bands around the parapet leave a light central roof. The
-  // east plan turns through seven short tangents rather than one chamfer.
-  for(let i=0;i<p.length;i++){
-    const [x,n]=p[i],[u,v]=p[(i+1)%p.length],w=Math.hypot(x-u,n-v)
-    const f=frame(shop,(x+u)/2,(n+v)/2,Math.atan2(v-n,u-x))
-    f.block('plain',0,0,h-.584,w+.157,.921,1.087,blue,R)
-    f.block('plain',0,1.197,h-.069,w+.674,2.141,.317,blue,R)
-    f.block('plain',0,-.095,h-3.999,w+.143,.837,.312,pale,B)
-    if(i>=18&&i<=22){
-      for(let j=-1;j<=1;j++)f.block('plain',w*j/3,-.364,.543,.427,.673,25.814,0xe5ddcf,B)
+function arcade(shop,p){
+  const arc=p.slice(17,25),deck=[...arc,[-560.142,-1389.832],[-576.071,-1407.618]]
+  shop.horizontal('slab',deck,14.224,0x7b8585,R,2.486)
+  for(let i=0;i<arc.length-1;i++){
+    const [x,n]=arc[i],[u,v]=arc[i+1],len=Math.hypot(x-u,n-v)
+    const g=frame(shop,(x+u)/2,(n+v)/2,Math.atan2(v-n,u-x))
+    const count=Math.max(2,Math.round(len/1.658))
+    g.block('plain',0,2.932,.133,len+1.084,.301,4.663,0x3b4548,B)
+    g.block('plain',0,1.638,4.663,len+1.042,3.816,.691,0x9e886a,B)
+    g.block('plain',0,.137,5.353,len+.153,.392,8.217,0x3b4b57,B)
+    for(const z of [5.289,8.891,12.494])g.block('plain',0,-.144,z,len+.218,.591,.437,0xb6a488,B)
+    for(let j=0;j<count;j++){
+      const X=len*(j/count-.5)
+      g.block('plain',X,-.169,5.442,.086,.184,7.154,0x8a8379,B)
+      g.block('plain',X,2.637,.416,.127,.346,4.158,0x827769,B)
+    }
+    const shift=-len*.5
+    g.drum('plain',shift,.476,.176,.518,.492,4.721,0xbead99,B,14)
+    g.block('plain',shift,-.147,4.086,.809,.741,9.367,0xc4af91,B)
+    g.block('plain',0,-.215,13.372,len+.618,1.118,.459,0xd3c6af,B)
+    g.block('plain',0,-.248,13.789,len+1.027,1.784,.462,0x385d60,R)
+    if(i>=1&&i<6){
+      g.block('plain',0,-4.689,.148,len+1.369,.383,.672,pale,B)
+      for(let j=0;j<count;j++)g.block('plain',(j/count-.5)*len,-4.689,.819,.28,.29,.934,pale,B)
+      g.block('plain',0,-4.696,1.445,len+1.459,.286,.247,pale,B)
     }
   }
-  pavilion(shop,-563.197,-1399.728,8.723,h,4.418)
+  const g=frame(shop,-563.197,-1399.728,0)
+  g.drum('plain',0,0,14.021,10.893,10.892,16.456,0xc2ae93,B,8)
+  for(let i=0;i<8;i++){
+    const face=frame(g,0,0,(i+.5)*Math.PI/4)
+    for(let j=0;j<4;j++){
+      const z=15.121+j*3.647
+      face.block('plain',0,-10.083,z,6.514,.311,2.642,0x465b69,B)
+      for(let k=-2;k<=2;k++)face.block('plain',k*1.592,-10.276,z,.109,.188,2.66,0x918f82,B)
+    }
+    face.block('plain',0,-10.172,29.281,8.559,.685,.848,pale,B)
+  }
+  g.drum('plain',0,0,30.023,12.673,9.341,1.821,0x305352,R,8)
+  g.drum('plain',0,0,31.844,8.295,8.286,2.571,0x393a38,B,8)
+  for(let i=0;i<8;i++){
+    const f=frame(g,0,0,(i+.5)*Math.PI/4)
+    f.block('plain',0,-7.699,31.993,6.447,.314,.471,pale,B)
+    f.block('plain',-3.085,-7.639,31.836,.583,.521,2.676,pale,B)
+  }
+  pavilion(shop,-563.197,-1399.728,10.412,34.293,2.839,0x355657)
+}
+function blueRoof(shop,[id,h,p]){
+  const shell=[...p.slice(0,18),[-576.122,-1410.113],[-556.264,-1410.356],[-555.238,-1389.544],...p.slice(25)]
+  const edges=[6,11,14,16,17,18,19,21]
+  wing(shop,[id,h,shell],7,0xc4af93,0xaaa494,14,false,null,Object.fromEntries(edges.map(i=>[i,h])))
+  for(const i of edges){
+    const [x,n]=shell[i],[u,v]=shell[(i+1)%shell.length]
+    const w=Math.hypot(x-u,n-v),f=frame(shop,(x+u)/2,(n+v)/2,Math.atan2(v-n,u-x))
+    if(i===6){
+      const u=13.522
+      for(const k of [-1,1]){
+        const span=w*.5-k*u-4.132
+        bankGlazing(frame(f,k*(w-span)*.5,0,0),span,h,false)
+      }
+      f.block('plain',u,.071,5.685,8.271,.361,h-5.685,0xc4af91,B)
+      for(let j=0;j<6;j++)f.block('plain',u,-.211,7.138+j*3.683,7.357,.281,2.678,0x546571,B)
+    }else if(i===16){
+      // Vehicle passage at the centre of the south frontage.
+      for(const k of [-1,1]){
+        const span=(w-8.317)/2
+        bankGlazing(frame(f,k*(w-span)/2,0,0),span,h,false)
+      }
+      const face=frame(f,0,0,0)
+      face.block('plain',0,.145,5.861,8.337,.511,h-5.861,0xb99f81,B)
+      for(let j=0;j<6;j++){
+        face.block('plain',0,-.084,7.152+j*3.683,7.732,.413,2.737,0x476071,B)
+        for(const k of [-1,0,1])face.block('plain',k*1.879,-.313,7.133+j*3.683,.097,.142,2.751,0x858881,B)
+      }
+      face.block('plain',0,-.381,5.731,10.074,1.756,.485,0xc5b69b,B)
+      for(const k of [-1,1])face.block('plain',k*4.26,9.662,.139,.398,20.808,5.735,0xa18a70,B)
+      face.block('plain',0,9.664,5.704,8.412,20.832,.331,0xa59882,B)
+      face.block('court',0,6.383,.129,8.121,34.442,.034,0x88857f,'ground',2.129)
+      face.block('plain',14.83,-.693,4.894,14.739,.316,.935,0x287775,B)
+    }else bankGlazing(f,w,h,i===14)
+  }
+  arcade(shop,p)
+  const west=frame(shop,-714.391,-1426.792,-.009)
+  hip(west,21.264,10.443,10.911,2.543,0x345758)
+  west.block('plain',0,-.336,7.794,19.969,8.657,.618,0x82674e,B)
+  for(const k of [-1,1]){
+    west.block('plain',k*7.347,-3.428,.277,.794,.849,7.597,0xc3b296,B)
+    west.drum('plain',k*4.613,-3.372,6.036,.517,.555,.943,0xa13427,B,12)
+  }
   pavilion(shop,-711.453,-1397.302,6.163,h,3.184)
-  const g=frame(shop,-644.637,-1413.65,-.0116)
-  g.block('plain',0,0,h-.22,37.272,17.526,.627,blue,R)
-  g.block('plain',0,-5.615,h+.407,35.735,3.847,.331,0xd3d3cc,R)
-  npcFront(shop)
   for(const row of [[-604.538,-1410.878,26.013,4.283,0,h,6],[-608.73,-1417.603,20.212,4.37,0,h,5],
     [-679.527,-1417.348,16.423,3.132,0,h,3],[-716.336,-1378.331,17.793,5.432,0,h,4]])
     vents(shop,...row)
@@ -121,17 +169,16 @@ function blueRoof(shop,[id,h,p]){
 }
 
 function longBlock(shop,[id,h,p,x,n,w,d,t],levels,body,tone,units){
-  wing(shop,[id,h,p],levels,body,tone,id===189?0:2)
+  wing(shop,[id,h,p],levels,body,tone,2)
   const g=frame(shop,x,n,t)
-  const edge=id===189?null:d/2
+  const edge=d/2
   // Apartment staircases appear as distinct short returns along the
   // northern edge. Separate roof panels on either side of each return.
   for(let j=0;j<units;j++){
     const u=w*((j+.5)/units-.5)
-    const b=id===189?(u>22?d*.18:-d*.155):0
+    const b=0
     g.block('plain',u,b,h-.291,3.017,3.371,1.127,0xa19e93,R)
     g.block('plain',u,b,h+.835,3.342,3.704,.157,tone,R)
-    if(!edge)continue
     g.block('plain',u,edge+.18,.308,2.992,.53,h-.308,body,B)
     for(let i=0;i<levels;i++){
       const z=.63+i*(h-.781)/levels
@@ -140,26 +187,26 @@ function longBlock(shop,[id,h,p,x,n,w,d,t],levels,body,tone,units){
       g.block('plain',u,edge+.532,z+.789,1.362,.092,.082,0xa39786,B)
     }
   }
-  if(id===191)hip(g,w-.442,d-.417,h+1.872,2.017,0xab624b)
 }
 function offices(shop,rows){
   const bars={
-    189:[7,0xb8b9b4,0x787b7c,8],191:[7,0xc4afa1,0xa95d48,5],
-    194:[5,0xaeadab,0x737675,5],237:[6,0xc8b7a6,0x969290,3],
+    194:[5,0xaeadab,0x737675,5],
     239:[6,0xbfae9c,0x767b75,2],307:[5,0xbab5ab,0x737470,4],
-    308:[4,0xbab8b0,0x8a8b87,3],1544:[7,0xc6baae,0x767773,2],
-    1547:[7,0xc9bba9,0x787c78,6],1549:[7,0xc3b8aa,0x717676,7],
+    308:[4,0xbab8b0,0x8a8b87,3],
     1554:[3,0xb7afa5,0x8b8b85,2],1555:[4,0xc3c0b4,0x9e9f9c,3],1556:[4,0xb8afa5,0x777878,4]
   }
   const wings={
     123:[8,0xbeb7ae,0x757778,1],127:[8,0xcbc2b0,0x7d7f7b,1],
-    183:[6,0xc9c3b6,0xb7b0ac,6],185:[7,0xb9b2a4,0x93968e,3],
+    183:[6,0xc9c3b6,0xb7b0ac,6,false,null,{7:23.1}],185:[7,0xb9b2a4,0x93968e,3,false,null,{1:23.1}],
     200:[3,0xb7afa2,0x838179,1],263:[3,0xaea9a1,0x6a6e70,1],
-    266:[3,0xe0d6be,0xcec8bb,3],1495:[4,0xc6b8a6,0x747876,17]
+    266:[3,0xe0d6be,0xcec8bb,3]
   }
   for(const row of rows){
     const [id]=row
-    if(id===124)blueRoof(shop,row)
+    if(id===1495)college(shop,row[2])
+    else if(id===237)hotel(shop,row)
+    else if([189,191,1544,1547,1549].includes(id))apartments(shop,row)
+    else if(id===124)blueRoof(shop,row)
     else if(bars[id])longBlock(shop,row,...bars[id])
     else wing(shop,row,...wings[id])
   }
@@ -238,5 +285,6 @@ function southSchool(shop){
 export function hepingmenBlocks(shop,rows){
   offices(shop,rows)
   northSchool(shop)
+  classrooms(shop)
   southSchool(shop)
 }

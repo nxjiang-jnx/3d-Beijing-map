@@ -1,6 +1,7 @@
 import {frame} from './palaceCining.js'
 import {signs} from './palaceSurface.js'
 import {glyph} from './palaceChangyin.js'
+import {masonry} from './eastStreetWorkshop.js'
 import {luoBlock} from './eastLuoModern.js'
 
 // East of the gallery. The L and U footprints are split into wings
@@ -34,7 +35,7 @@ function aviation(shop){
   for(let j=0;j<6;j++){
     const z=4.053+j*3.656
     f.block('plain',5.426,-28.658,z,51.218,.451,.717,0x929294,B)
-    f.block('plain',5.426,-28.683,z+.724,51.218,.315,2.81,0x475967,B)
+    f.block('houGlass',5.426,-28.683,z+.724,51.218,.315,2.81,0xb3c7d2,B,3.201)
     f.block('plain',0,28.611,z,61.85,.316,.685,0xaea99e,B)
     for(const k of signs)f.block('plain',k*31.039,k<0?5.174:0,z,.315,k<0?46.64:56.766,.667,0x989994,B)
     for(let t=0;t<16;t++){
@@ -80,7 +81,7 @@ function stripOffice(f,w,d,e,levels,brick,band,gap){
     const count=Math.max(1,Math.round((w-.551)/gap)),span=(w-.534)/count
     for(let j=0;j<levels;j++){
       const z=.516+j*h
-      f.block('plain',0,k*(d/2-.231),z+h*.201,w-.696,.174,h*.659,0x415560,B)
+      f.block('houGlass',0,k*(d/2-.231),z+h*.201,w-.696,.174,h*.659,0xa9bfcb,B,span)
       for(let q=0;q<count;q++){
         const u=(q+.5-count/2)*span
         f.block('plain',u-span*.5,k*(d/2-.122),z+h*.184,.123,.178,h*.677,0x979b9c,B)
@@ -96,11 +97,102 @@ function stripOffice(f,w,d,e,levels,brick,band,gap){
   f.block('plain',0,0,e-.206,w,d,.258,0x898985,R)
 }
 
+// West end of Cui Fu. Four blue glass bands and a row of diamond
+// window frames behind the colonnade, seen from the west in January 2023.
+function cuiFuGlass(f,w,d,e){
+  const stone=0xc7bfb1,glass=0x2c4864
+  stripOffice(f,w,d,e,4,0x899bad,0xb9afa2,2.84)
+  const front=frame(f,-w/2-.183,0,-Math.PI/2)
+  front.block('plain',0,0,.156,d,.593,e-.149,glass,B)
+  for(const z of [3.485,9.161,12.682,14.293])
+    front.block('plain',0,-.331,z,d+.71,.875,.369,stone,B)
+  for(let i=-2;i<=2;i++){
+    const u=i*3.515
+    front.drum('plain',u,-.371,.173,.324,.315,3.351,0x355a7e,B,16)
+    front.block('plain',u,-.374,3.569,.547,.621,9.318,stone,B)
+  }
+  for(let i=-2;i<2;i++){
+    const u=(i+.5)*3.515
+    for(const k of signs){
+      front.block('plain',u+k*1.132,-.628,3.895,.366,.51,3.712,stone,B)
+      front.block('plain',u,-.63,5.753+k*1.546,2.504,.484,.584,stone,B)
+      for(const a of signs)front.band('plain',[u+k*1.18,-.775,5.753],[u,-.775,5.753+a*1.18],.152,stone,B)
+    }
+    for(let k=0;k<4;k++)front.block('plain',u,-.47,7.896+k*.323,3.25,.2,.074,0xb9bdb7,B)
+  }
+  front.block('plain',0,-.675,e+.407,d+1.437,2.399,.235,0x787771,R)
+  plant(f,-w*.15,.674,e+.052,w*.41,d*.72,1.893,true)
+  plant(f,w*.336,-.382,e+.052,w*.263,d*.716,2.941,true)
+}
+
+// Recessed windows and continuous square frames on the two returns.
+function creamBay(f,w,d,e,levels,count,colour){
+  const pitch=(w-.408)/count,h=(e-1.039)/levels
+  f.block('base',0,0,.126,w-.484,d-.583,e-.156,colour,W,2.016)
+  for(const k of signs){
+    const v=k*(d*.5-.253)
+    for(let j=0;j<=count;j++){
+      const u=(j-count/2)*pitch
+      f.block('plain',u,v,.332,.234,.715,e-.422,colour,B)
+      if(j===count)continue
+      for(let i=0;i<levels;i++){
+        const z=.548+i*h,mid=u+pitch*.5
+        f.block('plain',mid,v,z+h*.204,pitch*.66,.147,h*.637,0x525e5f,B)
+        f.block('plain',mid,v+k*.099,z+h*.235,.086,.136,h*.627,0xb9b5a8,B)
+        f.block('plain',mid,v+k*.112,z+h*.678,pitch*.639,.109,.089,0xc2c0b3,B)
+        f.block('plain',mid,v+k*.229,z,pitch-.124,.349,.158,colour,B)
+      }
+    }
+    for(let j=1;j<=levels;j++)f.block('plain',0,v,.454+j*h,w,.709,.231,colour,B)
+    f.block('plain',0,v,e-.493,w,.753,1.035,colour,R)
+    f.block('plain',k*(w*.5-.131),0,e-.146,.252,d,.647,colour,R)
+  }
+  f.block('plain',0,0,e-.156,w-.314,d-.383,.241,0x777576,R)
+  if(w>22)plant(f,-w*.076,0,e+.085,w*.396,d*.652,1.923,true)
+}
+
+// Tall pale L-range on Qianliang Hutong. Lower arcades have deep
+// limestone reveals. The number and pitch of the upper bays are estimates.
+function qianLiangArcade(f,w,d,e){
+  creamBay(f,w,d,e,7,w>40?18:7,0xd4cdbc)
+  const arch=frame(f,-w/2-.297,0,-Math.PI/2)
+  const pitch=(d-.382)/4,stone=0xc7b195
+  arch.block('plain',0,-.311,.073,d,.649,8.227,stone,B)
+  arch.block('plain',0,-.647,8.158,d+.786,1.368,.453,0xe6d8be,B)
+  for(let j=0;j<=4;j++){
+    const u=(j-2)*pitch
+    arch.block('plain',u,-.716,.271,.593,.936,7.899,0xd6c4a9,B)
+    arch.block('plain',u,-.749,.151,.817,1.133,.667,stone,B)
+    if(j===4)continue
+    const x=u+pitch/2,b=pitch*.39,z=6.019
+    arch.block('plain',x,-.711,.331,2*b,.196,z-.31,0x344347,B)
+    const at=(i,v)=>[x+b*Math.cos(Math.PI*i/14),v,z+1.382*Math.sin(Math.PI*i/14)]
+    for(let i=0;i<14;i++){
+      const a=at(i,-.807),t=at(i+1,-.807)
+      arch.quad('plain',[[a[0],a[1],z-.118],[t[0],t[1],z-.118],t,a],0x344347,B)
+      arch.band('plain',at(i,-.924),at(i+1,-.924),.167,0xe6d5b8,B)
+    }
+    for(const y of [2.774,4.124,5.598])arch.block('plain',x,-.837,y,2*b,.164,.089,0xbcb29b,B)
+    for(const h of [-1,0,1])arch.block('plain',x+h*b*.523,-.843,.337,.097,.111,5.989,0xc1b59d,B)
+  }
+  if(w>50)for(let j=0;j<5;j++)plant(f,10.94+j*4.212,-5.516,e+.108,3.911,5.446,.951,true)
+}
+
 export function districtBlock(shop,r,wall,roof,apartments=false){
   const [i,x,n,w,d,a,levels,e,rise,count]=r
   if(i===1200){aviation(shop);return}
   const f=frame(shop,x,n,a)
-  if([1205,1207,1457,1370,1371,1341,1389,1397,1398,1405,1407,1413,1482,1485,1881].includes(i)){
+  if(i===1347)cuiFuGlass(f,w,d,e)
+  else if(i===1881)qianLiangArcade(f,w,d,e)
+  else if([1261,1262,1349,1350,1353,1880,1068,384].includes(i)){
+    creamBay(f,w,d,e,levels,count,i===1068?0xcb9784:i===384?0xe0ddcf:0xccc0aa)
+    if(i===1262){
+      const front=frame(f,0,d*.5+.277,Math.PI)
+      front.block('plain',0,-.484,.439,w*.89,1.08,6.551,0x3e525c,B)
+      for(let j=-3;j<=3;j++)front.block('plain',j*3,-1.083,.435,.134,.166,6.643,0x8e9996,B)
+      front.block('plain',0,-.714,6.991,w*.921,1.811,.308,0xb7b8b1,B)
+    }
+  }else if([1205,1207,1457,1370,1371,1341,1389,1397,1398,1405,1407,1413,1482,1485,1259,1352,1168].includes(i)){
     const north=i>=1389&&i<=1413,east=i===1482||i===1485
     stripOffice(f,w,d,e,levels,north?0xb1a28d:east?0x96816d:0x918a85,
       north?0xc6c3bb:east?0xb38a76:0x797571,north?2.859:2.154)
@@ -117,9 +209,6 @@ export function districtBlock(shop,r,wall,roof,apartments=false){
       plant(f,9.428,-2.437,e+.052,11.717,15.432,2.191)
     }else if(i===1341){
       for(let j=-2;j<=2;j++)plant(f,j*13.85,1.216,e+.052,5.117,3.837,.625)
-    }else if(i===1881&&w>50){
-      plant(f,1.174,2.733,e+.052,29.771,8.763,2.648,true)
-      for(let j=-2;j<=2;j++)f.block('plain',j*9.054,-d/2-.161,.315,1.579,.571,e-.433,0xc2b5a2,B)
     }else if(d>8.323&&w>20.881)plant(f,w*.2,0,e+.052,w*.274,d*.54,1.541,i===1485)
   }else{
     luoBlock(shop,r,wall,roof,apartments)
@@ -131,4 +220,49 @@ export function districtBlock(shop,r,wall,roof,apartments=false){
     if(!rise&&w>21.78&&d>8.174)plant(f,-w*.233,.216,e+.061,w*.221,d*.633,1.642)
   }
   return f
+}
+// Small operable windows on the street have painted frames and wire
+// guards. Fixed panes, plaques and cooling units vary from bay to bay.
+// Individual entrances are schematic. Keep the openings off the road.
+export function laneFront(shop,x,n,yaw,width,height,turn,entrance=-1){
+  const f=frame(shop,x,n,yaw),wall=turn===1?0x968f86:turn===2?0x8d8b82:0x929391
+  const trim=[0x68342a,0x275348,0x803527,0x464844][turn],count=Math.max(2,Math.round(width/3.772))
+  const pitch=(width-.431)/count
+  masonry(f,0,.103,.093,width,.237,height-.184,wall)
+  f.block('base',0,-.024,.079,width,.109,.556,0x646360,W,1.103)
+  f.block('plain',0,-.094,height-.39,width+.129,.517,.112,0x676459,B)
+  f.block('plain',0,-.13,height-.278,width+.196,.583,.125,0x4c4d49,R)
+  for(let j=0;j<count;j++){
+    const u=(j+.5-count/2)*pitch
+    if(j===entrance){
+      f.block('slab',u,-.367,.079,2.518,.798,.141,0xb3aea4,B,1.449)
+      f.block('plain',u,-.131,.211,2.139,.123,2.063,0x352d26,B)
+      for(const k of signs){
+        f.block('eastTimber',u+k*.483,-.217,.212,.897,.107,1.937,0x952d23,B)
+        f.block('base',u+k*1.087,-.115,.079,.237,.476,2.327,0xa09d91,W,1.612)
+        f.block('plain',u+k*1.083,-.369,.662,.136,.041,1.482,0xb82617,B)
+        f.drum('plain',u+k*.127,-.279,1.041,.059,.059,.115,0xba9051,B,9)
+      }
+      f.block('plain',u,-.22,2.274,2.511,.557,.221,0x572c23,B)
+      f.block('plain',u,-.458,2.504,2.784,.831,.098,0x474542,R)
+      f.block('plain',u+1.377,-.185,2.053,.378,.17,.211,0x2a3a5b,B)
+      continue
+    }
+    const b=Math.min(.927,pitch*.262),z=turn===3?1.372:.938,h=Math.max(.584,Math.min(height-z-.609,1.266))
+    f.block('houGlass',u,-.136,z,b*2,.125,h,0x94a4a6,B)
+    f.block('base',u,-.161,z-.129,2*b+.244,.356,.151,0xa29c8c,B,1.471)
+    for(let i=-2;i<=2;i++)f.block('plain',u+i*b*.5,-.231,z,.075,.098,h,trim,B)
+    for(const y of [z,z+h*.664,z+h])f.block('plain',u,-.238,y,2*b+.069,.085,.074,trim,B)
+    if(turn===1||turn===3){
+      for(let a=-4;a<=4;a++)f.block('plain',u+a*b*.215,-.308,z,.036,.056,h,0x5f6866,B)
+      if(j%2===0&&pitch>3.427){
+        const v=u+pitch*.371
+        f.block('plain',v,-.362,1.463,.847,.447,.637,0xcec5b3,B)
+        f.block('houFan',v,-.601,1.518,.643,.064,.518,0xeeede7,B)
+        for(let t=0;t<4;t++)f.block('plain',v,-.654,1.579+t*.121,.696,.062,.029,0xb0b0a4,B)
+      }
+    }else if(turn===2){
+      for(let t=-4;t<=4;t++)f.block('eastAwning',u+t*.242,-.366,z+h+.133,.243,.681,.089,t%2?0xdedbd6:0xa94940,B)
+    }
+  }
 }

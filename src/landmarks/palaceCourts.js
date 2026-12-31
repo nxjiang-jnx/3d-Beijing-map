@@ -67,21 +67,31 @@ export function palaceGround(shop,perimeter){
 
 // Sloping and horizontal rails share one construction. The upper openings
 // between the carved balusters are real voids, including along the staircases.
+// Two connected rail runs share one carved end post in their local frame.
+// Remember only joints, and only for the lifetime of that workshop.
+const railEnds=new WeakMap()
 export function balustrade(shop,a,b,decorated=false,kind='building'){
   const {block,drum,quad,band}=shop
   const [x,n]=a,[u,v]=b,len=Math.hypot(x-u,n-v)
   if(len<.4)return
   const count=Math.max(1,Math.round(len/2.02))
   const tx=(u-x)/len,tn=(v-n)/len
+  if(!railEnds.has(shop))railEnds.set(shop,new Set())
+  const ends=railEnds.get(shop)
   const point=(i,off,z)=>{
     const p=interpolate(a,b,i/count)
     return [p[0]+off*tn,p[1]-off*tx,p[2]+z]
   }
   for(let i=0;i<=count;i++){
     const [X,N,Y]=point(i,0,0)
-    block('panel',X,N,Y,.303,.303,1.03,0xffffff,kind)
-    block('plain',X,N,Y+.99,.32,.32,.08,light,kind)
-    drum('post',X,N,Y+1.07,.164,.15,.35,0xe7e1d8,kind,8)
+    const end=i===0||i===count
+    const key=end&&[kind,Math.round(1000*X),Math.round(1000*N),Math.round(1000*Y)].join('/')
+    if(!end||!ends.has(key)){
+      block('panel',X,N,Y,.303,.303,1.03,0xffffff,kind)
+      block('plain',X,N,Y+.99,.32,.32,.08,light,kind)
+      drum('post',X,N,Y+1.07,.164,.15,.35,0xe7e1d8,kind,8)
+      if(end)ends.add(key)
+    }
     if(i===count)break
     if(decorated){
       const [A,B,Z]=point(i,.32,-.23)

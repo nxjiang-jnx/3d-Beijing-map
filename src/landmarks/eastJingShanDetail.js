@@ -2,7 +2,7 @@ import {frame} from './palaceCining.js'
 import {signs} from './palaceSurface.js'
 import {pitchRoof} from './palaceChaofang.js'
 import {glyph} from './palaceChangyin.js'
-import {hutongRange,streetBuilding,brickScreen,dwelling} from './eastStreetWorkshop.js'
+import {hutongRange,streetBuilding,brickScreen,dwelling,masonry} from './eastStreetWorkshop.js'
 
 // Dimensions are metres in the palace coordinate frame. Wall profiles,
 // grille patterns and signs use nearby street photos listed in each block.
@@ -62,7 +62,7 @@ export function streetFront(shop,x,n,yaw,w,kind,label=''){
   const f=frame(shop,x,n,yaw),half=w/2,shopfront=kind<3
   const wood=[0x683e29,0x762920,0x4a3929,0x823129,0x663832][kind]
   const plaster=[0xd9d2bf,0xafaca2,0xe1ded1,0x93918b,0xd8d8d3][kind]
-  f.block('base',0,.052,.112,w,.363,3.008,plaster,W,1.336)
+  masonry(f,0,.052,.112,w,.363,3.008,plaster)
   f.block('base',0,-.125,.103,w+.032,.112,.486,0x656866,W,1.269)
   const bays=shopfront?Math.max(2,Math.round(w/2.493)):3
   const pitch=(w-.481)/bays,entrance=kind===0?0:Math.floor(bays/2)
@@ -81,7 +81,7 @@ export function streetFront(shop,x,n,yaw,w,kind,label=''){
         f.block('plain',u+k*(r+.069),-.357,.611,.086,.045,1.57,0xbb3524,B)
       }
     }else{
-      f.block('plain',u,-.299,door?.84:z+.067,2*r-.101,.088,1.548,0x46504e,B)
+      f.block('houGlass',u,-.299,door?.84:z+.067,2*r-.101,.088,1.548,0xbfc6bd,B,1.646)
       const bars=kind===0||kind===4?6:4
       const trim=kind===4?0x396454:wood
       for(let i=0;i<=bars;i++){
@@ -92,14 +92,16 @@ export function streetFront(shop,x,n,yaw,w,kind,label=''){
     }
   }
   for(const k of signs)f.block('base',k*(half-.093),-.111,.175,.238,.453,2.835,plaster,W,1.061)
-  f.block('plain',0,-.291,2.442,w-.245,.243,.509,wood,B)
+  f.block('eastTimber',0,-.291,2.442,w-.245,.243,.509,wood,B,1.683)
   f.block('plain',0,-.315,2.898,w+.16,.911,.163,0x444641,R)
   if(label)glyph(f,0,-.437,2.699,Math.min(w-.54,label.length*.482),.382,label,0xeddbb7)
   if(kind===0||kind===3){
     for(const k of signs)lantern(f,k*(half-.47),-.648,2.236)
   }else if(kind===1){
-    for(let j=0;j<5;j++)f.block('plain',0,-.616-j*.236,2.707-j*.075,w-.245,.266,.09,0x84362b,B)
-    f.block('plain',0,-1.607,2.168,w-.245,.082,.292,0x892f24,B)
+    const a=(w-.245)/2
+    f.quad('eastAwning',[[-a,-1.641,2.445],[a,-1.641,2.445],[a,-.481,2.802],[-a,-.481,2.802]],0xa64637,B,w/2.422,1)
+    f.block('eastAwning',0,-1.607,2.168,w-.245,.082,.292,0x983d30,B,2.422)
+    for(const k of signs)f.band('plain',[k*a,-1.613,2.354],[k*a,-.483,2.712],.091,0x66564a,B)
     for(const k of signs)f.block('plain',k*(half-.259),-1.502,.211,.061,.064,2.171,0x544d43,B)
   }else if(kind===2){
     f.block('plain',0,-.691,.086,w*.625,.656,.724,0x785b38,B)
@@ -133,10 +135,10 @@ export function bike(shop,x,n,yaw,col){
 
 export function laneGate(shop,x,n,yaw,caption=''){
   const f=frame(shop,x,n,yaw)
-  f.block('base',0,0,.079,3.697,1.158,3.063,0x999791,W,1.38)
+  masonry(f,0,0,.079,3.697,1.158,3.063,0xb0ada8)
   f.block('slab',0,-.927,.074,2.638,1.044,.216,0xb1aca5,B,1.169)
   for(const k of signs){
-    f.block('plain',k*.566,-.63,.29,1.098,.173,2.326,0x882e24,B)
+    f.block('eastTimber',k*.566,-.63,.29,1.098,.173,2.326,0x9e3729,B)
     f.block('plain',k*1.234,-.697,.234,.192,.253,2.695,0x652922,B)
     f.block('plain',k*1.234,-.837,.649,.121,.046,1.804,0xc53721,B)
     f.drum('plain',k*.155,-.788,1.318,.065,.067,.151,0xbf9044,B,10)

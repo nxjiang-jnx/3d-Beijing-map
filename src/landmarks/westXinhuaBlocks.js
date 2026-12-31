@@ -1,3 +1,4 @@
+import {freshMarket,cornerOffice,roastWest,roastEntry} from './westXinhuaShops.js'
 import {frame} from './palaceCining.js'
 import {glyph} from './palaceChangyin.js'
 import {wing} from './westCongressRooms.js'
@@ -5,6 +6,7 @@ import {block} from './westCoreRooms.js'
 import {octagon,onCampus} from './westXinhuaCourts.js'
 import {ballCourt} from './westLakeGate.js'
 import {flats} from './westXinhuaFlats.js'
+import {longRow,southHips} from './westXinhuaFronts.js'
 
 // © OpenStreetMap contributors, ODbL. BJ-3 summer and winter orthos.
 // https://zh.wikipedia.org/zh-cn/北京急救中心
@@ -43,6 +45,25 @@ function emergency(shop){
   for(const k of both)f.drum('plain',-9.058+k*1.153,-6.142,26.733,.097,.094,2.13,iron,R,8)
   block(shop,-1407.315,-1392.752,41.411,11.427,1.565,11.768,3,0xc8c4b4,0x8c8d86,[12,3,12,3],[0,4])
   block(shop,-1391.925,-1374.556,18.788,9.507,-.009,10.324,3,stone,0x8a8982,[5,2,5,2],[0,1])
+  // The outline covers the parcel. Both orthophotos show a pale
+  // canopy at the west of the central court with a clear drive beside it.
+  const covered=frame(shop,-1396.984,-1396.268,-.007)
+  covered.block('plain',0,0,3.686,9.032,22.719,.296,0xd7d3c8,R)
+  for(let j=-3;j<=3;j++)covered.block('plain',0,j*3.676,3.984,9.066,.085,.116,0x949899,R)
+  for(const k of both)for(const j of [-2,-1,0,1,2])
+    covered.block('plain',k*4.261,j*5.399,.139,.198,.191,3.556,iron,B)
+  covered.block('plain',0,0,.141,9.298,22.97,.016,0xa8a699,'ground')
+  const bend=frame(shop,-1355.787,-1407.146,Math.PI*.25)
+  for(let j=0;j<6;j++){
+    const z=3.882+j*3.338
+    for(const k of both){
+      const b=frame(bend,k*1.772,-.469,k*.144)
+      b.block('plain',0,-.316,z,3.472,1.423,.529,light,B)
+      b.block('plain',0,-.456,z+.529,3.412,.919,1.476,0x445867,B)
+      b.block('plain',0,-.319,z+2.005,3.502,1.491,1.258,light,B)
+      for(const u of [-1,0,1])b.block('plain',u*1.576,-.962,z+.484,.119,.151,1.629,light,B)
+    }
+  }
   const e=frame(shop,-1385.495,-1419.189,-.008)
   e.block('plain',0,4.019,.169,49.417,8.383,6.746,0x808584,B)
   for(let i=-8;i<=8;i++){
@@ -113,16 +134,8 @@ function hepingmen(shop,[,id,h,p]){
   for(const y of [5.872,6.427,7.746])gate.block('plain',0,-5.707,y,14.561,.141,.079,shadow,B)
   glyph(gate,0,-5.811,7.041,14.518,1.167,'北京全聚德和平门店',0x973b30)
   glyph(gate,0,-5.823,6.053,14.784,.357,'QUANJUDE HEPINGMEN RESTAURANT',0x80342f)
-  const side=frame(shop,-1143.109,-1587.166,-E+.005)
-  for(let i=-5;i<=5;i++){
-    const x=i*3.973
-    side.block('plain',x,-.145,.243,.632,.721,21.662,0xcebba5,B)
-    side.block('plain',x,-.37,.159,.732,.653,.73,0x8b8073,B)
-  }
-  side.block('plain',0,-.546,.272,10.536,.621,3.669,shadow,B)
-  for(let i=-3;i<=3;i++)side.block('plain',i*1.537,-.885,.286,.134,.167,3.532,0x988b6e,B)
-  side.block('plain',0,-1.537,3.67,12.461,3.221,.251,0x746c63,B)
-  for(const k of both)side.block('plain',k*5.619,-2.725,.257,.296,.322,3.416,0x93897c,B)
+  roastWest(shop)
+  roastEntry(shop)
   for(const [x,n,w,d]of [[-1117.42,-1567.71,13.307,6.321],[-1083.65,-1563.22,5.233,4.114],[-1134.21,-1584.74,9.719,15.18]]){
     shop.block('plain',x,n,21.812,w,d,1.893,0xb7b0a5,R)
     shop.block('plain',x,n,23.704,w+.486,d+.477,.329,0x8f9088,R)
@@ -153,7 +166,46 @@ function schools(shop){
   south.block('plain',0,0,.166,27.731,50.514,.004,0x708c82,'ground')
   for(const k of both)ballCourt(frame(south,0,k*12.846,0),23.962,12.409,0x7c9998)
 }
+// The west gables on either side of the campus were checked from
+// South Xinhua Street in December 2022, including the tree-covered 564.
+function campusFront(shop){
+  for(const [x,n,w,d,t,gate]of [[-1151.687,-1751.396,13.683,12.744,1.61643,false],
+    [-1150.737,-1708.699,14.211,13.073,1.58978,true]]){
+    const g=frame(shop,x,n,t-Math.PI),a=w*.5,b=d*.5,h=gate?4.116:4.483
+    g.block('base',0,0,.153,w,d,h-.153,0x838078,B,1.461)
+    g.block('slab',0,0,.176,w+.163,d+.173,1.033,0xbcb7a9,B,1.794)
+    for(const k of both){
+      g.quad('liuli',[[0,-b-.262,h+2.741],[0,b+.262,h+2.741],[k*(a+.433),b+.262,h-.032],[k*(a+.433),-b-.262,h-.032]],0x515454,R,5.596,4.327)
+      g.face('base',[[-a,k*b,h],[a,k*b,h],[0,k*b,h+2.672]],0x878079,B)
+      g.band('plain',[0,-b-.351,h+2.625],[k*(a+.361),-b-.351,h-.073],.231,0x5a5c5a,R)
+      g.band('plain',[0,-b-.323,h+2.334],[k*a,-b-.323,h-.276],.136,0x9f968a,B)
+    }
+    g.block('plain',0,0,h+2.687,.266,d+.877,.236,0x494b47,R)
+    const X=gate?5.491:4.554
+    g.block('plain',X,-b-.122,.936,1.357,.268,2.617,0x34302b,B)
+    for(let j=-2;j<=2;j++)g.block('plain',X+j*.227,-b-.317,.937,.057,.126,2.616,0x735841,B)
+    if(gate){
+      g.block('plain',-.133,-b-.115,1.951,3.521,.141,1.039,0xd4c6ac,B)
+      g.block('plain',2.724,-b-.121,2.172,1.594,.168,.791,0x667b82,B)
+    }
+  }
+  const f=frame(shop,-1142.045,-1680.591,-Math.PI/2-.021)
+  for(let j=0;j<7;j++){
+    const x=(j-3)*3.718
+    for(let i=0;i<3;i++){
+      const z=5.393+i*3.318
+      f.block('plain',x,-.401,z,1.934,.232,1.986,0x505659,B)
+      f.block('plain',x,-.559,z,.094,.138,2.026,0x8b8882,B)
+      if((i+j)%3!==0){
+        f.block('plain',x+.993,-.471,z-.819,.962,.66,.733,0xc6c3ae,B)
+        for(let k=0;k<4;k++)f.block('plain',x+.993,-.895,z-.708+k*.162,.779,.073,.063,0x7d7e79,B)
+      }
+    }
+  }
+  f.block('plain',13.648,-.318,.226,5.281,.492,15.341,0x66635c,B)
+}
 export function xinhuaBuildings(shop,rows){
+  campusFront(shop)
   emergency(shop)
   schools(shop)
   octagon(shop)
@@ -162,11 +214,15 @@ export function xinhuaBuildings(shop,rows){
     const [,id,h,p,x,n,w,d,t,gate]=row
     if([366,427,432,403,428,429,430,433].includes(id))continue
     if(id===291){hepingmen(shop,row);continue}
+    if(id===341){longRow(shop,row);continue}
+    if(id===569||id===572){southHips(shop,row);continue}
+    if(id===363||id===467){cornerOffice(shop,row);continue}
     if(id===359){
       wing(shop,[id,h,p],1,0x9f9c91,0x7a7c76,3)
-      lowFront(frame(shop,-1145.469,-1433.788,-.043),13.46,'和平门菜市场')
+      freshMarket(shop)
       continue
     }
+    if(id===338){wing(shop,[id,h,p],4,0xcbc6b4,0x9b948c,1);continue}
     if(id===485){
       block(shop,x,n,w,d,t,6.31,2,0xbaab96,0x7a8388,[12,3,12,3],[0,5])
       lowFront(frame(shop,x-.919,n-5.735,t),12.638,'宜宾市人民政府驻北京联络处')

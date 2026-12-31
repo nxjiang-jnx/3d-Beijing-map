@@ -231,6 +231,15 @@ function offices(shop,ring,bays,crownX,crownZ,w,d){
     }
     for(let j=0;j<n;j++){
       const s=.75+(j+.5)*step,wide=step-.85
+      // Recessed stone end walls below the paired crowns break up
+      // the long blue curtain walls visible in a corner view.
+      const returns=(crownZ<0&&i===3&&j>=5)||(crownX<30&&crownZ<40&&i===0&&j<4)
+      if(returns&&(j===5||j===3||j===8||j===0)){
+        box('granite',s,.21,deck+.29,wide+.22,.45,17.44,0x948386)
+        for(const h of [33.43,37.13,40.83])box('stone',s,.47,h,wide+.26,.27,.54,peach)
+        box('stone',s,.48,47.53,wide+.71,.95,.35,light)
+        continue
+      }
       const col=[0xa4e9f5,0xb9f5ff,0xc4f2f6,0xaceaf7][(j+i*3)%4]
       for(let f=0;f<4;f++){
         const y=deck+.69+f*3.7,H=f===3?6.35:2.29
@@ -307,8 +316,9 @@ function offices(shop,ring,bays,crownX,crownZ,w,d){
     }
     box('stone',l/2,-.75,48.31,l-1.48,.34,1.39,0xb1a798,roof)
   })
+  const high=crownZ<45,raise=high?1.46:0
   const cap=rect(crownX,crownZ,w,d)
-  shop.extrude('stone',cap,48.32,4.47,peach)
+  shop.extrude('stone',cap,48.32,4.47+raise,peach)
   edges(cap,(a,b)=>{
     const {l,box,pane}=side(shop,a,b)
     box('anodized',l/2,.14,49.72,l,.35,.25,bronze)
@@ -318,10 +328,33 @@ function offices(shop,ring,bays,crownX,crownZ,w,d){
       for(const j of [-1,0,1])pane('metal',s+j*l*.048,.07,50.02,.09,2.57,bronze)
       pane('metal',s,.07,51.1,l*.19,.09,bronze)
     }
-    box('stone',l/2,.31,52.61,l+1.24,.88,.34,light,roof)
-    box('metal',l/2,.76,52.92,l+2.5,1.05,.18,bronze,roof)
+    if(high){
+      // The upper bays step up again above the roof of the long wing.
+      // Set the bracket course and second tiled brow out from the cap.
+      const {p}=side(shop,a,b)
+      box('stone',l/2,.15,52.63,l+.26,.44,.79,peach)
+      for(const y of [49.82,50.01])box('stone',l/2,.48,y,l+1.16,1.16,.132,light,roof)
+      const pitch=l/Math.round(l/.52)
+      for(let j=0;j<Math.round(l/.52);j++){
+        const x=(j+.5)*pitch
+        const q=(s,t,h)=>p(s,t,h+.93*Math.abs(s*2/l-1)**12)
+        const a=x-.5*pitch,b=x+.5*pitch
+        shop.face('ceramic',[q(a,.12,50.02),q(b,.12,50.02),q(b,2.41,49.32),q(a,2.41,49.32)],tile,roof)
+        shop.face('ceramic',[q(a,.12,50.13),q(a+.11,.12,50.13),q(a+.11,2.42,49.43),q(a,2.42,49.43)],ridge,roof)
+        shop.band('stone',q(a,2.41,49.04),q(b,2.41,49.04),.28,light,roof)
+        shop.face('stone',[q(a,2.41,49.04),q(b,2.41,49.04),p(b,.02,48.31),p(a,.02,48.31)],0xc99e7d,roof)
+        if(j%3===0)box('stone',x,.96,53.28,.34,2.11,.74,light,roof)
+      }
+      for(const h of [53.28,53.59,53.86]){
+        const z=.67+(h-53.28)*.87
+        box('stone',l/2,z,h,l+2*z+.6,z*1.66,.23,h===53.59?clay:light,roof)
+      }
+    }
+    box('stone',l/2,.31,52.61+raise,l+1.24,.88,.34,light,roof)
+    box('metal',l/2,.76,52.92+raise,l+2.5,1.05,.18,bronze,roof)
   })
-  hip(shop,crownX,crownZ,w+3,d+3,53.08,4.16)
+  const brim=high?5.06:3
+  hip(shop,crownX,crownZ,w+brim,d+brim,53.08+raise,high?5.52:4.16)
 }
 
 function hip(shop,x,z,w,d,h,rise){
@@ -363,9 +396,9 @@ function towers(shop){
   // North tower, its perpendicular western companion, and the L south
   // of the long barrel light. Preserve the re-entrant corner of #192.
   offices(shop,[[71.1,-66.1],[106.2,-66.1],[106.2,-4.3],[71.1,-4.3]],
-    [5,9,5,9],88.65,-53,28.6,19.5)
+    [5,9,5,9],88.65,-53.28,29.18,22.89)
   offices(shop,[[4.9,1.2],[68.2,1.2],[68.2,36.3],[4.9,36.3]],
-    [9,5,9,5],18.1,18.75,19.5,28.6)
+    [9,5,9,5],17.92,18.75,22.91,29.24)
   offices(shop,[[.7,111.58],[40.93,111.52],[41.03,144.84],[57.94,144.7],[58.04,184.02],[.9,184.13]],
     [6,5,3,6,8,10],17,164.6,23.8,27.6)
 }

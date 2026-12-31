@@ -283,8 +283,8 @@ export function sideHall(g,w,d,top){
     if(k>0)front(f,w-2.709,d-2.866,z,h-z,5,[0,1,2,3,4],{setback:1.73})
     else front(f,w-2.709,d-2.866,z,h-z,5,[2],{setback:.588})
     f.block('plain',0,-d*.5+.908,h-.579,w-1.829,.636,.356,wood,B)
-    for(const x of [-1,1])f.block('plain',x*(w*.5-1.311),0,z,.286,d-3.411,h-z,wood,B)
   }
+  for(const x of signs)g.block('plain',x*(w*.5-1.311),0,z,.286,d-3.411,h-z,wood,B)
   for(const t of [-1,0,1])paleStair(g,t*(w-2.709)/5,-(d-.728)/2,3.021,z,6)
   // A suspended gable has a continuous ridge and open verge. A hip
   // would shorten this ridge by nearly half the width of each hall.

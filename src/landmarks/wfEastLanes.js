@@ -193,7 +193,7 @@ function housingDetails(s,id,h,floors){
   const step=(h-.84)/floors,H=Math.min(2.41,step-1.16)
   for(let i=0;i<r.length;i++){
     const a=r[i],b=r[(i+1)%r.length],{l,pane,box}=line(s,a,b,dir)
-    if(l<3.18)continue
+    if(l<3.18||(id===843&&i===0))continue
     const count=Math.max(1,Math.round(l/2.98)),pitch=l/count
     const wide=Math.abs(a[0]-b[0])>l*.7&&l>16
     const long=l>24,W=pitch*.54
@@ -244,7 +244,7 @@ function housingDetails(s,id,h,floors){
 }
 
 function laneBlock(s,id,h,n,c,k){
-  streetRange(s,plans[id],h,n,c,k)
+  streetRange(s,plans[id],h,n,c,k,id===1113?2:[843,849,1015].includes(id)?0:-1)
   if(k===1)housingDetails(s,id,h,n)
 }
 
@@ -310,13 +310,157 @@ function southLane(s){
   }
 }
 
+// Dengshikou Street, north faces. Baidu Maps 09002200122301081531156671C,
+// 09002200122301081531181631C and 09002200122301081531301481C (2023-01-08),
+// and 09002200121901241216111022K (2019-01-24). Heights are scaled
+// from the window rows. Display contents, colours and AC positions vary.
+function dengshiStreet(s){
+  const edge=id=>line(s,plans[id][0],plans[id][1],winding(plans[id]))
+  const white=0xe7e1d1,frame=0x675a52,teal=0x385545
+  function window(e,u,d,y,w,H,c=white){
+    e.pane('plain',u,d,y,w+.17,H+.16,frame)
+    e.pane('glass',u,d+.046,y+.08,w,H,0xb5c3c6)
+    for(const f of [-1,1])e.pane('metal',u+f*w*.163,d+.076,y+.08,.047,H,c)
+    e.box('stone',u,d+.07,y-.09,w+.29,.43,.14,c)
+  }
+  function cooler(e,u,d,y){
+    e.box('metal',u,d+.12,y,.88,.59,.58,0xb4b0a5)
+    e.pane('louver',u,d+.425,y+.07,.74,.44,0x8b8880)
+    e.box('metal',u,d+.18,y-.087,.97,.64,.082,frame)
+  }
+  {
+    const e=edge(849),{l,box,pane,p}=e
+    box('stone',l/2,.084,.14,l,.24,19.84,0xd7d2c8)
+    box('granite',l/2,.21,.14,l,.47,3.65,0x655d59)
+    // Green tile visor, red corner entrance, projecting end stair.
+    box('plain',l/2,.61,3.56,l,1.16,.46,teal)
+    s.face('panTiles',[p(0,.14,4.44),p(l,.14,4.44),p(l,1.45,3.87),p(0,1.45,3.87)],teal,roof,l,1.34)
+    box('metal',l/2,1.41,3.75,l,.16,.13,teal)
+    for(let j=0;j<10;j++){
+      const w=l/10,u=w*(j+.5)
+      if(j===0||j===8){
+        box('darkGlass',u,.59,.29,w-.51,.27,3.18,0x91a29e)
+        for(const t of [-1,1])box('plain',u+t*(w-.42)/2,.79,.16,.28,.47,3.56,0x933b25)
+      }else window(e,u,.47,1.03,1.87,1.72,teal)
+      if(!j){
+        box('darkGlass',u,.46,4.09,w-.44,.61,12.19,0x92adb6)
+        for(let i=1;i<4;i++)box('metal',u,.84,4.1+3.06*i,w-.36,.21,.104,metal)
+        box('metal',u,.82,4.12,.107,.14,12.26,white)
+      }else for(let k=0;k<3;k++){
+        const y=5.09+3.88*k
+        window(e,u,.29,y,2.02,2.11)
+        if((j+k)%3)cooler(e,u+(k%2?.69:-.71),.31,y-.84)
+      }
+      window(e,u,.29,16.84,2.14,1.39)
+      for(let k=0;k<12;k++){
+        const pt=(j,r)=>p(u+r*cos(PI*j/12),.437,18.32+r*.81*sin(PI*j/12))
+        s.face('plain',[pt(k,1.08),pt(k+1,1.08),pt(k+1,1.26),pt(k,1.26)],frame)
+        s.face('glass',[p(u,.387,18.32),pt(k,1.08),pt(k+1,1.08)],0xb0bec2)
+      }
+      box('metal',u,.471,18.32,.077,.087,.84,white)
+    }
+    box('stone',l/2,.47,16.21,l,.99,.34,0xb7a58c)
+    box('stone',l/2,.22,19.54,l,.56,.35,white)
+  }
+  {
+    const e=edge(843),{l,box}=e,ochre=0xd8b477
+    box('stone',l/2,.08,.16,l,.22,18.53,ochre)
+    for(let j=0;j<12;j++){
+      const w=l/12,u=(j+.5)*w,bay=j%4===1||j%4===2
+      if(bay)box('stone',u,.58,.27,w-.12,1.28,18.23,0xb19469)
+      for(let k=0;k<6;k++){
+        const y=.84+3.03*k,d=bay?1.26:.25
+        window(e,u,d,y,bay?w-.56:1.27,1.82,0xb2a589)
+        if(k&&(k+j)%4===2)cooler(e,u-.28,d,y-.8)
+        if(bay&&k%3===1)for(let i=-4;i<=4;i++)
+          e.pane('metal',u+.29*i,d+.111,y,.034,1.92,frame)
+      }
+      box('granite',u,1.68,.2,w-.03,.43,.78,0x92705a,wall)
+      box('stone',j*w+.21,1.68,.29,.39,.49,1.94,ochre,wall)
+      for(let i=0;i<11;i++)box('metal',u+(i-5)*.26,1.68,.87,.043,.058,1.13,iron,wall)
+    }
+    box('metal',l/2,1.68,1.96,l,.071,.072,iron,wall)
+  }
+  {
+    const e=edge(1015),{l,box,pane}=e
+    box('plain',l/2,.11,.21,l,.34,4.63,0x594538)
+    for(let j=0;j<11;j++){
+      const w=l/11,u=(j+.5)*w
+      pane('darkGlass',u,.31,.37,w-.42,3.14,0x948b81)
+      box('stone',u-w/2+.21,.54,.2,.42,1.21,4.9,0xa4856e)
+      box('anodized',u,.94,3.48,w-.06,1.63,1.59,j%3?0x352f29:0x735f44)
+      box('lit',u,1.77,3.56,w-.27,.047,.064,0xffdda3)
+      box('metal',u,.37,.35,.063,.13,3.1,0x90755a)
+    }
+    for(let k=0;k<9;k++){
+      const y=5.09+2.64*k
+      box('stone',l/2,.28,y,l,.66,1.31,0xaf6155)
+      pane('darkGlass',l/2,.19,y+1.31,l,1.34,0x829291)
+      for(let j=0;j<31;j++){
+        const u=l*(j+.5)/31
+        pane('metal',u,.24,y+1.31,.053,1.34,frame)
+        if(k&&((j+j*k+3*k)%11===4||j===29))cooler(e,u,.55,y+.09)
+      }
+    }
+    for(const x of [.79,l-.79])box('stone',x,.36,5.08,1.56,.84,23.95,0xcdb68d)
+  }
+}
+
+// Jinyu Hutong, 2023-01-09. The western staircase is nearly three floors
+// taller than the neighbouring red residential wing. The recessed lattice,
+// screened entry, white surrounds and AC racks follow 09002200122301091140189181C,
+// 09002200122301091140292941C and 09002200122301091140237461C.
+function jinyuNorth(s){
+  const r=plans[1113],f=line(s,r[2],r[3],winding(r)),{box,pane,l}=f
+  const terra=0xaa6356,white=0xe4dcd0,span=22.76
+  box('stone',span/2,-8.08,18.51,span,16.26,9.65,terra)
+  box('concrete',span/2,-8.08,28.16,span+.33,16.57,.21,0x8f847b,roof)
+  box('stone',span/2,.12,.16,span,.46,28.25,terra)
+  for(const [x,w,d] of [[1.28,1.91,.51],[7.04,8.73,1.07],[12.91,1.69,.49],[18.61,7.27,.53]]){
+    pane('darkGlass',x,d,3.41,w,23.64,0x96aeb7)
+    for(let j=1;j<Math.round(w/1.18);j++)box('metal',x-w/2+j*w/Math.round(w/1.18),d+.037,3.41,.072,.13,23.63,iron)
+    for(let j=1;j<8;j++)box('metal',x,d+.066,3.41+2.98*j,w,.094,.083,iron)
+  }
+  for(let j=0;j<28;j++)box('anodized',2.81+j*.31,1.26,3.46,.096,.21,23.75,0xd8aa99)
+  for(let j=0;j<35;j++)box('anodized',7,1.39,3.46+j*.691,8.74,.17,.067,0xe1b8a6)
+  box('plain',18.48,.4,.29,7.88,.26,3.18,0x2e2b29)
+  box('metal',18.48,1.42,3.28,8.02,2.61,.27,iron)
+  box('darkGlass',7.31,.39,.14,8.91,.38,3.28,0x897f79)
+  for(let j=0;j<6;j++)box('metal',3.1+j*1.67,.61,.14,.097,.13,3.22,metal)
+  const width=(l-span)/11
+  box('hutongBrick',span+(l-span)/2,.072,.17,l-span,.23,18.31,0xbc7b6a)
+  for(let j=0;j<11;j++){
+    const u=span+(j+.5)*width
+    for(let k=0;k<5;k++){
+      const y=.85+3.38*k,d=j%3===1?.38:.29
+      box('stone',u,d-.07,y-.11,1.93,.31,2.47,white)
+      pane('plain',u,d+.127,y,1.68,2.24,iron)
+      pane('glass',u,d+.179,y+.09,1.52,2.01,0xb1c4c9)
+      for(const a of [-.29,.29])pane('metal',u+a,d+.216,y+.09,.062,2.05,white)
+      pane('metal',u,d+.231,y+1.46,1.64,.068,white)
+      box('stone',u,d+.24,y-.21,2.03,.52,.17,cream)
+      if(j%3!==2){
+        box('louver',u+1.34,d+.22,y+.19,.73,.41,.59,0xbcb6ab)
+        box('metal',u+1.34,d+.28,y+.12,.82,.45,.063,iron)
+      }
+    }
+    box('stone',u-width/2+.17,.25,.32,.26,.41,16.82,white)
+  }
+  for(const y of [3.72,17.06])box('stone',span+(l-span)/2,.29,y,l-span,.52,.39,white)
+  box('granite',span+(l-span)/2,1.31,.19,l-span,.46,.63,0x837f7b,wall)
+  for(let i=0;i<126;i++)box('metal',span+.12+i*(l-span-.24)/125,1.34,.81,.041,.05,1.11,iron,wall)
+  box('metal',span+(l-span)/2,1.34,1.88,l-span,.071,.065,iron,wall)
+  box('paver',l/2,2.47,.12,l,4.97,.12,granite,ground)
+}
+
 function north(s){
+  dengshiStreet(s)
   portico(s)
   diagonal(s)
-  for(const [id,h,n,c,k] of [[843,18.84,5,0xaa9183,3],[844,4.16,1,brick,0],
+  for(const [id,h,n,c,k] of [[843,18.84,6,0xd8b777,1],[844,4.16,1,brick,0],
       [845,16.91,5,0xbc9b82,1],[846,17.23,5,0xbb947b,1],[847,18.86,5,0xac9484,0],
       [849,20.08,5,0xb3a999,3],[851,20.24,5,0xacacaa,2],[1007,17.06,5,0xbe957c,1],
-      [1014,18.21,5,0xb3a68d,1],[1015,20.31,6,0xbca48e,0]])
+      [1014,18.21,5,0xb3a68d,1],[1015,29.04,10,0xb97768,0]])
     laneBlock(s,id,h,n,c,k)
   for(const [x,z,h,w,d,a] of [[245.37,-332.72,17.29,47.14,18.52,.029],
     [211.26,-338.73,17.62,30.78,18.66,PI/2],[279.75,-346.26,17.47,49.86,18.31,PI/2+.014]])
@@ -329,7 +473,7 @@ function north(s){
   s.block('anodized',127.59,-336.93,20.65,18.39,10.27,1.13,0x8ea4b5,roof)
   s.block('concrete',125.22,-351.86,20.67,7.61,13.46,1.84,0x90a4ae,roof)
   for(const [x,z,h,n,a] of [[127.61,-344.28,20.71,2,0],[226.74,-400.78,18.92,4,0],
-      [113.22,-401.14,20.16,3,0],[302.51,-395.26,20.38,3,0],[210.24,-365.43,18.92,2,PI/2]])
+      [113.22,-401.14,20.16,3,0],[302.51,-395.26,29.12,3,0],[210.24,-365.43,18.92,2,PI/2]])
     equipment(s,x,z,h,n,a)
   for(const [x,z,w,d,c] of [[299.62,-360.56,11.76,15.31,0x827c71],
       [311.06,-364.12,6.14,10.66,slate],[298.94,-326.48,10.41,7.72,grey[3]]])
@@ -397,41 +541,19 @@ function south(s){
   laneBlock(s,939,17.81,5,0xb8a997,1)
   laneBlock(s,944,19.21,5,0xb2a899,2)
   laneBlock(s,948,20.69,6,0xb2a08b,0)
-  laneBlock(s,1113,21.77,6,0xa89583,3)
+  laneBlock(s,1113,18.61,5,0xa76758,3)
   laneBlock(s,1114,22.93,6,0xafa391,1)
   laneBlock(s,1121,25.84,7,0xaf9f8d,3)
-  const r=plans[1113]
-  const {l,box,pane}=line(s,r[2],r[3],winding(r))
-  const bays=Math.round(l/4.38),w=l/bays
-  for(let j=0;j<=bays;j++){
-    const u=w*j
-    box('granite',u,.41,.23,.46,.94,4.23,0xbab1a3)
-    box('stone',u,.23,4.46,.24,.58,16.59,cream)
-    if(j%3===0&&j<bays)for(let k=1;k<6;k++){
-      const y=1.13+k*3.488
-      pane('metal',u+w*.5,.16,y-.24,w*.91,.26,iron)
-      for(const f of [-1,1])pane('metal',u+w*(.5+f*.21),.19,y,.072,2.39,iron)
-    }
-  }
-  box('granite',l/2,.85,3.84,l+.49,1.81,.67,cream)
-  box('anodized',l/2,1.31,4.51,l+.63,1.11,.16,0x675646)
-  for(const f of [-1,1]){
-    const u=l*.5+f*w*1.5
-    box('stone',u,3.42,.23,.59,.61,3.99,granite)
-    box('lit',u,3.78,.72,.16,.11,2.32,0xffe3ad)
-  }
-  box('metal',l*.5,2.32,4.13,3.4*w,3.76,.37,0x826849)
-  box('glass',l*.5,2.36,4.5,3.25*w,3.63,.13,0xc4cfca)
-  box('paver',l*.5,2.46,.121,l,4.89,.089,granite,ground)
+  jinyuNorth(s)
   slabRoof(s,253.73,-207.51,18.21,65.38,17.99,3.21,.033,grey)
   for(let j=0;j<4;j++)s.block('concrete',230.21+14.13*j,-204.38+j*.48,19.86,2.37,1.85,1.53,ash,roof,.033)
   for(const [x,z,h,w,d] of [[186.61,-191.39,19.61,10.84,6.48],[159.39,-143.87,21.11,29.84,6.77],
-      [146.85,-106.41,22.22,33.43,5.18],[118.87,-132.05,22.21,7.78,20.11],
+      [155.85,-106.41,18.65,33.43,5.18],[118.87,-132.05,18.67,7.78,20.11],
       [177.52,-124.87,23.32,6.23,12.31],[274.11,-109.83,26.23,18.47,15.83]]){
     s.block('concrete',x,z,h,w,d,1.91,ash,roof)
     s.block('stone',x,z,h+1.91,w+.29,d+.28,.19,granite,roof)
   }
-  for(const [x,z,h,n,a] of [[118.48,-131.17,24.38,4,PI/2],[158.63,-143.98,23.32,6,.02],
+  for(const [x,z,h,n,a] of [[118.48,-131.17,20.84,4,PI/2],[158.63,-143.98,23.32,6,.02],
     [295.24,-119.21,26.24,4,.04],[272.71,-107.71,28.34,3,.04]])equipment(s,x,z,h,n,a)
   for(const [x,z,w,d] of [[187.57,-210.08,.42,21.21],[173.84,-222.11,29.29,.48],
       [108.05,-194.18,.43,39.85],[92.81,-188.22,17.44,.48],[136.21,-192.65,.47,30.02],

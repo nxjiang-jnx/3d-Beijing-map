@@ -15,8 +15,9 @@ const trees=(x,n,s,t,m,H,r,p,species)=>Array.from({length:m},(_,i)=>[
   x+i*s+.695*Math.cos(i*1.177+p),n+i*t+.76*Math.sin(i*2.21+p),
   H*(1+.193*Math.sin(i*2.65+p)),r*(1+.067*Math.cos(i*3.517+p)),species])
 export const jingshanWestGardenTrees=[
-  ...trees(-259.851,1201.484,.127,8.293,12,12.644,4.025,.2),
-  ...trees(-265.481,1204.571,.151,8.037,12,10.339,3.181,1.75),
+  // The inner row here is already supplied by jingshanNorthWest.
+  ...[-81.31,-62.75,-44.316,-23.792,-12.016,11.804].map((u,i)=>[
+    -256.571+.0134*u,1291.391+u,12.82+1.098*Math.sin(i*1.679),4.234+.687*Math.cos(i*2.29)]),
   ...trees(-303.098,1205.247,.117,7.291,5,9.616,3.648,2.321,'cypress'),
   ...trees(-287.239,1206.487,.041,7.511,5,8.365,3.249,.56,'cypress'),
   ...trees(-302.933,1304.672,7.584,.05,2,8.245,3.242,1.364),
@@ -79,8 +80,8 @@ function parterres(g){
   for(const k of signs){
     for(const s of signs)bed(g,-168.694+4.68*k,1471.504+4.977*s,6.53,6.519,.576,0)
     bed(g,-168.73,1471.45+11.737*k,13.033,3.712,.593,0)
-    courtPath(g,[-168.417,1462.53],[-168.426,1482.465],2.988,.177)
   }
+  courtPath(g,[-168.417,1462.53],[-168.426,1482.465],2.988,.177)
   for(let i=0;i<4;i++)bed(g,-107.165,1469.045+10.962*i,13.863,8.711,.641,i%2)
   // Winter imagery shows a winding two-tone strip against the west
   // wall of the Shouhuang compound.

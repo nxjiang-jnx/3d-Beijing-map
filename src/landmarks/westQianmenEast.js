@@ -75,8 +75,9 @@ export function eastAvenue(shop,details){
     const [id,h]=part
     if(id===797||id===801)continue
     const traditional=[805,806,817,819,823,824,826,804].includes(id)
+    const shared={798:{3:h,4:h},799:{0:h,8:h},817:{2:11.9},819:{4:h}}
     wing(shop,part,Math.round(h/3.861),traditional?0xcbb69b:0xbdb8ac,
-      [819,823].includes(id)?0x9b624a:0x8f908c,0,traditional)
+      [819,823].includes(id)?0x9b624a:0x8f908c,0,traditional,null,shared[id])
   }
   lodgings(shop)
   for(const [x,n,w,d,a,z,color]of [[237.764,-1422.138,32.973,16.162,1.557,12.43,0xa45941],

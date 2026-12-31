@@ -1,3 +1,4 @@
+import {oldRoof} from './westXinhuaRoofs.js'
 import {frame} from './palaceCining.js'
 
 // Broad bands of enclosed balconies alternate with recessed stair
@@ -96,9 +97,34 @@ function cooler(f,x,h,levels,pitch){
   }
 }
 
+// Recess glazing behind a solid sill and masonry reveals.
+function opening(f,x,w,z,h,start,finish,clear,paint,shade){
+  const a=x-w/2,b=x+w/2,c=x-clear/2,d=x+clear/2
+  const y=z+start,t=z+finish,r=.295
+  const facade=(l,u,h0,h1)=>f.band('plain',[l,0,h0],[u,0,h0],h1-h0,paint,B)
+  facade(a,c,z,z+h)
+  facade(d,b,z,z+h)
+  facade(c,d,z,y)
+  facade(c,d,t,z+h)
+  for(const j of [c,d])f.band('plain',[j,0,y],[j,r,y],t-y,shade,B)
+  for(const k of [y,t])f.quad('plain',[[c,0,k],[d,0,k],[d,r,k],[c,r,k]],shade,B)
+}
+function coveredEntry(shop){
+  // The through-passage into 10 号楼 is open on both sides.
+  const f=frame(shop,-1467.076,-1083.183,Math.PI/2)
+  for(const k of both){
+    f.block('plain',k*2.723,0,.124,.636,15.701,4.348,0x774239,B)
+    f.block('plain',k*2.542,0,.151,.451,15.797,1.004,0x71483f,B)
+    f.block('plain',k*2.651,-7.891,.173,.683,.417,4.369,0x915142,B)
+    for(let j=-3;j<=3;j++)f.block('plain',k*2.394,j*2.233,.152,.079,.103,2.017,iron,B)
+  }
+  f.block('plain',0,0,4.385,5.744,15.717,.447,0x9b9280,B)
+  f.block('plain',0,-7.871,4.368,6.031,.544,.547,0x84453a,B)
+  f.block('slab',0,0,.112,5.608,17.709,.059,0x8c8d86,'ground',1.41)
+}
 function face(shop,p,h,levels,colour,trim,entry,inner,depth,id){
   const area=p.reduce((s,[x,n],i)=>s+x*p[(i+1)%p.length][1]-n*p[(i+1)%p.length][0],0)
-  shop.wall('plain',p,.136,h-.457,colour,B)
+  if(!inner&&id===593)coveredEntry(shop)
   const pitch=(h-.861)/levels
   for(let i=0;i<p.length;i++){
     const [x,n]=p[i],[u,v]=p[(i+1)%p.length],w=Math.hypot(u-x,v-n)
@@ -106,8 +132,19 @@ function face(shop,p,h,levels,colour,trim,entry,inner,depth,id){
     const f=frame(shop,(x+u)*.5,(n+v)*.5,angle)
     f.block('plain',0,.022,h-.58,w+.124,.397,.277,trim,B)
     f.block('plain',0,.022,h-.303,w+.117,.186,.317,iron,R)
-    f.block('plain',0,0,.142,w+.052,.213,.472,iron,B)
-    if(w<3.11)continue
+    const pass=id===593&&((!inner&&i===0)||(inner&&Math.abs(x+1474.694)<.01&&v<-1099))
+    const center=(n+v)/2
+    const passX=(-1083.183-center)*Math.sign(Math.sin(angle))
+    const fill=(l,r,y,t,paint)=>{if(r-l>.003)f.band('plain',[l,0,y],[r,0,y],t-y,paint,B)}
+    const segment=(l,r,y,t,paint)=>{
+      if(!pass||y>=4.384){fill(l,r,y,t,paint);return}
+      fill(l,Math.min(r,passX-2.484),y,t,paint)
+      fill(Math.max(l,passX+2.484),r,y,t,paint)
+      if(t>4.384)fill(Math.max(l,passX-2.484),Math.min(r,passX+2.484),4.384,t,paint)
+    }
+    segment(-w/2,w/2,.113,.411,iron)
+    segment(-w/2,w/2,h-.457,h-.312,colour)
+    if(w<3.11){segment(-w/2,w/2,.411,h-.457,colour);continue}
     const curved=bows[id]?.[i]?.map(t=>(t-.5)*w)??[]
     const width=Math.min(15.439,w*.927)
     for(const x of curved)bayWindow(frame(f,x,0,0),width,levels,pitch)
@@ -125,28 +162,47 @@ function face(shop,p,h,levels,colour,trim,entry,inner,depth,id){
     const windowColor=inner?0xc3b7a7:0xddd7cb
     for(let j=0;j<slots;j++){
       const a=(j+.5-slots*.5)*d
-      if(curved.some(x=>Math.abs(a-x)<width*.5+d*.21))continue
+      const blind=(z=.41,t=h-.449)=>segment(a-d*.5,a+d*.5,z,t,colour)
+      const inWay=pass&&Math.abs(passX-a)<d*.5+2.669
+      if(curved.some(x=>Math.abs(a-x)<width*.5+d*.21)){
+        blind()
+        continue
+      }
       if(bows[id]&&projecting&&j%7===3){
+        blind()
         cooler(f,a,h,levels,pitch)
         continue
       }
       const landing=j%6===2&&w>15,door=i===entry&&j===Math.floor(slots*.5)
-      if(corner&&w<16.687&&(j===0||j===slots-1)&&!door)continue
-      if(landing)f.block('plain',a,-.081,.616,2.071,.231,h-.981,0x9f9b90,B)
+      if(corner&&w<16.687&&(j===0||j===slots-1)&&!door){blind();continue}
+      if(landing&&!inWay)f.block('plain',a,-.081,.616,2.071,.231,h-.981,0x9f9b90,B)
       for(let k=0;k<levels;k++){
         const z=.407+k*pitch
+        if(inWay&&k<2){blind(z,z+pitch);continue}
         if(!k&&(door||landing)){
+          blind(z,z+pitch)
           f.block('plain',a,-.227,z-.145,1.716,.167,2.549,0x473c35,B)
           f.block('plain',a,-.544,z+2.414,2.494,1.564,.203,trim,B)
           f.block('slab',a,-.367,.106,2.563,1.071,.194,stone,B)
         }else if(landing){
-          const g=frame(f,a,-.206,0)
+          blind(z,z+pitch)
+          const g=frame(f,a,-.212,0)
           panes(g,0,z+.027,1.164,pitch*.546,iron)
         }else if(projecting&&k&&j%6!==5&&j%6!==1){
+          blind(z,z+pitch)
           balcony(f,a,d-.227,z,pitch,windowColor,depth)
+          if((id===593||id===580)&&k<3){
+            for(let q=-5;q<=5;q++)f.block('plain',a+q*d*.078,-depth-.207,z+.698,.03,.048,pitch-.904,iron,B)
+            for(const y of [z+.774,z+pitch-.249])f.block('plain',a,-depth-.113,y,d-.335,.238,.087,iron,B)
+          }
+          if((j+2*k+id)%11===3){
+            const w=d*.436
+            f.quad('plain',[[a-w,-depth,z+pitch-.141],[a+w,-depth,z+pitch-.141],[a+w,-depth-.771,z+pitch-.437],[a-w,-depth-.771,z+pitch-.437]],k%2?0x537268:0x82504b,B)
+          }
         }else{
           const width=Math.min(d*.659,corner?1.37:2.16)
-          panes(f,a,z+.694,width,pitch-.998,windowColor)
+          opening(f,a,d,z,pitch,.694,pitch-.304,width,colour,0x938c7f)
+          panes(frame(f,0,.314,0),a,z+.694,width,pitch-.998,windowColor)
           f.block('plain',a,-.012,z+.548,width+.206,.329,.111,trim,B)
           if(!inner&&k&&j%4===3&&k%2===0){
             f.block('plain',a+.239,-.289,z+.116,.787,.486,.427,stone,B)
@@ -164,18 +220,13 @@ export function flats(shop,[,id,h,p,x,n,w,d,t,entry,holes],levels,skin,trim,dept
   for(const inner of holes??[])roof.push(roof[0],...inner,inner[0])
   shop.horizontal('slab',roof,h-.321,0x89857e,R,2.793)
   face(shop,p,h,levels,skin,trim,entry,false,depth,id)
-  for(const inner of holes??[])face(shop,inner,h,levels,skin,trim,-1,true,0)
+  for(const inner of holes??[])face(shop,inner,h,levels,skin,trim,-1,true,0,id)
   // The stairs interrupt the gravel roof along the long unbroken edges.
   const reverse=p.reduce((s,[x,n],i)=>s+x*p[(i+1)%p.length][1]-n*p[(i+1)%p.length][0],0)<0
   for(let j=0;j<p.length;j++){
     const [a,b]=p[j],[u,v]=p[(j+1)%p.length]
     const len=Math.hypot(a-u,b-v)
     if(len<43)continue
-    const count=Math.ceil(len/25),f=frame(shop,(a+u)/2,(b+v)/2,Math.atan2(v-b,u-a)+(reverse?Math.PI:0))
-    for(let k=0;k<count;k++){
-      const offset=len*((k+.5)/count-.5)
-      f.block('plain',offset,4.042,h-.327,3.724,3.183,1.28,0xaca89e,R)
-      f.block('plain',offset,4.042,h+.953,3.984,3.524,.211,0x858782,R)
-    }
+    oldRoof(shop,(a+u)/2,(b+v)/2,len,h,Math.atan2(v-b,u-a)+(reverse?Math.PI:0),id)
   }
 }

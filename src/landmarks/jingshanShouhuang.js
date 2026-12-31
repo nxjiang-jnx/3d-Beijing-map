@@ -56,13 +56,13 @@ function platform(g){
   base(frame(g,0,-15.852,0),37.928,8.853,z+.009)
   const rail=(p,q)=>balustrade(g,[...p,z+.012],[...q,z+.012])
   for(const k of signs){
-    const end=k*45.398,tip=k*25.42
+    const end=k*45.398,tip=k*25.392
     rail([end,9.34],[tip,9.34])
     rail([end,-9.38],[end,9.34])
-    for(const [a,b] of [[25.42,32.11],[36.28,45.398]])rail([a*k,-9.38],[b*k,-9.38])
+    for(const [a,b] of [[25.392,32.11],[36.28,45.398]])rail([a*k,-9.38],[b*k,-9.38])
     paleStair(g,k*34.195,-9.568,4.081,z,12,0,true)
     rail([tip,-9.38],[tip,-11.512])
-    rail([tip,-11.512],[18.775*k,-11.512])
+    rail([tip,-11.512],[18.776*k,-11.512])
     const side=frame(g,18.96*k,-15.965,east*k)
     paleStair(side,0,0,4.164,z,12,0,true)
     rail([18.776*k,-11.512],[18.776*k,-13.833])
@@ -156,7 +156,7 @@ function halberdGate(shop){
     }
     for(const s of signs){
       column(f,s*11.162,-1.79,z,6.962,.271)
-      f.block('plaster',s*11.254,-.032,z,.861,7.288,5.53,0xb85d4d,W)
+      if(k>0)f.block('plaster',s*11.254,0,z,.861,7.352,5.53,0xb85d4d,W)
     }
     carvedBeam(f,22.324,-5.339,6.909,5)
     lintels(frame(g,0,0,k*east),10.721,-11.198,6.905,3)

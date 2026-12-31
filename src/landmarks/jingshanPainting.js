@@ -136,13 +136,118 @@ function foliage(c,buds){
     leaf(x,y,4.3,1.21,'#e6b240')
   }
 }
+// The long block on Houjie has irregular curtains, older sealed units
+// beside newer ones, and a broken reflection of the avenue's tree line.
+// Sixteen individually clipped panes share one atlas.
+function streetGlass(c){
+  for(let i=0;i<16;i++){
+    c.save()
+    c.translate(i%4*128-256,(i>>2)*128-256)
+    c.beginPath()
+    c.rect(0,0,128,128)
+    c.clip()
+    const g=c.createLinearGradient(20,0,11,128)
+    g.addColorStop(0,['#738689','#455560','#96a9af','#637e88'][i%4])
+    g.addColorStop(.62,['#455b64','#526061','#515e64','#37454e'][i>>2])
+    g.addColorStop(1,'#303b3a')
+    c.fillStyle=g
+    c.fillRect(0,0,128,128)
+    c.fillStyle='#e1dfcf69'
+    c.fillRect(0,0,128,[12,5,52,0,9,84,0,13,6,0,33,15,28,0,0,7][i])
+    for(let j=0;j<128;j++){
+      if(j<7+15*Math.sin(1.2*i)||j>112+12*Math.cos(i*.67)){
+        c.fillStyle='rgba(224,224,208,'+(.28+.13*Math.sin(1.7*j))+')'
+        c.fillRect(j,0,1,128)
+      }
+    }
+    for(let j=0;j<65;j++){
+      const x=j*2,y=114-11*Math.sin(x*.086+i)-7*Math.cos(x*.27-i*3)
+      c.fillStyle='#192d2270'
+      c.beginPath()
+      c.ellipse(x,y,6,6+4*Math.sin(j*4),0,0,tau)
+      c.fill()
+      c.fillRect(x,y,2,44)
+    }
+    c.fillStyle='#cee4ec24'
+    c.beginPath()
+    c.moveTo(11+i*7,0)
+    c.lineTo(18+i*7,0)
+    c.lineTo(i*7+2,128)
+    c.lineTo(i*7-5,128)
+    c.fill()
+    c.restore()
+  }
+}
+function streetFan(c){
+  c.fillStyle='#c9c6b9'
+  c.fillRect(-256,-256,512,512)
+  c.save()
+  c.scale(.645,1)
+  c.translate(-106,0)
+  c.fillStyle='#676762'
+  c.beginPath()
+  c.arc(0,0,221,0,tau)
+  c.fill()
+  c.strokeStyle='#b3b4ad'
+  c.lineWidth=6
+  for(let i=1;i<=14;i++){
+    c.beginPath()
+    c.arc(0,0,15*i,0,tau)
+    c.stroke()
+  }
+  c.lineWidth=9
+  for(let i=0;i<9;i++){
+    c.rotate(tau/9)
+    c.beginPath()
+    c.moveTo(0,0)
+    c.lineTo(0,218)
+    c.stroke()
+  }
+  c.fillStyle='#aaaba2'
+  c.beginPath()
+  c.arc(0,0,34,0,tau)
+  c.fill()
+  c.restore()
+  c.fillStyle='#a9a79b'
+  for(let i=0;i<13;i++)c.fillRect(117,38+i*14,107,6)
+  c.fillStyle='#7b8888'
+  c.fillRect(115,-194,107,41)
+}
+// Abstract red and ivory boards, with no reproduced advertising.
+function streetPrint(c){
+  const g=c.createLinearGradient(-254,-234,223,248)
+  g.addColorStop(0,'#632439')
+  g.addColorStop(.57,'#b34248')
+  g.addColorStop(1,'#8e2436')
+  c.fillStyle=g
+  c.fillRect(-256,-256,512,512)
+  c.fillStyle='#e0b773'
+  c.beginPath()
+  c.ellipse(-139,-91,44,95,0,0,tau)
+  c.fill()
+  for(let j=0;j<4;j++){
+    c.fillStyle=['#c57465','#a34342','#772c36','#5e2530'][j]
+    c.beginPath()
+    c.moveTo(-256,265)
+    for(let i=-256;i<91;i+=9)c.lineTo(i,77+j*45+55*Math.sin(i*.027+j))
+    c.lineTo(91,261)
+    c.fill()
+  }
+  c.fillStyle='#f5dfbb'
+  for(let j=0;j<3;j++)c.fillRect(113,-133+j*41,113-j*13,9)
+  c.fillRect(102,141,127,4)
+  c.fillRect(94,-232,2,468)
+}
 export function paintGarden(id){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=512
   const c=canvas.getContext('2d')
   c.translate(256,256)
   c.lineJoin=c.lineCap='round'
-  if(id==='shouCoffer')coffer(c)
+  if(id==='houGlass')streetGlass(c)
+  else if(id==='houFan')streetFan(c)
+  else if(id==='houPrint')streetPrint(c)
+  else if(id==='shouCoffer')coffer(c)
   else foliage(c,id==='peony')
   return canvas
 }

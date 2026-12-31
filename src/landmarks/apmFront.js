@@ -196,7 +196,7 @@ function artwork(shop){
   // opposite and the bright sky crossing the entrance at Jinyu Hutong.
   const pane=shop.material('shopfront').clone()
   pane.transparent=true
-  pane.opacity=.22
+  pane.opacity=.246
   pane.depthWrite=false
   pane.onBeforeCompile=shop.material('shopfront').onBeforeCompile
   pane.customProgramCacheKey=()=>'apm-display'
@@ -227,9 +227,9 @@ function kit(shop){
   }
   const panel=(x,z,y,w,h)=>[[x,z-w/2,y],[x,z+w/2,y],[x,z+w/2,y+h],[x,z-w/2,y+h]]
   function sign(key,x,z,y,w,h,col){sprite(key,panel(x,z,y,w,h),col)}
-  function drum(x,z,h,r,height,col,mat='metal',n=12){
+  function drum(x,z,h,r,height,col,mat='metal',n=12,kind=building){
     const point=j=>[x+r*cos(j*2*PI/n),z+r*sin(j*2*PI/n),h]
-    for(let j=0;j<n;j++)band(mat,point(j),point(j+1),height,col)
+    for(let j=0;j<n;j++)band(mat,point(j),point(j+1),height,col,kind)
   }
   // Projecting channel letters. In the local frame, screen-right is south.
   function apm(x,z,y,w){
@@ -322,11 +322,19 @@ function kit(shop){
 }
 
 // Faceted octagonal corner lanterns, swept tile eaves, finials and louvres.
-function lantern(k,x,z,r,base){
+// The two corner towers have taller glazed lanterns and three rails
+// standing clear of each octagonal face. Use the owner’s oblique view
+// for the eave overhang, not the much wider roof of the central hall.
+function lantern(k,x,z,r,base,raised=false){
   const {quad,band,drum}=k
-  const p=(i,R,h)=>[x+R*cos((i-.5)*PI/4),z+R*sin((i-.5)*PI/4),base+h]
+  const turn=raised?2.37:0
+  const p=(i,R,h)=>[x+R*cos((i-.5)*PI/4),z+R*sin((i-.5)*PI/4),base+h+turn]
   for(let j=0;j<8;j++){
     const a=p(j,r,0),b=p(j+1,r,0)
+    if(raised){
+      band('stone',p(j,r,-turn-.21),p(j+1,r,-turn-.21),turn+.21,peach)
+      for(const h of [-1.8,-.43])band('stone',p(j,r+.09,h),p(j+1,r+.09,h),.14,rose)
+    }
     band('stone',a,b,8.2,rose)
     for(const h of [.37,1.64,2.9,7.28,7.96])band('stone',p(j,r+.07,h),p(j+1,r+.07,h),.115,brick)
     const pt=(u,y,R=r+.1)=>{
@@ -340,9 +348,21 @@ function lantern(k,x,z,r,base){
     }
     for(const h of [3.33,3.97,4.61,6.76])band('metal',pt(.055,h,r+.25),pt(.945,h,r+.25),.115,champagne)
     band('metal',pt(.49,3.2,r+.22),pt(.51,3.2,r+.22),3.7,0x8d8870)
+    if(raised){
+      for(const h of [3.35,4.01,4.69]){
+        const a=pt(.019,h,r+.57),b=pt(.981,h,r+.57)
+        band('anodized',a,b,.149,0x405359)
+        quad('metal',[a,b,pt(.981,h,r+.29),pt(.019,h,r+.29)],steel)
+      }
+      for(const v of [.045,.49,.955]){
+        const [X,Z]=pt(v,3.06,r+.52)
+        drum(X,Z,base+turn+3.1,.079,1.86,0x364849,'metal',8)
+      }
+      for(const h of [7.23,7.48])band('stone',pt(0,h,r+.36),pt(1,h,r+.36),.21,pearl)
+    }
     for(let m=0;m<6;m++){
       const tile=(n,t,dh=0)=>pt(n/6,7.9+4*t*t+1.13*(1-t)*((n-3)/3)**2+dh,
-        (r+1.38)*(1-t)+.16*t)
+        (r+(raised?1.94:1.38))*(1-t)+.16*t)
       for(let l=0;l<5;l++){
         const t=l/5,f=(l+1)/5
         quad('ceramic',[tile(m,t),tile(m+1,t),tile(m+1,f),tile(m,f)],m%2?slate:0x406572,roof)
@@ -359,13 +379,13 @@ function lantern(k,x,z,r,base){
       }
       if(!m){
         const [X,Z,Y]=tile(0,0)
-        drum(X,Z,Y,.132,.48,slate,'ceramic',7)
-        drum(X,Z,Y+.45,.19,.13,0x839496,'ceramic',7)
+        drum(X,Z,Y,.132,.48,slate,'ceramic',7,roof)
+        drum(X,Z,Y+.45,.19,.13,0x839496,'ceramic',7,roof)
       }
     }
   }
-  drum(x,z,base+11.72,.36,.52,0x496971)
-  drum(x,z,base+12.18,.18,.54,slate)
+  drum(x,z,base+turn+11.72,.36,.52,0x496971,'ceramic',12,roof)
+  drum(x,z,base+turn+12.18,.18,raised?1.12:.54,slate,'ceramic',12,roof)
 }
 function corner(k){
   const {quad,band,sprite,drum,block}=k
@@ -415,8 +435,8 @@ function corner(k){
     band('metal',pt(i,-.14,10.6),pt(i+.026,-.14,10.6),15.85,0x505252)
     for(const [h,r,c] of [[10.18,-.95,pearl],[10.59,-.95,0x757578],[26.49,-.52,peach],[29.22,-1.5,0xdfbb8b]])
       quad('anodized',[pt(i,r,h),pt(i+1,r,h),pt(i+1,3.99,h),pt(i,3.99,h)],c)
-    line(-.95,10.18,10.59,0xc0c5ca)
-    line(-1.03,10.15,10.22,pearl)
+    line(-.95,10.18,10.59,0xc0c5ca,'apmSilver')
+    line(-1.03,10.15,10.22,pearl,'apmSilver')
     for(const s of [.25,.75]){
       const [x,z]=pt(i+s,.49,10.12)
       block('lit',x,z,10.121,.13,.13,.058,0xfff3d8)
@@ -432,7 +452,7 @@ function corner(k){
     if(i===11||i===12)sprite(3,pane(i,-.11,5.38,8.49),0xffffff,(i-11)/2,(i-10)/2)
     if([4,9,14,19].includes(i)){
       const [x,z]=pt(i+.5,1.07,0)
-      drum(x,z,.08,.83,10.19,0xe5e3e1,'anodized',28)
+      drum(x,z,.08,.83,10.19,0xe5e3e1,'apmSilver',28)
       for(const h of [.16,4.89,9.9])drum(x,z,h,.84,.041,steel,'metal',28)
     }
     if([3,9,15,21].includes(i)){
@@ -496,28 +516,32 @@ function corner(k){
   block('anodized',38.48,-62.8,10.25,11.06,1.66,.34,steel)
   for(let j=0;j<6;j++){
     const x=32.97+11.03*j/6,b=x+11.03/6
-    band('apmPane',[x,-62.04,.16],[b,-62.04,.16],10.14,0xd9f3fd)
+    band('apmPane',[b,-62.04,.16],[x,-62.04,.16],10.14,0xd9f3fd)
     block('metal',x,-62.04,.16,.064,.065,10.14,steel)
     block('mirror',x+.91,-62.23,10.61,1.83,.18,15.92,0xe6f3f3)
     for(let n=0;n<8;n++)block('anodized',x+.914,-62.323,10.64+n*1.99,1.83,.06,.04,steel)
     block('metal',x,-62.332,10.6,.039,.044,15.93,0x56575c)
     for(const y of [.16,5.16]){
-      sprite(8,[[x,-58.3,y],[b,-58.3,y],[b,-58.3,y+5],[x,-58.3,y+5]],0xffffff,j/6,(j+1)/6)
+      sprite(8,[[b,-58.3,y],[x,-58.3,y],[x,-58.3,y+5],[b,-58.3,y+5]],0xffffff,(5-j)/6,(6-j)/6)
       block('anodized',x+.915,-60.2,y,1.84,3.76,.09,pearl)
     }
   }
-  lantern(k,8.9,-24.2,5.24,26.3)
-  lantern(k,42.4,-56.8,5.25,26.3)
+  lantern(k,8.96,-23.88,5.92,26.3,true)
+  lantern(k,42.66,-56.64,5.93,26.3,true)
 }
 
 // The Jinyu Hutong shopfront has a continuous glass awning at the
 // second-floor line, with individual matte campaign panels beneath it.
 // Window contents are illustrative. The architecture follows SHKP's
 // banner and the west return seen in the Dec 2024 pedestrian photograph.
+// Baidu Maps, Jinyu, 2019-01-27, panorama 09002200121901271020034482Q.
+// Only the wall layout, recesses and canopy inform the model. The 2019
+// campaign and tenants would be inconsistent with the 2025 frontage.
 function jinyu(k){
   const {block,band,sprite,quad}=k
   const box=(x,y,z,w,h,d,col,m='anodized')=>block(m,x,z,y,w,d,h,col)
-  const art=(key,a,b,h,t,z)=>sprite(key,[[a,z,h],[b,z,h],[b,z,t],[a,z,t]])
+  // Facing south from Jinyu, the left edge of each display is east.
+  const art=(key,a,b,h,t,z)=>sprite(key,[[b,z,h],[a,z,h],[a,z,t],[b,z,t]])
   for(const [a,b,H,style] of [[44,51.94,26.5,10],[51.94,60.75,26.5,9],[60.75,70.4,29.8,11]]){
     const x=(a+b)*.5,w=b-a
     box(x,.15,-60.48,w,.08,3.65,0xb29f8c,'granite')
@@ -525,8 +549,8 @@ function jinyu(k){
     box(x,5.12,-60.69,w,.21,3.61,ink)
     box(x,5.31,-60.03,w,5.27,3.87,0xe2ddd3)
     for(const i of [-1,1])box(x+w*i*.48,.16,-60.77,.29,10.34,3.2,pearl)
-    band('apmPane',[a,-62.24,.2],[b,-62.24,.2],5.07,0xb8dcde)
-    for(let j=0;j<=6;j++)box(a+w*j/6,.2,-62.25,.061,5.11,.14,0x49494c)
+    band('apmPane',[b,-62.24,.2],[a,-62.24,.2],5.07,0xb8dcde)
+    for(let j=a===44?0:1;j<=6;j++)box(a+w*j/6,.2,-62.25,.061,5.11,.14,0x49494c)
     box(x,3.14,-62.26,w,.073,.18,steel)
     box(x,.23,-62.26,w,.116,.17,steel)
     for(const s of [-1,1])box(x+s*.15,.89,-62.4,.056,1.18,.16,champagne)
@@ -534,7 +558,7 @@ function jinyu(k){
     for(const s of [-1,1])box(x+s*(w/2-.13),5.41,-62.43,.14,4.98,.19,pearl)
     for(const s of [5.41,10.25])box(x,s,-62.43,w,.14,.19,pearl)
     box(x,10.52,-64.17,w-.1,.121,4.18,0xc3d3d1,'apmPane')
-    box(x,10.45,-66.26,w,.23,.1,steel)
+    box(x,10.45,-66.26,w,.23,.1,steel,'apmSilver')
     for(let j=0;j<6;j++){
       const u=a+w*j/6
       box(u,10.32,-64.14,.106,.26,4.3,steel)
@@ -556,16 +580,22 @@ function jinyu(k){
     if(a>50){
       box(x,22.31,-62.51,w,.26,1.08,rose,'stone')
       box(x,22.57,-62.88,w,1.13,.13,0xabe5e6,'apmPane')
-      for(let j=0;j<=7;j++)box(a+j*w/7,22.57,-62.88,.047,1.17,.09,steel)
+      for(let j=a>60?1:0;j<=7;j++)box(a+j*w/7,22.57,-62.88,.047,1.17,.09,steel)
       box(x,23.69,-62.88,w,.06,.13,steel)
     }
-    box(x,10.58,-62.62,1.94,12.06,1.11,peach,'stone')
+    if(style===10)box(x,10.48,-62.71,2.06,12.11,1.26,peach,'stone')
+    else box(x,10.58,-62.62,1.94,12.06,1.11,peach,'stone')
     for(let i=0;i<3;i++){
       box(x,22.59+i*.35,-62.62,1.93-i*.34,.35,1.13,peach,'stone')
       box(x,22.58+i*.35,-63.23,1.33-i*.36,.074,.09,0x573e33)
     }
-    for(const y of [10.83,16.28])art(style===9?7:style===10?2:5,x-.81,x+.81,y,y+5.29,-63.22)
-    for(const s of [-1,1])box(x+s*.89,10.78,-63.21,.064,11.01,.12,champagne)
+    if(style===10){
+      box(x,18.1,-63.41,1.22,.79,.24,ink)
+      for(const dx of [-.39,0,.39])box(x+dx,18.32,-63.55,.172,.24,.16,pearl)
+    }else{
+      for(const y of [10.83,16.28])art(style===9?7:5,x-.81,x+.81,y,y+5.29,-63.22)
+      for(const s of [-1,1])box(x+s*.89,10.78,-63.21,.064,11.01,.12,champagne)
+    }
   }
   // Where the north office block steps forward, the lobby has its own
   // recessed doors, transom, lighter aluminium surround and longer visor.
@@ -578,7 +608,7 @@ function jinyu(k){
     for(const h of [5.16,10.3])box(x,h,-65.29,span,.16,3.31,pearl)
     for(const t of [-1,1])box(x+t*(span-.56)*.5,.21,-65.41,.57,11.92,3.43,entry?pearl:rose,'stone')
     art([10,8,9,11,10][i],x-3.3,x+3.3,.24,5.2,-64.14)
-    band('apmPane',[x-3.37,depth,.23],[x+3.37,depth,.23],4.98,0xcce8e8)
+    band('apmPane',[x+3.37,depth,.23],[x-3.37,depth,.23],4.98,0xcce8e8)
     for(let j=-2;j<=2;j++)box(x+j*1.66,.18,depth-.06,.077,5.08,.16,steel)
     box(x,3.43,depth-.06,6.67,.088,.16,steel)
     if(entry){
@@ -599,10 +629,20 @@ function jinyu(k){
     box(x,10.32,-68.99,span-.06,.23,.13,steel)
     box(x,10.45,-66.73,span,1.64,.38,rose,'stone')
     box(x,11.98,-66.64,span,.42,.84,peach,'stone')
-    box(x,12.41,-66.89,6.51,9.21,.26,0xe1f1f6,'curtain')
-    for(let t=-2;t<=2;t++)box(x+1.31*t,12.41,-67.03,.091,9.21,.19,steel)
-    for(const h of [14.64,17.03,19.42])box(x,h,-67.06,6.55,.084,.21,steel)
-    box(x,21.64,-66.9,span,.24,.57,peach,'stone')
+    // Two rows of narrow punched openings below the higher office glass.
+    for(const t of [-1,1]){
+      const X=x+t*1.57
+      for(const h of [12.71,17.18]){
+        box(X,h,-66.98,.58,2.84,.46,0x62564a,'plain')
+        box(X,h+.11,-67.22,.43,2.64,.09,0x99c2cf,'darkGlass')
+        box(X,h-.07,-67.16,.69,.14,.38,peach,'stone')
+      }
+    }
+    box(x,16.02,-66.9,span,.17,.42,brick,'stone')
+    box(x,21.14,-66.9,span,.24,.57,peach,'stone')
+    box(x,21.44,-66.89,6.51,3.97,.26,0xe1f1f6,'curtain')
+    for(let t=-2;t<=2;t++)box(x+1.31*t,21.44,-67.03,.091,3.97,.19,steel)
+    box(x,23.48,-67.06,6.55,.084,.21,steel)
     for(const t of [-1,1]){
       box(x+span*t*.48,12.2,-66.94,.29,17.83,.66,peach,'stone')
       box(x+1.57*t,25.53,-66.93,2.78,2.34,.34,0xd6e5e6,'curtain')
@@ -641,15 +681,45 @@ function northernWing(k){
     wall(3.22,z,.18,1.89,2.93,.045,0x95c3c6,'apmPane')
   }
   glazing(3.26,-28.72,-18.48,.16,8.21,11,6)
+  // The entrance has deep brushed metal jambs, a vented head and
+  // framed glass returns, visible behind the suspended row of fins.
+  for(const side of [-1,1]){
+    const z=-23.6+side*4.94
+    wall(2.92,z,.167,.48,7.34,.86,0x44464a,'apmSilver')
+    for(let j=-2;j<=2;j++)wall(2.461,z+j*.084,.17,.028,7.29,.073,0x686665)
+    for(const y of [.17,.41,3.07,4.59,7.23])wall(2.43,z,y,.52,.11,.17,steel,'apmSilver')
+  }
+  for(const h of [3.25,4.68,7.13])
+    wall(2.95,-23.6,h,9.49,.116,.55,0x5c5f60,'apmSilver')
+  for(const z of [-27.41,-25.5,-21.7,-19.79]){
+    wall(2.97,z,.16,.092,2.92,.19,0x777b7f,'apmSilver')
+    wall(2.94,z,4.78,.041,2.47,.09,steel,'apmSilver')
+  }
   for(let j=0;j<=16;j++){
     const z=-29.1+j*11/16,h=j===0||j===16?.11:8.22
-    wall(2.85,z,h,.34,22.88-h,.99,pearl)
+    wall(2.85,z,h,.34,22.88-h,.99,pearl,'apmSilver')
+    // Narrow folded lips catch the sky on one edge of each rib.
+    for(const t of [-1,1])wall(2.329,z+t*.154,h,.042,22.86-h,.089,0xd5d8d6,'apmSilver')
     for(let y=10.44;y<22.4;y+=2.38)wall(2.35,z,y,.345,.034,.04,0x969a9b)
   }
   canopy(2.91,-28.7,-18.5,8.47,2.6)
+  wall(2.33,-23.6,7.45,10.42,.15,1.31,0x8c9392,'apmSilver')
+  for(let j=0;j<14;j++){
+    const z=-28.35+j*.73
+    wall(2.17,z,7.58,.25,.74,1.84,pearl,'apmSilver')
+    wall(1.23,z,7.68,.18,.54,.083,0x9fa3a1,'apmSilver')
+    wall(1.78,z,7.54,.19,.046,.22,0xffe9be,'lit')
+  }
   apm(2.04,-23.6,16.2,6.58)
   sign('Beijing apm',3.08,-23.6,3.72,4,.77,0xffffff)
   boutique(-18.18,0,'',0xb5b9bd,10,3.9,10.65,'slats')
+  for(const a of [-15.96,-13.96,-11.96]){
+    for(const h of [.18,3.32])wall(2.68,a,h,1.98,.109,.216,0x5d6066,'apmSilver')
+    for(const t of [-1,1]){
+      wall(2.632,a+t*.963,.17,.083,3.18,.156,steel,'apmSilver')
+      wall(2.533,a+t*.104,.91,.048,1.17,.132,steel,'apmSilver')
+    }
+  }
   sign('DESCENTE',2.51,-13.54,4.44,6.6,.91)
   // Folded aluminium chevrons stand proud of the vertical rainscreen.
   const emblem=(a,b)=>[2.39,-9.63+a,8.14+b]
@@ -685,17 +755,35 @@ function northernWing(k){
     }
     wall(-1.38,z,3.38,1.84,.12,.13,brass)
   }
-  for(let j=0;j<7;j++){
-    const z=2.05+4.93*j
-    wall(-.23,z,19.58,4.02,10.21,.31,0xc9d8d4,'curtain')
-    for(const h of [22.26,25.98])wall(-.45,z,h,4.02,1.22,.31,rose,'stone')
-    if(j%3===0)wall(-.56,z-2.4,11,.91,19,1.22,peach,'stone')
+  // The western tower base has four slit windows at each end, a
+  // central lamp and a broad centre light above. Baidu Maps panorama
+  // 0100220000130824130323259J5 (2013-08-24), checked against the newer
+  // developer photograph for the office proportions.
+  for(const z of [2.51,5.35,8.2,11.05,24.71,27.55,30.4,33.25]){
+    for(const y of [11.72,15.76]){
+      wall(-.17,z,y,.61,2.61,.17,0x483938,'plain')
+      wall(-.27,z,y+.07,.44,2.45,.086,0xabc5d0,'darkGlass')
+      wall(-.33,z,y-.08,.67,.13,.49,peach,'stone')
+    }
+  }
+  wall(-.26,17.92,14.62,35.36,.061,.27,brick,'stone')
+  wall(-.38,17.92,19.2,35.41,.31,.64,peach,'stone')
+  for(const [z,w] of [[3.91,3.82],[9.47,3.88],[17.86,9.46],[26.3,3.88],[31.86,3.82]]){
+    wall(-.24,z,19.68,w,9.93,.31,0xc9d8d4,'curtain')
+    for(const y of [22.2,25.94])wall(-.45,z,y,w,1.07,.31,rose,'stone')
+    const n=w>5?6:3
+    for(let j=1;j<n;j++)wall(-.43,z+w*(j/n-.5),19.68,.079,9.93,.12,steel)
+    for(const t of [-1,1])wall(-.42,z+t*(w+.17)*.5,19.42,.21,10.31,.63,peach,'stone')
+  }
+  for(const [x,z,h] of [[-.39,17.91,17.54],[3.42,-14.27,18.6]]){
+    wall(x,z,h,1.02,.97,.61,0x655954,'plain')
+    for(const t of [-1,1])wall(x-.33,z+t*.18,h+.21,.17,.48,.19,0xffdeaa,'lit')
   }
   wall(3.66,-9.06,22.43,18.11,.26,.91,peach,'stone')
   wall(3.27,-9.06,22.69,18.05,1.22,.1,0xb8d6df,'apmPane')
   wall(3.19,-9.06,23.91,18.05,.06,.12,steel)
   for(let j=0;j<13;j++)wall(3.22,-18.02+j*1.49,22.64,.047,1.31,.09,steel)
-  for(const z of [-13.1,-4.4,9.73,33.1]){
+  for(const z of [-4.4,38.91]){
     const x=z<0?3.47:-.52
     wall(x,z,10.5,2.05,12.85,1.14,peach,'stone')
     for(let i=0;i<2;i++)sign(z<0?5:7,x-.59,z,11.1+i*5.4,1.81,5.35)
@@ -704,7 +792,7 @@ function northernWing(k){
       wall(x,z,23.34+i*.22,1.98-i*.45,.22,1.13,peach,'stone')
     }
   }
-  for(const z of [-16.7,-10.34,-7.14,-1.14,32.4,36.1,39.8,43.5]){
+  for(const z of [-16.7,-10.34,-7.14,-1.14,36.1,39.8,43.5]){
     const x=z<0?3.62:-.23
     wall(x,z,26.43,1.56,2.4,.24,0xb9d8db,'darkGlass')
     wall(x-.12,z,27.75,1.61,.09,.14,steel)
@@ -717,7 +805,7 @@ function northernWing(k){
   for(const a of [46.5,61.3])glazing(-1,a,a+5.2,.16,10.55,10)
   for(let i=0;i<=32;i++){
     const s=46.5+i*.625,y=i<8||i>24?10.44:i===8||i===24?.18:8.38
-    wall(-1.41,s,y,.31,12.31-y,1.03,pearl)
+    wall(-1.41,s,y,.31,12.31-y,1.03,pearl,'apmSilver')
     wall(-1.96,s,y,.13,12.33-y,.12,0xffe6c8,'lit')
   }
   canopy(-1.39,51.67,61.33,8.45,1.97)

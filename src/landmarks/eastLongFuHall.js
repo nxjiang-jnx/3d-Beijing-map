@@ -15,9 +15,10 @@ import {northCourt} from './eastJingShanDetail.js'
 // https://www.toutiao.com/article/7605548168603812392
 // https://www.toutiao.com/article/7681133358016971310
 // https://cul.sohu.com/a/1013093398_121106842
+// https://map.baidu.com/?panotype=street&panoid=09002200121901241344212652K
 // Dimensions follow recorded outlines. Small secondary roofs, heights,
 // trees, gates, shop positions and hidden elevations are approximate.
-const B='building',G='ground',R='roof',W='wall'
+const B='building',R='roof',W='wall'
 const rows=[
   [1374,1462.89,1228.44,35.717,6.09,-0.058,3.814],
   [1375,1493.235,1236.24,8.644,2.696,-0.098,2.742],
@@ -59,7 +60,7 @@ export const eastLongFuHallTrees=[
 // each perimeter block share one 23.8 m datum. Only the four central
 // halls and the four corner pavilions carry visible raised tile ridges.
 function roofHall(shop,x,n,w,d,a,count,corner=false){
-  const f=frame(shop,x,n,a),base=24.203,eave=corner?28.897:29.307
+  const f=frame(shop,x,n,a),base=24.203,eave=corner?28.591:29.307
   const r=w*.5,b=d*.5,pitch=(w-2.344)/count
   f.block('base',0,0,23.854,w-.944,d-.89,base-23.854,0xb6b1a7,B,1.82)
   f.block('base',0,.284,base,w-2.36,d-3.036,.802,0x8f9390,B,1.42)
@@ -86,15 +87,25 @@ function roofHall(shop,x,n,w,d,a,count,corner=false){
     }
     for(const t of signs)f.block('plain',k*(r-1.219),t*(b-1.077),base+.095,.233,.244,4.075,0xa9281c,B)
   }
+  for(const k of signs){
+    // Narrow painted beams, dark green fascia and grey gable plinth.
+    f.block('base',k*(r-1.157),.284,base+.573,.146,d-2.938,.775,0xa5a197,W,1.271)
+    f.block('plain',k*(r-1.143),.284,eave-.908,.217,d-2.788,.574,0x234254,B)
+    f.block('plain',k*(r-1.143),.284,eave-.476,.243,d-2.798,.119,0x32634d,B)
+    if(!corner){
+      for(let i=0;i<4;i++)f.block('base',0,k*(b-.823+i*.271),23.894,
+        3.973+i*.121,.795,.705-i*.157,0xc5c3b7,B,1.28)
+    }
+  }
   f.block('plain',0,0,eave-.377,w-.673,d-.677,.246,0x794631,B)
   // Yellow glazed field and the narrow green border seen from street level.
   palaceRoof(f,0,0,w-.168,d-.164,eave,corner?2.611:3.273,
-    corner?.146:w-d*.633,0,0,corner,!corner)
+    corner?.146:w-d*.498,0,0,corner,!corner)
   for(const k of signs){
     const border=(u,v,h)=>[u*(r-.083),k*(b-.086-v),eave+h+Math.min(1.1,d*.042)*Math.abs(u)**7]
     for(let j=0;j<22;j++){
       const u=j/11-1,t=(j+1)/11-1
-      f.quad('plain',[border(u,0,.018),border(t,0,.018),border(t,.353,.147),border(u,.353,.147)],0x397052,R)
+      f.quad('plain',[border(u,0,.018),border(t,0,.018),border(t,.353,.147),border(u,.353,.147)],0x386247,R)
       f.band('plain',border(u,0,.036),border(t,0,.036),.123,0x315d4b,R)
     }
   }
@@ -102,19 +113,60 @@ function roofHall(shop,x,n,w,d,a,count,corner=false){
 
 function longFuWindows(f,width,v,levels,columns){
   const pitch=(width-.318)/columns
-  f.block('plain',0,v,.537,width,.384,21.912,0x526372,B)
+  f.block('plain',0,v,.537,width,.384,21.912,0x58616a,B)
   for(let i=0;i<columns;i++){
     const u=(i+.5-columns/2)*pitch
     for(let j=0;j<levels;j++){
-      const z=.545+j*3.628
-      f.block('plain',u,v-.221,z,pitch-.109,.147,3.447,
-        j===0?0x344044:i%4===1?0x75858b:0x637783,B)
-      f.block('plain',u-pitch/2,v-.251,z,.137,.213,3.646,0x434c50,B)
-      f.block('plain',u+.286*pitch,v-.289,z,.063,.126,3.454,0x949590,B)
-      f.block('plain',u,v-.325,z+2.687,pitch,.077,.099,0xa1a29d,B)
+      const z=.545+j*3.628,shade=(i*3+j*7+i*j)%9
+      const colour=[0x536572,0x81939f,0x738693,0x506271,0x8799a3,0x61717e,0x727f8d,0x536473,0x757e83]
+      f.block('plain',u,v-.221,z,pitch-.109,.147,3.447,j?colour[shade]:0x344044,B)
+      f.block('plain',u-pitch/2,v-.291,z,.127,.174,3.646,0x494c4d,B)
+      const s=shade%2?1:-1,split=u+s*pitch*.238
+      f.block('plain',split,v-.289,z,.063,.126,3.454,0x8f938f,B)
+      const z1=z+(j<2?2.18:shade<4?2.531:2.759)
+      f.block('plain',u,v-.325,z1,pitch,.077,.089,0x9ea39b,B)
+      if(j>0&&shade%3!==0){
+        const a=shade%4===0?2.456:1.78
+        f.block('plain',u+s*pitch*.376,v-.311,z,pitch*.227,.074,a,0x343e44,B)
+        f.block('plain',u+s*pitch*.376,v-.356,z+a,pitch*.251,.071,.079,0xa4a6a2,B)
+      }
     }
   }
   for(let j=1;j<=levels;j++)f.block('plain',0,v-.165,.286+j*3.628,width+.234,.635,.246,0x454847,B)
+}
+
+// The entrance is expressed in deep red glazed units with paired jambs.
+// Its own module is much smaller than a bay of the neighbouring curtain wall.
+function entryScreen(f){
+  const red=0x922e2e,shadow=0x522123,edge=0xb2433c
+  f.block('plain',0,-.501,4.417,9.512,.606,17.559,shadow,B)
+  for(let j=0;j<41;j++){
+    const z=4.495+j*.419
+    f.block('plain',0,-.887,z,9.579,.454,.132,red,B)
+    f.block('plain',0,-1.112,z+.113,9.579,.066,.047,edge,B)
+  }
+  for(let j=-4;j<=4;j++){
+    const u=j*1.183
+    f.block('plain',u,-1.02,4.462,.096,.4,17.588,red,B)
+    for(let i=0;i<20;i++)f.block('plain',u,-1.241,4.539+i*.838,.186,.189,.287,0x8b2f28,B)
+  }
+  f.block('plain',0,-.522,20.983,22.989,.354,1.549,shadow,B)
+  for(let t=0;t<6;t++)f.block('plain',0,-.856,21.062+t*.235,23.123,.45,.106,red,B)
+  for(let j=-13;j<=13;j++)f.block('plain',j*.85,-.978,21.026,.109,.385,1.529,red,B)
+  f.block('plain',0,-1.174,22.429,23.629,2.285,.224,red,B)
+  f.block('plain',0,-1.563,22.652,23.761,1.529,.64,edge,B)
+  for(let j=-4;j<=4;j++){
+    const u=j*2.852
+    f.band('plain',[u,-.839,21.852],[u,-2.251,22.468],.119,red,B)
+  }
+  // Dark perforated brick surrounds the entrance and continues above it.
+  for(let i=-30;i<=30;i++){
+    const u=i*.241,side=Math.abs(i)>=24
+    for(let j=0;j<(side?12:4);j++){
+      const z=3.601-j*.231
+      f.block('plain',u,-2.212,z,.116,.056,.119,0x302f2c,B)
+    }
+  }
 }
 
 function cultureCentre(shop){
@@ -138,25 +190,25 @@ function cultureCentre(shop){
     longFuWindows(front,52.775,-.106,6,18)
     for(const q of signs){
       front.block('base',q*26.224,-.106,.339,1.026,.86,23.416,graphite,W,1.752)
-      front.block('plain',q*12.71,-.513,5.113,.583,.586,16.921,graphite,W)
+      front.block('plain',q*12.71,-.513,4.781,.221,.378,17.301,graphite,W)
     }
-    front.block('plain',0,-.482,4.421,9.977,.678,18.388,0x832a23,B)
-    for(let t=0;t<49;t++)
-      front.block('plain',0,-.962,4.463+t*.372,10.283,.337,.139,cinnabar,B)
-    front.block('plain',0,-.704,22.681,13.527,1.194,.779,cinnabar,B)
+    entryScreen(front)
     front.block('base',0,-1.037,.127,16.482,2.329,4.873,0x5d5b56,B,1.513)
-    front.block('plain',0,-2.262,.313,12.865,.166,3.47,0x28333a,B)
-    for(let j=-3;j<=3;j++)front.block('plain',j*1.804,-2.366,.312,.144,.132,3.491,0x8e8980,B)
-    front.block('plain',0,-2.913,3.73,13.951,2.016,.227,0x4c4841,B)
-    glyph(front,0,-2.232,4.436,5.589,.863,'隆福大厦',0xf3e5bd)
+    front.block('plain',0,-2.262,.313,11.091,.166,2.574,0x28333a,B)
+    for(let j=-3;j<=3;j++)front.block('plain',j*1.793,-2.366,.312,.144,.132,2.655,0x8e8980,B)
+    front.block('plain',0,-2.913,2.945,11.187,2.016,.178,0x4c4841,B)
+    glyph(front,0,-2.232,4.362,5.234,.804,'隆福大厦',0xf3e5bd)
   }
   glyph(at(-27.932,-36.461,-Math.PI/2),0,-.021,20.866,9.634,1.936,'隆福大厦',0xeee5d2)
-  f.block('slab',0,0,23.804,54.541,100.056,.049,0xd1cec3,G,1.339)
+  f.block('slab',0,0,23.804,54.541,100.056,.049,0xd1cec3,R,1.339)
   for(const k of signs){
-    f.block('plain',k*26.828,0,23.851,.37,99.974,2.533,cinnabar,W)
+    f.block('plain',k*26.828,0,23.851,.37,99.974,1.026,0x74716a,W)
+    f.block('plain',k*26.828,0,26.921,.403,99.974,1.137,cinnabar,W)
+    for(const [v,d]of [[-36.7,26.511],[-13.7,7.212],[1.5,8.56],[17.9,8.811],[38.3,23.274]])
+      f.block('plain',k*26.828,v,24.877,.37,d,2.044,cinnabar,W)
     f.block('base',k*26.509,0,23.853,.475,99.864,.87,0x81817b,W,1.37)
-    f.block('grass',k*14.314,7.547,23.858,5.156,49.277,0,0x708542,G,1.741)
-    f.block('plain',k*10.881,7.474,23.861,.974,49.572,.033,0xc4c4ba,G)
+    f.block('grass',k*14.314,7.547,23.858,5.156,49.277,0,0x708542,R,1.741)
+    f.block('plain',k*10.881,7.474,23.861,.974,49.572,.033,0xc4c4ba,R)
     f.block('plain',0,k*49.692,23.851,53.363,.68,1.029,cinnabar,W)
     for(const y of [-35.271,1.443,33.12]){
       const g=at(k*22.087,y,k*Math.PI/2)
@@ -166,12 +218,16 @@ function cultureCentre(shop){
     // The east and west service wings have pale flat copings.
     f.block('plain',k*22.091,-28.843,23.858,9.578,19.486,3.045,cinnabar,W)
     f.block('plain',k*22.091,-28.843,26.903,9.753,19.684,.192,0xc2bcb0,R)
-    f.block('plain',k*25.628,8.006,26.158,.573,41.439,.284,0x635953,B)
+    f.block('plain',k*25.628,8.006,24.427,.573,41.439,.284,0x635953,B)
     for(const v of [-44.866,44.627]){
       const u=k*21.962
       roofHall(shop,x+u*c-v*s,n+u*s+v*c,10.143,10.245,angle,3,true)
     }
     f.block('plain',k*16.516,10.422,23.891,.411,17.041,2.871,cinnabar,W)
+    for(const v of [-37.466,-15.543,19.863,36.173]){
+      f.block('plain',k*21.394,v,23.891,9.554,.32,3.164,cinnabar,W)
+      f.block('plain',k*21.394,v,27.055,9.732,.504,.14,0x575448,W)
+    }
     f.block('plain',k*16.516,10.422,26.762,.522,17.151,.114,0x615955,W)
   }
   f.block('plain',1.064,3.582,23.889,12.736,10.628,.309,0x5e6870,R)
@@ -181,7 +237,7 @@ function cultureCentre(shop){
     f.block('plain',1.064,3.582+k*4.702,24.27,11.874,.224,.095,0xc4c5bd,R)
   }
   for(let t=-2;t<=2;t++)f.block('plain',1.064+t*1.921,3.582,24.293,.091,9.562,.068,0xc4c5bd,R)
-  for(let t=-8;t<=8;t++)f.block('plain',1.062+t*1.056,30.114,23.86,.331,8.21,.032,0x8e8f8a,G)
+  for(let t=-8;t<=8;t++)f.block('plain',1.062+t*1.056,30.114,23.86,.331,8.21,.032,0x8e8f8a,R)
   roofHall(shop,1477.61,1246.73,15.152,13.05,-.057,3)
   roofHall(shop,1479.58,1276.54,24.08,12.896,-.054,5)
   roofHall(shop,1480.92,1310.66,17.434,11.472,-.041,3)

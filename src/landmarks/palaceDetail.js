@@ -1,3 +1,11 @@
+// A silhouette sample has zero depth. When a small triangular tip consists
+// entirely of these samples, both sides of the mirrored relief would occupy
+// the same plane. The double-sided material needs only the first triangle.
+export function addReliefTriangle(indices,rim,a,b,c){
+  indices.push(a,b,c)
+  if(!rim.has(a)||!rim.has(b)||!rim.has(c))indices.push(a+1,c+1,b+1)
+}
+
 // Test the positions after Float32 quantisation. Two distinct samples in a
 // swept ridge can otherwise collapse to a point when moved into city space.
 export function cleanIndex(points,indices){

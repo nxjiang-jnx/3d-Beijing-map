@@ -68,10 +68,12 @@ function front(g,w,d,z,H,count,doors,opt={}){
   const pitch=w/count,n=-d/2,k=n+(opt.setback??1.153),lintel=z+H-.946
   for(let j=0;j<=count;j++){
     const x=(j-count/2)*pitch
-    if(opt.square)block('column',x,n,z,.251,.261,H-.537,0xdb9b83,B)
-    else drum('column',x,n,z,.154,.149,H-.496,opt.dark?0x987360:0xc3846f,B,9)
-    drum('base',x,n,z,.226,.221,.153,pale,B,8)
-    block('cuff',x,n,lintel-.088,.406,.419,.385,pale,B)
+    if(j!==opt.sharedCorner){
+      if(opt.square)block('column',x,n,z,.251,.261,H-.537,0xdb9b83,B)
+      else drum('column',x,n,z,.154,.149,H-.496,opt.dark?0x987360:0xc3846f,B,9)
+      drum('base',x,n,z,.226,.221,.153,pale,B,8)
+      block('cuff',x,n,lintel-.088,.406,.419,.385,pale,B)
+    }
     if(j===count)continue
     const m=x+pitch*.5,door=doors.includes(j)
     const panel=(mat,X,b,y,W,h,c,t=1)=>band(mat,[X-W/2,b,y],[X+W/2,b,y],h,c,B,t)
@@ -132,7 +134,9 @@ function range(g,w,d,count,opt={}){
     if(j)g.block('plain',0,0,h-.273,W+.362,D+.692,.277,wood,B)
     if(opt.sides||opt.open)for(const k of signs){
       const side=frame(g,0,0,k*turn)
-      front(side,D,W,h,H,opt.sides||1,[],{...opt,rail:j>0,name:null,setback:0})
+      // The return starts or ends at a post already carried by the facade.
+      const bays=opt.sides||1,sharedCorner=Math.sin(k*turn)>0?0:bays
+      front(side,D,W,h,H,bays,[],{...opt,rail:j>0,name:null,setback:0,sharedCorner})
     }
   }
   const eave=z+H*levels

@@ -1,13 +1,14 @@
 import * as T from 'three'
 import {liuli} from './palaceLiuli.js'
 import {material as cityMaterial,initSurfaces} from '../surfaces.js'
-import {indexLevels,distantGrid,distantDrum,useDistant} from './palaceDetail.js'
+import {addReliefTriangle,indexLevels,distantGrid,distantDrum,useDistant} from './palaceDetail.js'
 
 // All dimensions in the palace frame are metres, ordered east, north, height.
 // Keep the photographs in separate materials for independent texel scales,
 // repeat modes, relief and attribution. Geometry is batched by semantic class.
 const roof=new Set(['glaze','clay','ridge','endTile','guardians','chiwen','rafter','rafterEnd'])
-const relief={paver:.16,slab:.14,plaster:.045,lime:.038,base:.11,panel:.08,post:.1,glaze:.09,
+const relief={baoCement:.037,baoScale:.052,paver:.16,slab:.14,plaster:.045,lime:.038,base:.11,panel:.08,post:.1,glaze:.09,
+  eastMasonry:.054,eastTimber:.032,eastNiche:.067,eastFrieze:.018,eastAwning:.016,
   tie:.027,tieLower:.028,rafter:.06,dougong:.18,carving:.32,bronze:.13,door:.04,ridge:.15,clay:.048}
 const uv=[[0,0],[1,0],[1,1],[0,1]]
 export const signs=[-1,1]
@@ -113,6 +114,13 @@ const cellSize={glaze:96,clay:96,plain:96,liuli:96,guardians:112,chiwen:112,pane
   base:144,endTile:144,post:144,cuff:144,column:144}
 
 const sharedTextures=new Map()
+const paintedSurfaces=new Map()
+for(const id of ['shouCoffer','hedge','peony','houGlass','houFan','houPrint'])
+  paintedSurfaces.set(id,()=>import('./jingshanPainting.js').then(m=>m.paintGarden(id)))
+for(const id of ['baoCement','baoScale','baoPane'])
+  paintedSurfaces.set(id,()=>import('./palaceBaoyunFinish.js').then(m=>m.paintBaoyun(id)))
+for(const id of ['eastMasonry','eastTimber','eastNiche','eastFrieze','eastAwning'])
+  paintedSurfaces.set(id,()=>import('./eastPaint.js').then(m=>m.paintEast(id)))
 let profileJob
 export async function workshop({group},ox,oz,c,s){
   const profiles=await (profileJob??=fetch('./data/palace/profiles.json').then(response=>{
@@ -216,6 +224,7 @@ export async function workshop({group},ox,oz,c,s){
   function figure(mat,profile,point,u0=0,span=1){
     const [x,n]=point(.5,.5,0)
     const a=batch(mat,undefined,x,n),w=profile[0].length,h=profile.length
+    const rim=new Set()
     const index=profile.map((row,j)=>row.map((r,i)=>{
       if(!r)return
       // Let the two half shells meet along a smoothly rounded outside edge.
@@ -229,6 +238,7 @@ export async function workshop({group},ox,oz,c,s){
       const u=(i+x*.071)/(w-1),v=1-(j+y*.071)/(h-1)
       const d=edge?0:r/255
       const k=vertex(a,point(u,v,-d),u0+u*span,v)
+      if(edge)rim.add(k)
       vertex(a,point(u,v,d),u0+u*span,v)
       return k
     }))
@@ -237,8 +247,8 @@ export async function workshop({group},ox,oz,c,s){
       const loop=[line[i],line[i+1],next[i+1],next[i]].filter(k=>k!==undefined)
       if(loop.length<3)continue
       const [p,q,r,s]=loop
-      a.ids.push(p,q,r,p+1,r+1,q+1)
-      if(loop.length===4)a.ids.push(p,r,s,p+1,s+1,r+1)
+      addReliefTriangle(a.ids,rim,p,q,r)
+      if(loop.length===4)addReliefTriangle(a.ids,rim,p,r,s)
     }
   }
   async function finish(){
@@ -250,15 +260,17 @@ export async function workshop({group},ox,oz,c,s){
         if(!cityMaterial('grass'))await initSurfaces()
         return
       }
-      if(mat==='shouCoffer'||mat==='hedge'||mat==='peony'){
-        if(!sharedTextures.has(mat))sharedTextures.set(mat,
-          import('./jingshanPainting.js').then(({paintGarden})=>{
-            const tex=new T.CanvasTexture(paintGarden(mat))
+      const draw=paintedSurfaces.get(mat)
+      if(draw){
+        if(!sharedTextures.has(mat)){
+          sharedTextures.set(mat,draw().then(canvas=>{
+            const tex=new T.CanvasTexture(canvas)
             tex.colorSpace=T.SRGBColorSpace
             tex.anisotropy=8
             tex.wrapT=tex.wrapS=T.RepeatWrapping
             return tex
           }).catch(error=>{sharedTextures.delete(mat);throw error}))
+        }
         textures.set(mat,await sharedTextures.get(mat))
         return
       }
@@ -277,7 +289,7 @@ export async function workshop({group},ox,oz,c,s){
       const [id,kind]=key.split('-'),map=textures.get(id)??null
       const material=id==='grass'?cityMaterial('grass'):new T.MeshStandardMaterial({
         map,vertexColors:true,side:T.DoubleSide,
-        roughness:id==='clay'?.84:kind==='roof'?.47:id==='column'?.52:.87,
+        roughness:id==='baoPane'?.24:id==='baoScale'?.71:id==='clay'?.84:kind==='roof'?.47:id==='column'?.52:.87,
         bumpMap:relief[id]?map:null,bumpScale:relief[id]??0,
       })
       if(id==='clay')material.onBeforeCompile=greyTile

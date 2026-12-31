@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {muslimPlan,storePlan,walkPlan} from './apmStreetBounds.js'
+import {muslimPlan,storePlan,walkPlan,caichang} from './apmStreetBounds.js'
 
 // Wangfujing between Jinyu Hutong and Shuaifuyuan. 2025-06 and 2025-12
 // BJ-3 imagery, registered to the ground outlines in apmStreetBounds.
@@ -170,6 +170,13 @@ export function elevation(k,art,[x,z],[X,Z]){
 
 function paving(k){
   k.extrude('paver',walkPlan,.006,floor-.006,0xc3a89a,ground)
+  // The last part of the lane is flush with the pedestrian pavement.
+  k.cap('tarmac',caichang,.115,0x72706e,'road')
+  for(const [a,b,d] of [[0,1,-1],[3,2,1]]){
+    const p=(i,s)=>[caichang[i][0],caichang[i][1]+s*d]
+    k.extrude('granite',[p(a,0),p(b,0),p(b,.29),p(a,.29)],.09,.142,0xab9e92,ground)
+  }
+  k.cap('paver',[[-36.16,42.68],[-35.91,42.68],[-35.91,47.14],[-36.16,47.14]],.157,0xb29e8f,ground)
   // Polished granite strip down the middle of the walking street. The
   // inspection squares line up with the returned brick bands in the
   // east-facing municipal photograph, W020210823365804767101.jpg.
@@ -293,6 +300,20 @@ function avenue(k,ctx,art){
     for(let t=-4;t<=4;t++)if(t)k.block('metal',x+sz*.105*t,z,.263,.069,sz,.02,0x493f37)
     const H=broad?10.3:5.84+(i*3%7)*.41
     trees.push([...k.world(x,z,.243),H,broad?4.61:H*.328,'broadleaf'])
+  }
+  // Stepped red planters photographed at the Jinyu return in December
+  // 2024. Keep the retail doors clear and omit the seasonal lettering.
+  // https://ruqintravel.com/wp-content/uploads/2024/12/Beijing-Wangfujing-Shopping-8-8.webp
+  for(const [x,z,r,h] of [[-11.33,-35.62,.88,1.29],[-11.47,-37.2,.73,.87],[-11.48,-38.37,.54,.59]]){
+    turn(k,'plain',x,z,[[.172,r*.79],[h-.12,r],[h,r]],0x952f28,building,12)
+    turn(k,'metal',x,z,[[h-.057,r+.014],[h,r+.014],[h,r-.11]],0xa54432,building,12)
+    k.cap('plain',ring(x,z,r-.09,12),h-.035,0x4d3f32,ground)
+    for(let i=0;i<15;i++){
+      const a=i*2.39996,R=r*.84*Math.sqrt(i/15)
+      const X=x+R*cos(a),Z=z+R*sin(a),H=h+r*(.55-.23*R/r+.15*cos(i*7))
+      turn(k,'plain',X,Z,[[h-.046,.195],[H-.129,.29],[H,.137],[H+.046,0]],
+        [0x455535,0x53613c,0x36472a,0x6c7a44][i%4],'green',7)
+    }
   }
   ctx.trees(trees)
   for(const [x,zs] of [[-30,[-62,-19,22,73,109,160,191,235,266,290]],

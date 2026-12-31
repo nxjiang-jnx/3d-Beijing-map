@@ -17,7 +17,11 @@ const geo=([x,z])=>[
   116.3908+(1234.3+.99945*x+.03312*z)/85500,
   39.914-(70.6-.03312*x+.99945*z)/111034
 ]
-export const apmStreetBounds=[muslimPlan,storePlan,inlay,pit].map(r=>r.map(geo))
+// Caichang Hutong, OSM way 59174493, first segment of gardens7/1_0.
+// Its centreline continues to the pedestrian axis. End the raised kerbs
+// at the mouth of the lane instead of running them over the plaza.
+export const caichang=[[-58.915,42.82],[-36.16,42.68],[-36.16,47.14],[-58.915,47.28]]
+export const apmStreetBounds=[muslimPlan,storePlan,inlay,pit,caichang].map(r=>r.map(geo))
 
 // The pavement turns around the Apple Store and stops at the mouths
 // of Caichang, Daruanfu, Datianshuijing and Shuaifuyuan hutongs.

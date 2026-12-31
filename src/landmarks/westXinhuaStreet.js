@@ -33,8 +33,6 @@ function stand(g,w,count,panel){
   }
 }
 function market(shop){
-  stand(frame(shop,-1126.048,-1434.993,-.017),20.226,7,0x61453a)
-  stand(frame(shop,-1101.552,-1435.489,-.032),26.205,9,0x505d60)
   stand(frame(shop,-1162.548,-1397.951,-E+.011),36.943,12,0x61534a)
   for(const [x,n,w,a,gate]of [
     [-1121.136,-1316.133,74.89,-.009,5.286],[-1133.846,-1333.196,23.162,E-.014,null],

@@ -5,6 +5,8 @@ import {column} from './jingshanFront.js'
 import {courtPath} from './palaceNingGarden.js'
 import {apron,hedge,bed,edgeWall} from './jingshanGardenBeds.js'
 import {tube} from './palaceInnerCourts.js'
+import {houjieFront} from './jingshanHoujie.js'
+import {westPerimeter} from './jingshanWestWall.js'
 
 // Roof ridges traced from two seasons of Beijing-3 imagery. The west
 // street complex has a green tiled central hall, two unequal wings, a
@@ -123,7 +125,7 @@ function greenCourt(g){
   wing(g,-294.11,1249.941,-.022,35.512,17.907,8.739,4.51,2,9,[4],green,0xb69e82,1)
   wing(g,-314.86,1218.207,east-.008,34.563,7.927,8.191,2.986,2,9,[1,5],0x4b6a5e,0xb9aa91,1)
   yardRange(g,-273.701,1218.38,-east-.014,38.462,9.836,3.023,5.381,11,4,0x647669,0xb9b49d)
-  edgeWall(g,[-267.015,1199.592],[-266.201,1261.174],2.814,0xad9c83)
+  westPerimeter(g)
   edgeWall(g,[-266.182,1261.195],[-309.772,1261.949],2.635,0xb4a48b)
   courtPath(g,[-304.539,1263.942],[-269.204,1263.33],3.477,.148)
   apron(g,-287.339,1292.445,34.93,22.028,.138)
@@ -150,7 +152,8 @@ function school(g){
   wing(g,-316.79,1289.453,-east-.015,32.78,11.326,9.718,2.265,3,9,[4],0xb0a293,0xc1b599)
   wing(g,-372.513,1266.462,east-.008,38.238,11.759,7.986,2.96,2,10,[2,7],slate,0xb1a895)
   wing(g,-347.636,1258.345,pi-.009,38.771,17.161,7.885,3.336,2,10,[4,5],0x636a79,0xbdb5a5)
-  wing(g,-343.246,1234.447,east-.008,30.948,14.148,7.341,3.267,2,8,[1,6],0x666c75,0xb8ab98)
+  // The narrow T at the southern edge belongs to 523775824. Its wing
+  // and pitched roof are already built in jingshanWestStreet.
   // South-west annex has a flat terrace and a raised service head.
   const f=frame(g,-369.631,1233.488,-.019)
   f.block('base',0,0,.135,18.97,19.972,.722,base,B,1.558)
@@ -179,7 +182,7 @@ export function backStreet(shop){
   apron(shop,-127.196,1683.912,139.448,59.091,.128)
   wing(shop,-193.253,1685.092,east-.011,71.998,10.546,11.739,2.383,3,18,[3,14],clay,0xc1b9a9,2)
   wing(shop,-173.827,1653.252,pi-.011,29.012,9.178,11.573,2.323,3,8,[3],0x839282,0xc4bdac)
-  wing(shop,-105.867,1661.034,-.023,78.444,10.937,13.386,2.27,4,20,[3,10,16],0x869584,0xc4bca8)
+  houjieFront(shop)
   wing(shop,-114.564,1707.785,-.022,118.861,13.527,13.304,2.533,4,32,[3,11,20,28],0x80907e,0xbab5a1,2)
   wing(shop,-141.832,1685.072,.005,16.166,17.24,13.197,2.932,4,4,[1],0x8c9881,0xb6aa94)
   wing(shop,-209.872,1691.238,east+.008,67.847,7.346,8.537,1.763,3,18,[3,13],0x868f84,0xb4a993)

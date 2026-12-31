@@ -45,6 +45,13 @@ function names(shop){
   lines.forEach((text,i)=>{
     const x=512+1024*(i%2),y=128+Math.floor(i/2)*256
     ctx.fillStyle=i===1||i===6?'#ead2a1':i===3?'#af3025':'#244d43'
+    if(i===1){
+      ctx.font='bold 117px "Noto Serif CJK SC",serif'
+      ctx.fillText('北 京 协 和 医 院',x,y-48,915)
+      ctx.font='bold 95px "Noto Serif CJK SC",serif'
+      ctx.fillText('院 史 馆',x,y+61,532)
+      return
+    }
     ctx.font='bold 148px "Noto Sans CJK SC",sans-serif'
     ctx.fillText(text,x,y-(i===0?13:0),978)
     if(!i){
@@ -58,6 +65,19 @@ function names(shop){
   const m=new T.MeshBasicMaterial({side:T.DoubleSide,map,transparent:true,alphaTest:.18,depthWrite:false})
   m.name='协和医院 · 牌匾'
   shop.material('unionText',m)
+  const sign=document.createElement('canvas')
+  sign.width=128;sign.height=896
+  const c=sign.getContext('2d')
+  c.fillStyle='#195146';c.fillRect(0,0,128,896)
+  c.textAlign='center';c.textBaseline='middle'
+  c.font='bold 104px "Noto Sans CJK SC",sans-serif'
+  for(const [j,k] of [...'协和学术会堂←'].entries()){
+    c.fillStyle='#1d3630';c.fillText(k,68,76+126*j)
+    c.fillStyle='#fef9e5';c.fillText(k,63,69+126*j)
+  }
+  const green=new T.CanvasTexture(sign)
+  green.colorSpace=T.SRGBColorSpace;green.anisotropy=8
+  shop.material('unionGuide',new T.MeshStandardMaterial({map:green,side:T.DoubleSide,roughness:.47}))
 }
 function entry(edge,id,s,w,d,H=4.2){
   const {box,pane,signboard}=edge
@@ -267,16 +287,19 @@ function westCampus(shop){
 export function masonry(shop,id,h,floors,ring=plan[id],courts=[]){
   const dir=winding(ring)
   const museum=id===296,newer=id===223||id===112
-  shop.extrude('stone',ring,.07,h-.13,museum?0x81756b:newer?0x9f9888:0x867e71,wall,courts)
+  shop.extrude(id===113||id===304?'hutongBrick':'stone',ring,.07,h-.13,museum?0x81756b:newer?0x9f9888:0x867e71,wall,courts)
   shop.cap('ceramic',ring,h,id===223?0x60745a:tile,roof,courts)
   pairs(ring,(a,b,i)=>{
     const e=line(shop,a,b,dir),{l,box,pane}=e
-    if(l<2)return
+    if(l<2||museum&&i>=3||id===223&&i===2||id===112&&i===3)return
     const n=Math.max(1,Math.round(l/(newer?4.5:3.28))),w=l/n
     box('granite',l*.5,.12,.14,l,.35,1.1,ash)
     for(let j=0;j<n;j++){
       const u=w*(j+.5)
       for(let k=0;k<floors;k++){
+        // The projecting porches occupy these bays instead of windows.
+        if((id===113&&i===4||id===304&&i===10)&&k===0&&
+          Math.abs(e.p(u,0,0)[0]-(id===113?228.72:261.92))<4.89)continue
         const y=1.42+k*(h-1.88)/floors,H=(h-1.88)/floors-.95,W=w*(newer?.79:.57)
         pane('plain',u,.05,y-.079,W+.22,H+.17,0x4f493f)
         pane('darkGlass',u,.073,y,W,H,0xbfd1c5)
@@ -293,8 +316,6 @@ export function masonry(shop,id,h,floors,ring=plan[id],courts=[]){
     }
     for(const [y,d,H,c] of [[h-.81,.54,.34,stone],[h-.47,.89,.28,sill],[h-.19,1.24,.24,ridge]])
       box('stone',l/2,d*.27,y,l+.29,d,H,c,roof)
-    if(museum&&i===3)entry(e,1,l*.5,9.67,3.06,4.37)
-    if(id===223&&i===2)entry(e,null,l*.47,15.12,3.7,4.13)
   })
 }
 
@@ -336,7 +357,261 @@ export function hipped(shop,x,z,h,w,d,rise,a,tiles=greenTiles){
   }
 }
 
+// Shuaifuyuan Hutong. The 2017 west-facing views distinguish the stone
+// auditorium from the glass link. 2023 views show its eastern return
+// and the separate green-tiled ranges across the road. Baidu Maps
+// 09002200121707111130560632M, 09002200121707111130509872M,
+// 09002200122301091309441901C and 09002200122301091306253141C.
+// The relief is represented by its shadow lines, not a scanned frieze.
+function shuaifuFront(shop){
+  const dark=0x423c36,ivory=0xe3dbcc,limestone=0xcebda4
+  for(const [id,i,n] of [[223,2,6],[112,3,5],[296,3,5],[296,4,3]]){
+    const r=plan[id],e=line(shop,r[i],r[(i+1)%r.length],winding(r))
+    const {l,box,pane,signboard,p}=e,w=l/n
+    if(id===112){
+      box('darkGlass',l/2,.63,.22,l,1.43,10.92,0xb4d4e1)
+      for(let j=0;j<=n;j++)box('metal',j*w,1.41,.23,.081,.13,10.91,metal)
+      for(const y of [3.76,7.39,11.13])box('metal',l/2,1.42,y,l,.16,.091,metal)
+      continue
+    }
+    const face=id===296&&i===3,h=id===223?15.48:13.81
+    const span=face?21.84:id===223?l-15.93:12.06
+    const pitch=span/n,x0=(l-span)*.5
+    box('hutongBrick',l/2,.103,.13,l,.31,h-3.91,0x817d73)
+    box('granite',l/2,.12,.17,l,.58,1.03,stone)
+    box('stone',l/2,.36,h-3.97,l,.92,3.95,limestone)
+    for(const y of [h-3.98,h-3.26,h-.53,h-.15])
+      box('stone',l/2,.54,y,l+.29,1.14,.19,ivory)
+    for(let j=0;j<Math.floor(l/1.33);j++)box('granite',.71+j*1.33,.66,h+.06,.51,.42,.18,ivory,roof)
+    for(let j=0;j<n+3;j++){
+      const u=(j+.5)*l/(n+3)
+      if(face&&u>x0-.87&&u<l-x0+.87)continue
+      for(const t of [-1,1]){
+        pane('plain',u+.49*t,.855,h-2.78,.85,1.96,frame)
+        pane('glass',u+.49*t,.896,h-2.7,.71,1.81,glass)
+        pane('metal',u+.49*t,.916,h-1.69,.72,.054,frame)
+      }
+    }
+    if(i===4){
+      for(const t of [-1,1])for(const y of [2.47,7.14]){
+        pane('plain',l/2+t*8.21,.31,y,1.04,2.31,dark)
+        pane('glass',l/2+t*8.21,.36,y+.1,.87,2.08,glass)
+      }
+      for(const y of [1.31,6.91]){
+        box('darkGlass',l/2,.32,y,5.81,.39,3.16,0x8b9393)
+        for(let j=-3;j<=3;j++)box('metal',l/2+j*.81,.59,y,.096,.13,3.23,dark)
+      }
+      box('granite',l/2,.33,4.67,5.96,.53,2.1,ivory)
+      pane('plain',l/2,.615,4.79,5.73,1.87,0x625f5b)
+      for(let j=-5;j<=5;j++)for(let q=0;q<4;q++){
+        const c=l/2+j*.51,y=5.06+q*.439
+        for(const k of [-1,1]){
+          const a=p(c-.252,.64,y),b=p(c,.64,y+k*.211),d=p(c+.252,.64,y)
+          shop.face('stone',[a,b,p(c,.64,y+k*.14),p(c-.177,.64,y)],ivory)
+          shop.face('stone',[b,d,p(c+.177,.64,y),p(c,.64,y+k*.14)],ivory)
+        }
+      }
+      continue
+    }
+    const d=face?2.89:1.96
+    box('stone',l/2,d*.51,h-4.33,span+1.23,d+.5,.75,limestone)
+    // Double-width auditorium bay with broad stairs and paired handrails.
+    // Baidu Maps 2017-07-11, 09002200121707111130478392M.
+    for(let j=0;j<=n;j++){
+      if(!face&&j===3)continue
+      const x=x0+j*pitch
+      box('stone',x,d,.61,.56,.64,h-4.92,limestone)
+      box('granite',x,d,.57,.78,.87,.54,stone)
+      box('granite',x,d,h-4.65,.91,.93,.38,ivory)
+      for(const t of [-1,1])for(let k=0;k<3;k++)
+        box('stone',x+t*(.48+k*.18),d,h-4.99+.17*k,.24,.53,.22,limestone)
+      if(j===n)continue
+      if(!face){
+        const w=(j===2?2:1)*pitch,m=x+w*.5
+        pane('plain',m,.321,1.97,w-.48,h-6.12,0x46494a)
+        pane('hotelGlass',m,.374,2.04,w-.68,h-6.47,0xc3d5df)
+        for(const k of [5.73,7.29,9.42])box('metal',m,.446,k,w-.52,.099,.068,metal)
+        const panes=j===2?8:4
+        for(let k=1;k<panes;k++)
+          box('metal',x+.34+(w-.68)*k/panes,.421,2.21,.061,.088,h-6.54,metal)
+        for(const d of j===2?[-3.43,3.43]:[0]){
+          box('anodized',m+d,.54,2.11,2.49,.27,3.29,0xaaa9a3)
+          for(const a of [-1,1]){
+            pane('darkGlass',m+d+.576*a,.696,2.36,1.03,2.87,0x979b9a)
+            box('metal',m+d+.13*a,.742,2.51,.039,.094,2.56,metal)
+          }
+        }
+        continue
+      }
+      const m=x+pitch/2,H=h-5.76,W=pitch-.99
+      pane('plain',m,.31,.84,W,H,dark)
+      pane('darkGlass',m,.38,.92,W-.14,H-.17,face?0x8e8b7b:0xa5c1ce)
+      for(let k=1;k<6;k++)box('metal',m+W*(k/6-.5),.43,.9,.073,.11,H-.1,dark)
+      for(let k=1;k<8;k++)box('metal',m,.441,.89+k*H/8,W,.122,.092,dark)
+      if(face){
+        box('metal',m,1.21,h-4.89,.061,.065,.57,bronze)
+        box('lit',m,1.21,h-5.12,.21,.19,.25,0xffe6b3)
+      }
+    }
+    if(face){
+      for(let j=0;j<5;j++)box('granite',l/2,d+.64-j*.4,.22+j*.134,span+.58,1.32,.137,sill,ground)
+    }else{
+      box('granite',l/2,1.33,.21,span+.66,2.67,1.92,stone,ground)
+      for(let j=0;j<13;j++){
+        const y=.18+.15*j,t=7.4-j*.373
+        box('stone',l/2,t,.156,span+.69,.406,y-.004,sill,ground)
+        box('granite',l/2,t+.198,y+.086,span+.59,.035,.054,stone,ground)
+      }
+      for(const b of [-2.61,-1.02,1.02,2.61])for(const a of [-1,1]){
+        const x=l/2+pitch*b+a*.213
+        for(let k=0;k<4;k++)box('metal',x,7.29-k*1.49,.27+k*.6,.063,.089,1.02,metal)
+        for(const r of [.72,1.12]){
+          const pt=(j,y)=>p(x,7.41-j*4.68,r+y+j*1.901)
+          shop.face('metal',[pt(0,0),pt(1,0),pt(1,.065),pt(0,.065)],frame)
+        }
+      }
+    }
+    if(face){
+      box('stone',l/2,d*.5,h-3.66,span+1.1,d+.37,3.65,limestone)
+      box('granite',l/2,d+.26,h-3.17,span+.38,.31,2.32,ivory)
+      for(let j=0;j<28;j++){
+        const x=x0+span*(j+.5)/28
+        box('stone',x,d+.46,h-2.83,.23,.19,1.16+.24*cos(j),0xece4d6)
+        box('stone',x+.13,d+.57,h-1.57+.24*cos(j),.24,.18,.23,0xddd2c1)
+      }
+      for(const y of [h-3.39,h-.81,h-.22])box('stone',l/2,d+.28,y,span+1.41,.62,.23,ivory)
+      box('anodized',l/2,.67,3.41,3.67,.26,1.32,0xbb9256)
+      box('plain',l/2,.825,3.48,3.54,.081,1.18,0x233471)
+      signboard(1,l/2,.91,3.48,3.46,1.19)
+    }else for(const t of [-1,1]){
+      const x=l/2+t*(l/2-3.61)
+      box('glass',x,.28,1.36,4.32,.33,9.04,glass)
+      for(const v of [-1,1])box('metal',x+v*1.19,.49,1.43,.12,.124,8.95,frame)
+      for(let j=0;j<4;j++)box('metal',x,.5,2.81+j*1.91,4.37,.13,.093,frame)
+    }
+  }
+  // Graded sandstone plinth, white pickets and separate gate posts.
+  for(const [a,b] of [[[77.31,295.44],[84.39,295.61]],[[128.13,296.64],[158.75,297.36]],[[166.01,297.53],[186.34,298.03]],[[186.34,298.03],[187.33,249.87]]]){
+    const {l,box}=line(shop,a,b),n=Math.ceil(l/4.83)
+    box('granite',l/2,0,.18,l,.46,.81,stone,'wall')
+    for(let j=0;j<=n;j++)box('stone',l*j/n,0,.2,.26,.45,2.08,pale,'wall')
+    for(let j=0;j<n*14;j++)box('metal',l*(j+.5)/(n*14),0,.98,.057,.067,1.41,pale,'wall')
+    for(const h of [1.12,2.24,2.37])box('metal',l/2,0,h,l,.093,.061,pale,'wall')
+  }
+  // Folded metal gates stand at the ends of the auditorium stair.
+  for(const f of [-1,1]){
+    const x=105.87+f*19.35,z=296.08+f*.46
+    shop.block('metal',x,z,.18,5.01,.31,.146,frame,'wall')
+    for(let j=0;j<14;j++)for(const k of [-1,1]){
+      const a=x+(j-6.5)*.338,b=z+k*.052
+      shop.face('metal',[[a-.22*k,b,.29],[a-.22*k+.064,b,.29],
+        [a+.22*k+.064,b,1.83],[a+.22*k,b,1.83]],frame,'wall')
+    }
+    shop.block('metal',x-f*2.42,z,.23,.38,.54,1.56,metal,'wall')
+  }
+  const guide=line(shop,[184.61,297.93],[186.07,296.85],-1)
+  guide.box('metal',.86,0,.23,.114,.13,6.19,frame,'wall')
+  guide.box('metal',.86,0,2.42,.76,.21,4.46,0x1c473e,'wall')
+  shop.face('unionGuide',[[.49,2.46],[1.23,2.46],[1.23,6.84],[.49,6.84]]
+    .map(([x,y])=>guide.p(x,.12,y)),0xffffff,'wall')
+  for(const x of [158.68,166.08]){
+    shop.block('granite',x,297.45,.2,.96,.81,2.68,stone,'wall')
+    shop.block('stone',x,297.45,2.88,1.16,.97,.21,pale,'wall')
+  }
+}
+
+function oldGate(shop){
+  const slate=0x737575,red=0x8f3725
+  const {l,box}=line(shop,[209.81,302.33],[252.17,303.93],-1)
+  for(const u of [.57,9.7,15.74,21.99,28.22,34.34,l-.49]){
+    box('hutongBrick',u,0,.17,.89,.9,2.97,slate,'wall')
+    box('granite',u,0,3.14,1.19,1.18,.23,sill,'wall')
+    box('stone',u,0,3.37,.72,.71,.32,stone,'wall')
+    box('stone',u,0,3.69,.39,.39,.28,stone,'wall')
+  }
+  box('metal',l/2,0,.34,l,.19,.22,frame,'wall')
+  for(let j=0;j<133;j++)box('metal',l*(j+.5)/133,0,.47,.063,.091,2.21,frame,'wall')
+  for(const y of [.88,2.41])box('metal',l/2,0,y,l,.11,.08,frame,'wall')
+  shop.block('hutongBrick',212.3,296.64,.17,6.72,9.63,3.71,slate,'wall',.043)
+  for(const f of [-1,1]){
+    shop.block('darkGlass',212.19+f*1.35,301.57,1.13,.91,.22,1.64,glass)
+    shop.block('stone',212.19+f*1.35,301.7,2.82,1.1,.31,.19,pale)
+  }
+  hipped(shop,212.33,296.64,3.91,10.49,7.42,2.08,PI/2+.043)
+  const portal=(x,z,a)=>{
+    const p=(u,v)=>[x+u*cos(a)-v*sin(a),z+u*sin(a)+v*cos(a)]
+    for(let j=0;j<8;j++)shop.block('granite',...p(0,4.88-.43*j),.19+.15*j,9.51,.49,.16,sill,ground,a)
+    shop.block('stone',...p(0,.31),.18,12.26,3.03,1.21,sill,ground,a)
+    for(const f of [-1,1]){
+      for(let i=0;i<7;i++){
+        const y=.69+.15*i
+        shop.block('stone',...p(4.86*f,4.66-.43*i),y,.27,.29,.91,pale,'wall',a)
+        shop.block('stone',...p(4.86*f,4.66-.43*i),y+.9,.38,.39,.145,pale,'wall',a)
+      }
+      for(const v of [-.43,1.42]){
+        shop.extrude('plain',circle(...p(3.83*f,v),.29,12),1.41,4.54,red)
+        shop.extrude('stone',circle(...p(3.83*f,v),.39,12),1.37,.47,pale)
+      }
+    }
+    const beam=(u,v,h,w,d,H,c)=>shop.block('plain',...p(u,v),h,w,d,H,c,wall,a)
+    const timber=0x61291e,shadow=0x352927
+    beam(0,.024,1.393,8.36,.35,4.51,shadow)
+    for(let j=-2;j<=2;j++){
+      const u=j*1.428
+      beam(u,.22,1.43,1.374,.123,3.84,timber)
+      beam(u,.302,2.21,1.19,.094,2.81,shadow)
+      shop.block('darkGlass',...p(u,.38),2.28,1.079,.05,2.64,0x94abac,wall,a)
+      for(let k=-2;k<=2;k++)beam(u+.189*k,.438,2.274,.027,.083,2.68,timber)
+      for(let k=0;k<=7;k++)beam(u,.431,2.38+k*.348,1.096,.091,.042,timber)
+      for(const f of [-1,1])beam(u+f*.675,.318,1.429,.09,.21,3.84,red)
+      beam(u,.34,1.61,1.08,.157,.412,0x773931)
+    }
+    for(const v of [.04,1.49]){
+      beam(0,v,5.53,8.73,.378,.53,shadow)
+      beam(0,v+.07,5.75,8.92,.426,.132,0x25434c)
+      beam(0,v,6.04,9.72,.58,.27,timber)
+      for(let j=-4;j<=4;j++){
+        beam(j*.927,v+.15,5.78,.21,.79,.24,0x344f61)
+        beam(j*.927,v+.2,5.94,.48,.73,.12,0xb6ab88)
+      }
+    }
+    for(const f of [-1,1]){
+      beam(3.83*f,.621,5.64,.43,2.59,.51,0x3a3630)
+      beam(3.83*f,1.428,5.522,.79,.67,.15,0xa99571)
+      for(const h of [1.02,1.48]){
+        const rail=(j,v)=>[...p(4.86*f+.07*v,4.66-.43*j),h+.15*j]
+        shop.face('stone',[rail(0,-1),rail(0,1),rail(6,1),rail(6,-1)],pale,wall)
+      }
+    }
+    // Front-facing gable and green tiled rolls seen from Shuaifuyuan.
+    // The profile and timber colours are estimated from the 2023 panorama.
+    for(const f of [-1,1]){
+      const point=(t,v,dy=0)=>[...p(f*5.03*t,v),6.21+1.98*(1-t)**1.69+.45*t**5+dy]
+      for(let j=0;j<18;j++){
+        const lo=j/18,hi=(j+1)/18
+        const band=(v,V,y,c,m='ceramic')=>shop.face(m,[point(lo,v,y),point(hi,v,y),point(hi,V,y),point(lo,V,y)],c,roof)
+        band(-.84,2.83,0,greenTiles[j%4])
+        band(-.84,2.83,-.173,timber,'plain')
+        band(2.61,2.88,.13,ridge)
+        for(const q of [-.173,.13]){
+          const v=q>0?2.88:2.83
+          shop.face('ceramic',[point(lo,v),point(hi,v),point(hi,v,q),point(lo,v,q)],q>0?ridge:tile,roof)
+        }
+        for(let k=0;k<13;k++)band(-.79+.263*k,-.72+.263*k,.038,ridge)
+        const edge=t=>[...p(f*5.03*t,1.94),6.07]
+        shop.face('plain',[edge(lo),edge(hi),point(hi,1.94,-.115),point(lo,1.94,-.115)],shadow,wall)
+      }
+    }
+    shop.block('ceramic',...p(0,1.06),8.13,.418,3.92,.384,ridge,roof,a)
+    shop.block('ceramic',...p(0,2.84),8.43,.394,.48,.53,ridge,roof,a)
+  }
+  portal(228.72,289.01,.045)
+  portal(261.92,297.49,.054)
+}
+
 function oldCampus(shop){
+  shuaifuFront(shop)
+  oldGate(shop)
   // Three different roofs on Shuaifuyuan Hutong. Keep the narrow
   // connector between the large flat green roof and museum.
   masonry(shop,223,15.48,3)
@@ -346,8 +621,8 @@ function oldCampus(shop){
   equipment(shop,100.68,257.2,15.48,3,.026)
   shop.block('ceramic',103,287.81,15.48,38.4,2.53,.38,ridge,roof,.026)
   hipped(shop,140.6,269.76,14.38,25.73,10.67,2.15,PI/2+.032)
-  hipped(shop,162.81,266.4,13.81,35.78,17.86,3.38,.027)
-  hipped(shop,162.49,279.15,13.84,35.74,12.56,2.43,.027)
+  hipped(shop,162.81,266.4,13.81,33.18,15.06,.91,.027)
+  hipped(shop,162.49,279.15,13.84,33.16,10.06,.74,.027)
   shop.block('paver',161.66,290.81,.11,36.65,9.89,.12,0xbdb6a5,ground,.028)
   for(const x of [151.93,171.84]){
     shop.extrude('stone',circle(x,291.38,1.78,12),.23,.59,stone,ground)
