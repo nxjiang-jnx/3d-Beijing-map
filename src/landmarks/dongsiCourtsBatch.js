@@ -1,3 +1,8 @@
+import * as part20 from './dongsiIndividual20.js'
+import * as part21 from './dongsiIndividual21.js'
+import * as part28 from './dongsiIndividual28.js'
+import * as part36 from './dongsiIndividual36.js'
+import * as part37 from './dongsiIndividual37.js'
 import * as part0 from './dongsiIndividual0.js'
 import * as part1 from './dongsiIndividual1.js'
 import * as part2 from './dongsiIndividual2.js'
@@ -91,7 +96,7 @@ function house(shop,[,,h,,rgb,form,steps,open,raw]){
   }
 }
 const drawings=new Map()
-for(const group of [part0,part1,part2,part3,part4,part5,part6,part7,part8,part9,part10,part11]){
+for(const group of [part0,part1,part2,part3,part4,part5,part6,part7,part8,part9,part10,part11,part20,part21,part28,part36,part37]){
   for(const id of group.ids){
     if(drawings.has(id))throw Error('Duplicate Dongsi drawing '+id)
     drawings.set(id,group.replace)
