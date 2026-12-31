@@ -1,3 +1,15 @@
+import * as ji0 from './jinbaoInfill0.js'
+import * as ji1 from './jinbaoInfill1.js'
+import * as ji2 from './jinbaoInfill2.js'
+import * as ji3 from './jinbaoInfill3.js'
+import * as ji4 from './jinbaoInfill4.js'
+import * as ji5 from './jinbaoInfill5.js'
+import * as ji6 from './jinbaoInfill6.js'
+import * as ji7 from './jinbaoInfill7.js'
+import * as ji8 from './jinbaoInfill8.js'
+import * as ji9 from './jinbaoInfill9.js'
+import * as ji10 from './jinbaoInfill10.js'
+import * as ji11 from './jinbaoInfill11.js'
 import * as n0 from './jbNeighbor0.js'
 import * as n1 from './jbNeighbor1.js'
 import * as n2 from './jbNeighbor2.js'
@@ -12,7 +24,7 @@ import {apmShop} from './apmSurface.js'
 import {plans} from './jinbaoCourtsBatchBounds.js'
 import {bounds as coreBounds} from './jinbaoCourtsBatchBounds.js'
 import * as courts from './jbThreeCourts.js'
-const neighbors=[n0,n1,n2,n3,courts]
+const neighbors=[ji0,ji1,ji2,ji3,ji4,ji5,ji6,ji7,ji8,ji9,ji10,ji11,n0,n1,n2,n3,courts]
 export const bounds=coreBounds.concat(neighbors.flatMap(n=>n.bounds))
 export {cameras,mapping} from './jinbaoCourtsBatchBounds.js'
 

@@ -1639,6 +1639,9 @@ export function addStreetNotes(refs){
     ['街区地图','https://www.openstreetmap.org/#map=18/39.90977697/116.37237368'])
   add('xdPartyWall','1266 号与 84 号共墙，保留外轮廓，共墙不设挑窗。层数、入口及窗位为推算。',['原始轮廓','https://www.openstreetmap.org/way/257209918'])
   add('xdHengStrip','306 号源面与横二条道路重叠，按道路净空收窄。树冠遮挡，是否为独立建筑、屋面及高度均待核实。',['横二条','https://www.openstreetmap.org/way/217107637'])
+  add('ji0b348 ji0b396 ji0b1056 ji0b1068 ji0b1080 ji0b1140 ji0b1164 ji0b1176 ji0b1188 ji0b1200 ji0b1224 ji0b1236 ji0b1248 ji1b349 ji1b361 ji1b1069 ji1b1165 ji1b1201 ji1b1213 ji1b1225 ji1b1237 ji1b1249 ji1b1273 ji2b410 ji2b446 ji2b1046 ji2b1070 ji2b1166 ji2b1190 ji2b1226 ji2b1238 ji2b1250 ji3b351 ji3b375 ji3b387 ji3b435 ji3b447 ji3b1047 ji3b1071 ji3b1191 ji3b1203 ji3b1215 ji3b1227 ji3b1239 ji4b352 ji4b376 ji4b388 ji4b400 ji4b424 ji4b448 ji4b1060 ji4b1072 ji4b1132 ji4b1168 ji4b1180 ji4b1192 ji4b1204 ji4b1228 ji5b377 ji5b389 ji5b413 ji5b425 ji5b1001 ji5b1073 ji5b1133 ji5b1169 ji5b1193 ji5b1229 ji5b1241 ji5b1253 ji6b342 ji6b390 ji6b414 ji6b1002 ji6b1062 ji6b1074 ji6b1194 ji6b1206 ji6b1218 ji6b1242 ji6b1278 ji7b355 ji7b391 ji7b415 ji7b427 ji7b1003 ji7b1063 ji7b1075 ji7b1135 ji7b1183 ji7b1207 ji7b1219 ji7b1231 ji7b1243 ji7b1279 ji8b380 ji8b428 ji8b1004 ji8b1064 ji8b1076 ji8b1136 ji8b1172 ji8b1184 ji8b1196 ji8b1208 ji8b1220 ji9b381 ji9b393 ji9b417 ji9b429 ji9b1065 ji9b1077 ji9b1197 ji9b1209 ji9b1233 ji9b1245 ji10b382 ji10b394 ji10b1066 ji10b1174 ji10b1198 ji10b1210 ji10b1234 ji10b1246 ji11b419 ji11b1067 ji11b1079 ji11b1163 ji11b1175 ji11b1187 ji11b1199 ji11b1223 ji11b1235 ji11b1247',
+    '金宝街院落。按原始轮廓、道路邻接与双季影像采样建模，树下屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=17/39.917/116.412'])
   add('jbThreeCourts','399、403 号各保留三个源面内孔，与401号共墙不外挑。天井边界、层数和窗格待核。',['街区地图','https://www.openstreetmap.org/#map=19/39.91795/116.41245'])
   add('jbNeighbor383 jbNeighbor386',
     '金宝街院落共墙。按源轮廓与邻楼接缝限制挑檐，屋形和立面为推算。',
