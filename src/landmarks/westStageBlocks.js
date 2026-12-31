@@ -61,22 +61,43 @@ function campus(shop){
   // Northern end of the athletics ground. Several small detections
   // 1367–72, 1379–83, 1386–87 lie on continuous roofs, track or paving.
   shop.block('court',-793.535,-1298.839,.162,77.174,56.102,0,0xbcb5aa,'ground',1.711)
-  const high=wing(shop,-809.541,-1294.477,39.813,15.922,.0094,14.133,4,0xc4c0b3,0,light,
+  const high=wing(shop,-808.616,-1294.387,41.718,19.277,.0082,14.133,4,0xc4c0b3,0,light,
     [[-10.931,2.083,4.416,4.151,1.634],[[12.826,1.944,3,0]],[[1.542,-1.621,12.241,.621]]])
-  high.block('plain',0,-8.171,11.992,40.218,.419,.259,0xa4a39b,B)
-  wing(shop,-824.631,-1313.639,22.294,9.574,E,14.144,4,0xbabaad)
-  wing(shop,-808.961,-1315.142,21.159,10.315,0,14.159,4,0xbab7aa)
-  const g=frame(shop,-770.323,-1310.676,.015)
-  for(const [width,h,tint] of [[16.184,.187,0xac715d],[11.483,.204,0x779050]]){
-    g.drum('plain',0,0,.162,width,width,h-.162,tint,'ground',56)
-    g.block('plain',0,-3.341,h,width*2,6.782,0,tint,'ground')
+  high.block('plain',.0,-9.703,11.992,42.029,.419,.259,0xa4a39b,B)
+  // 1370 straddles the north building's western drip line and hedge.
+  high.block('plain',-21.399,0,13.52,1.15,19.489,.513,0xb5aea1,R)
+  // 1368 is the courtyard return. 1386 lies on the full width of the
+  // western wing including its parapet, not on the transverse passage.
+  wing(shop,-821.312,-1318.461,13.697,15.889,E,14.144,4,0xbabaad)
+  wing(shop,-803.669,-1315.626,19.338,7.404,0,14.159,4,0xbab7aa)
+  wing(shop,-824.765,-1307.858,8.915,7.768,.001,6.11,2,0xb4b6ac)
+  wing(shop,-814.674,-1309.825,11.353,4.389,.001,5.574,1,0xb9b7ae)
+  shop.block('grass',-801.241,-1307.65,.199,14.559,6.92,.023,0xa7b985,'green')
+  // Across grid 1_-2_3. The south end is straight in both seasonal
+  // images. Detections 1384 and 1425 straddle the blue court surface.
+  const g=frame(shop,-770.938,-1300.188,.0034)
+  const bx=(x,n,z,w,d,h,col)=>g.block('plain',x,n,z,w,d,h,col,'ground')
+  bx(0,-39.31,.172,33.292,78.62,.004,0xac715d)
+  bx(0,-31.67,.176,22.11,63.34,.004,0x7f9555)
+  for(let j=0;j<5;j++)bx(0,-3.88-j*8.031,.18,21.991,3.972,.002,0x728a49)
+  const arc=(r,t,z,color)=>{
+    const p=(i,u)=>[Math.cos(N*i/42)*u,Math.sin(N*i/42)*u,z]
+    for(let i=0;i<42;i++){
+      if(r)g.quad('plain',[p(i,r),p(i+1,r),p(i+1,r+t),p(i,r+t)],color,'ground')
+      else g.face('plain',[p(i,0),p(i,r+t),p(i+1,r+t)],color,'ground')
+    }
   }
-  for(let j=0;j<4;j++){
-    const p=(i,r)=>[r*Math.cos(N*i/42),r*Math.sin(N*i/42),.197]
-    for(let i=0;i<42;i++)g.quad('plain',[p(i,12.24+j),p(i+1,12.24+j),p(i+1,12.332+j),p(i,12.332+j)],0xebd4ad,'ground')
+  arc(0,16.646,.176,0xac715d)
+  arc(0,11.055,.179,0x748e4f)
+  for(let j=0;j<5;j++){
+    const r=11.335+j*1.242
+    arc(r,.087,.184,0xe6d1be)
+    for(const k of [-1,1])bx(k*r,-38.868,.18,.086,77.736,.004,0xe6d1be)
   }
-  g.block('plain',0,-4.79,.202,23.132,17.601,.021,0x7c9b54,'ground')
-  for(let j=-2;j<2;j++)g.block('plain',0,-5.632+j*5.136,.223,22.903,2.548,.012,0x748e4f,'ground')
+  for(const y of [-1.3,-20.18,-38.689])bx(0,y,.182,21.218,.103,.003,0xd4d29d)
+  for(const k of [-1,1])bx(k*10.578,-20,.182,.095,37.518,.003,0xd4d29d)
+  bx(0,-56.641,.18,18.929,31.925,.004,0x697898)
+  ballCourt(frame(g,0,-56.641,E),29.872,16.845,0x778bb9)
   for(let j=0;j<8;j++)hedge(shop,-824.066+j*4.964,-1278.675,3.393,1.394)
   courtPath(shop,[-830.763,-1273.148],[-761.735,-1274.511],4.153,.187)
 }

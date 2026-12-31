@@ -61,10 +61,10 @@ function approach(shop,trees,side){
     f.block('plain',2.709*j,0,.769,.193,13.842,.374,0xb9ac99,R)
     f.block('plain',0,2.226*j,.824,17.619,.187,.321,0xb9ac99,R)
   }
-  for(const [u,v] of [[33.314,79.836],[65.486,79.053],[81.716,113.937]])
+  for(const [u,v] of [[33.314,79.836],[102.716,122.937]])
     treeLane(trees,x+side*u,-1171.554,x+side*v,-1171.966,Math.max(2,Math.round((v-u)/6)),8.743,3.967)
   treeLane(trees,x+side*99.791,-1093.395,x+side*134.182,-1128.628,7,10.674,4.281)
-  treeLane(trees,x+side*58.314,-1126.619,x+side*89.673,-1159.418,7,9.196,4.114)
+  treeLane(trees,x+side*69.914,-1121.819,x+side*95.073,-1148.718,6,9.196,3.716)
   for(const [x1,n1,x2,n2] of [[40,-1115,60,-1108],[60,-1108,76,-1115],[76,-1115,104,-1113],
     [104,-1113,111,-1122],[111,-1122,123,-1124],[121,-1124,132,-1111],[123,-1124,128,-1133]])
     courtPath(shop,[x+side*x1,n1],[x+side*x2,n2],1.811,.191)
@@ -93,10 +93,10 @@ export function plaza(shop){
     courtPath(shop,p(j/12),p((j+1)/12),1.178,.188)
   }
   // The western colonnade of trees curves away from the water.
-  for(const [u,v,a,b,count] of [[-807,-825,-815,-911,12],[-815,-917,-818,-977,9],
+  for(const [u,v,a,b,count] of [[-796,-830,-808,-910,12],[-809,-920,-816,-969,8],
     [-819,-986,-828,-1041,9],[-828,-1048,-831,-1122,11],[-829,-1128,-837,-1174,7]]){
     treeLane(trees,u,v,a,b,count,10.674,4.214)
-    treeLane(trees,u-6.783,v+1.536,a-6.879,b+2.168,count,9.739,4.307)
+    if(v< -980)treeLane(trees,u-6.783,v+1.536,a-6.879,b+2.168,count,9.739,4.307)
     courtPath(shop,[u+3.112,v],[a+3.118,b],3.922,.156)
   }
   courtPath(shop,[-807.264,-1108.287],[-803.187,-1113.263],5.893,.198)

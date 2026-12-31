@@ -381,36 +381,7 @@ export function buildParks(ctx) {
   // The tower and south gate are built in jingshanFront.js.
   finish('景山山脊与山道')
 
-  // Shouhuang Hall (26390117). Nine-bay hall and lower side wings.
-  site(390328,926516,.14,()=>{
-    box('ground',paving,0,-.12,52,137,.12,139)
-    box('building',stone,0,0,0,92,1.68,26)
-    box('building',pale,0,0,18,31,1.68,11)
-    stairs(0,30,0,11,6.6,1.68,12)
-    for(const a of [-1,1]){
-      rail(6*a,23,15*a,23,1.68)
-      rail(15*a,23,15*a,13,1.68)
-      rail(15*a,13,44*a,13,1.68)
-      at(34.3*a,1.68,0,0,()=>hall(18.9,16,12,3))
-      wall(a*56,-11,a*56,70)
-      wall(a*56,70,a*12,70)
-      wall(a*70,-27,a*70,122)
-      wall(a*70,122,a*11,122)
-      for(let i=0;i<8;i++) tree(a*26,0,38+i*6,6+random()*2.6)
-    }
-    at(0,1.68,0,0,()=>hall(53,25.7,20,9,2))
-    box('road',stone,0,.04,77,7.5,.06,102)
-  })
-  site(390354,925882,.16,()=>hall(28.6,14,12,5,1,yellow,true))
-  for (const [a,b,w,d,h,turn] of [
-    [389630,925542,18,8,7,1],[391114,925588,18,8,7,1],
-    [389724,925740,8,8,7,0],[390968,925780,8,8,7,0],
-    [389774,926080,24,13,11,1],[390922,926102,24,13,11,1],
-    [389896,926310,11,11,9,0],[390764,926332,11,11,9,0],
-    [389588,926366,22,6,7,1],[391084,926404,22,6,7,1],
-    [389743,926501,12,10,7,1],
-  ])site(a,b,.16,()=>hall(w,d,h,3),turn*PI/2-.028)
-  finish('寿皇殿')
+  // The two courts and three archways are in jingshanShouhuang.js.
 
   // White Dagoba, 35.9 m high. The southern eye door is set into the
   // inverted bowl, above a stepped, re-entrant cruciform plinth.

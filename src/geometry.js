@@ -282,7 +282,7 @@ function roofMetres(value){
   return Number(parts[1])*(unit==='cm'?.01:['ft','feet','foot',"'"].includes(unit)?.3048:1)
 }
 
-export function blocks(tile,data,i,j,excluded,network,survey,excludePlanting=excluded,architecture) {
+export function blocks(tile,data,i,j,excluded,network,survey,excludePlanting=excluded,architecture,coverStreets=excluded) {
   const oldWalls=new Batch(),walls=new Batch(),stone=new Batch(),roof=new Batch(),hip=new Batch(),water=new Batch()
   const green=new Batch(),glass=new Batch(),bands=new Batch(),parapets=new Batch(),land=new Batch()
   const conflicts=new Set(survey?.check)
@@ -427,7 +427,7 @@ export function blocks(tile,data,i,j,excluded,network,survey,excludePlanting=exc
     for(let k=0;k<pts.length;k+=2)line.push(pts[k],pts[k+1],0)
     return [[width,width>=6?2:width>3?1:0,false,false,false,width>=9],line]
   })
-  streetGeometry(tile,ways,excluded)
+  streetGeometry(tile,ways,coverStreets)
   tile.userData.entries=entries
   if(survey){
     const points=[]
@@ -478,8 +478,8 @@ function distantGround(group,data,i,j,excluded){
     m.raycast=()=>{}
   }
 }
-export function distantBuildings(group,data,excluded,i,j){
-  if(data.b)distantGround(group,data,i,j,excluded)
+export function distantBuildings(group,data,excluded,i,j,excludePlanting=excluded){
+  if(data.b)distantGround(group,data,i,j,excludePlanting)
   const buildings=data.b??data
   const walls=new Batch(),roofs=new Batch()
   const farWall=[0x79756e,0x747672,0x83807b,0x565f65,0x76726e].map(c=>new T.Color(c))

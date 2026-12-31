@@ -53,13 +53,48 @@ const glazing = `
     float silhouette=smoothstep(-.18,.18,min(hit.y,height-hit.y));
     reflection=mix(reflection,street,silhouette*step(.1,height));
   }
+  #if defined(APM_MIRROR) || defined(APM_CURTAIN) || defined(APM_SHOPFRONT)
+    // The NW corner sees the opposite sides of two streets. Project each
+    // pane to the nearer of the two building lines. Jinyu Hutong's return
+    // sits north of the entrance. Leave the intersection open to the sky.
+    float tx=direction.x<-.01?(-36.-p.x)/direction.x:999.;
+    float tz=direction.z<-.01?(-88.-p.z)/direction.z:999.;
+    vec3 opposite=p+direction*min(tx,tz);
+    float s=tx<tz?opposite.z:opposite.x;
+    float h=tx<tz?(s< -90.?25.:s< -68.?0.:s< -28.?22.:s<8.?19.6:21.5):
+                    (s< -38.?25.:s< -4.?0.:s<61.?28.:21.);
+    vec2 panel=vec2(s,opposite.y)/vec2(2.18,3.86);
+    vec2 st=abs(fract(panel)-.5);
+    float opening=(1.-smoothstep(.32,.36,st.x))*(1.-smoothstep(.30,.34,st.y));
+    vec3 street=mix(vec3(.43,.31,.227),vec3(.068,.121,.175),opening);
+    street*=.7+.65*apmHash(floor(panel));
+    float clear=smoothstep(-.13,.72,direction.y);
+    vec3 horizon=mix(vec3(.95,.90,.77),vec3(.17,.47,.76),clear);
+    horizon+=.32*smoothstep(.44,.76,apmNoise(7.*direction.xy+.7*direction.z));
+    reflection=mix(vec3(.22,.16,.115),horizon,smoothstep(-.08,.012,direction.y));
+    reflection=mix(reflection,street,step(.1,h)*smoothstep(-.15,.14,min(opposite.y,h-opposite.y)));
+  #endif
   float film=.88+.11*apmNoise(uv*vec2(.36,.22))+.035*apmNoise(uv*vec2(6.,.15));
   vec3 tint=mix(vec3(.031,.119,.18),vec3(.058,.226,.31),smoothstep(2.,33.,p.y));
   vec3 paneLight=tint*film+reflection*(.52+grazing*.52);
   #ifdef APM_DARKGLASS
     paneLight*=vec3(.52,.53,.56);
   #endif
-  diffuseColor.rgb*=paneLight*edgeLight;
+  #if defined(APM_MIRROR) || defined(APM_CURTAIN) || defined(APM_SHOPFRONT)
+    float skyWeight=.71+.21*grazing;
+    #ifdef APM_CURTAIN
+      skyWeight=.38+.36*grazing;
+      reflection*=vec3(.54,.86,1.);
+    #endif
+    vec3 spec=reflection*skyWeight+film*vec3(.015,.064,.081);
+    #ifdef APM_SHOPFRONT
+      diffuseColor.a=.21+.29*grazing+.075*step(.03,direction.y);
+    #endif
+    totalEmissiveRadiance+=spec*diffuseColor.rgb*.56;
+    diffuseColor.rgb*=spec*.62;
+  #else
+    diffuseColor.rgb*=paneLight*edgeLight;
+  #endif
 `
 
 const masonry = `
@@ -104,9 +139,73 @@ const finish = `
   diffuseColor.rgb*=tone;
 `
 
+// Separate finishes for the lower Dongcheng courtyards. Their roof
+// coordinate is measured across the tile channels, then down the pitch.
+const panTiles = `
+  vec2 tile=apmRoofUV/vec2(.195,.264);
+  float visibility=1.-smoothstep(.35,1.28,fwidth(tile.x));
+  float ridge=cos(6.28318*tile.x);
+  vec2 row=tile+vec2(.5,.09*ridge);
+  float tone=.94+.11*apmNoise(apmRoofUV*vec2(.76,1.02));
+  tone+=visibility*(.12*ridge+.24*sin(6.28318*tile.x)+.16*(apmHash(floor(row))-.5));
+  tone-=.235*apmJoint(row,.025);
+  tone-=.13*apmNoise(apmRoofUV*vec2(4.,.4));
+  diffuseColor.rgb*=tone;
+`
+
+const hutongBrick = `
+  vec2 q=uv/vec2(.34,.092);
+  q.x+=mod(floor(q.y),2.)*.5;
+  float rock=.76+.28*apmNoise(uv*vec2(4.,9.));
+  float hairline=apmJoint(q,.031);
+  float fade=1.-smoothstep(.16,1.1,fwidth(q.y));
+  rock+=fade*(.23*(apmHash(floor(q))-.4)+.17*hairline);
+  rock*=.87+.18*apmNoise(uv*vec2(.65,.42));
+  rock*=.78+.22*smoothstep(.13,1.23,p.y);
+  diffuseColor.rgb*=rock;
+`
+
+const dustCover = `
+  float wrinkle=apmNoise(uv*vec2(.32,.27));
+  vec2 coord=uv+vec2(wrinkle,.8*apmNoise(uv*vec2(.85,.26)));
+  float seam=apmJoint(coord/vec2(4.,8.),.009);
+  float fold=sin(coord.x*7.+3.*sin(coord.y*1.2));
+  vec3 dust=mix(vec3(.27,.206,.139),diffuseColor.rgb,smoothstep(.26,.88,wrinkle));
+  float tone=.76+.3*apmNoise(uv*vec2(.4,1.7))+.17*apmNoise(uv*3.2);
+  tone+=.085*fold*(1.-smoothstep(.14,.6,fwidth(coord.x)));
+  diffuseColor.rgb=dust*(tone-.32*seam);
+`
+
+// Qinian Street's stone and bronze hotel wings look onto the lower
+// museum compound. Only the west-facing lights intersect this silhouette.
+const hotelGlass = `
+  vec3 ray=normalize(p-apmLocal(cameraPosition));
+  vec3 bounce=reflect(ray,n);
+  float glint=pow(1.-abs(dot(ray,n)),3.);
+  vec3 sky=mix(vec3(.64,.65,.61),vec3(.17,.36,.52),smoothstep(-.12,.61,bounce.y));
+  vec3 light=mix(vec3(.14,.12,.105),sky,smoothstep(-.09,.08,bounce.y));
+  if(bounce.x<-.2 && p.x> -5.){
+    vec2 opposite=p.zy+bounce.zy*((-47.-p.x)/bounce.x);
+    float h=opposite.x<1700.?32.:opposite.x<1723.?0.:opposite.x<1895.?22.:0.;
+    float edge=smoothstep(.05,.45,min(opposite.y,h-opposite.y));
+    vec2 coord=opposite/vec2(3.1,3.75);
+    vec2 frame=abs(fract(coord)-.5);
+    float windowLight=(1.-smoothstep(.18,.26,frame.x))*(1.-smoothstep(.32,.42,frame.y));
+    vec3 facade=mix(vec3(.36,.31,.25),vec3(.09,.12,.145),windowLight);
+    light=mix(light,facade,edge);
+  }
+  float tint=.76+.21*apmNoise(uv*vec2(.53,.21));
+  vec3 film=light*(.29+.38*glint)+vec3(.072,.115,.136)*tint;
+  totalEmissiveRadiance+=film*diffuseColor.rgb*.54;
+  diffuseColor.rgb*=film*.77;
+`
+
 const properties = {
+  hotelGlass:[.27,.14,hotelGlass],
+  panTiles:[.73,.025,panTiles],hutongBrick:[.84,.03,hutongBrick],dustCover:[.88,0,dustCover],
   plain:[.78,0],metal:[.34,.61,finish],anodized:[.39,.46,finish],
   glass:[.16,.24,glazing],darkGlass:[.18,.29,glazing],
+  mirror:[.15,.23,glazing],curtain:[.17,.21,glazing],shopfront:[.14,.1,glazing],
   lit:[.53,.02],stone:[.55,.035,masonry],ceramic:[.31,.14,finish],
   concrete:[.89,0,masonry],tarmac:[.92,0,masonry],granite:[.65,.04,masonry],
   paver:[.86,0,masonry],louver:[.56,.4,finish]
@@ -127,6 +226,11 @@ export function apmFinish(name){
     mat.onBeforeCompile=s=>{
       s.vertexShader='varying vec3 apmPoint;\n'+s.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\napmPoint=(modelMatrix*vec4(position,1.)).xyz;')
+      if(name==='panTiles'){
+        s.vertexShader='varying vec2 apmRoofUV;\n'+s.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\napmRoofUV=uv;')
+        s.fragmentShader='varying vec2 apmRoofUV;\n'+s.fragmentShader
+      }
       s.fragmentShader=surface+s.fragmentShader.replace('#include <color_fragment>',`
         #include <color_fragment>
         {

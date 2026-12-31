@@ -25,7 +25,7 @@ function windowBay(f,x,n,w,z,h,entry,light){
   }
 }
 
-function dwelling(shop,[id,x,n,w,d,a,H,profile]){
+export function dwelling(shop,[id,x,n,w,d,a,H,profile,tileTint]){
   const f=frame(shop,x,n,a),pitch=profile>0&&profile!==4
   const lift=pitch?Math.min(d*(profile===3?.179:.215),H*.324):.284
   const eave=H-lift,A=w/2-.126,D=d/2-(pitch?.314:.122)
@@ -47,7 +47,7 @@ function dwelling(shop,[id,x,n,w,d,a,H,profile]){
     f.block('plain',0,d/2-.072,eave+.148,w-.262,.131,.136,0xa09a8f,R)
     return
   }
-  const tint=profile===3?0xad7154:profile===1?0x5c6061:0x787772
+  const tint=tileTint??(profile===3?0xad7154:profile===1?0x5c6061:0x787772)
   for(const k of [-1,1]){
     const roofPoint=(s,t)=>[s*w/2,k*d/2*(1-t),eave+lift*(.713*t+.287*t*t)]
     for(let j=0;j<3;j++){
@@ -61,7 +61,7 @@ function dwelling(shop,[id,x,n,w,d,a,H,profile]){
   f.block('plain',0,0,H-.071,w+.204,.238,.169,0x5e5e57,R)
 }
 
-function folded(shop,[id,H,levels,ring]){
+export function folded(shop,[id,H,levels,ring]){
   let area=0
   for(let j=0;j<ring.length;j++){
     const [x,n]=ring[j],[u,v]=ring[(j+1)%ring.length]
@@ -93,6 +93,7 @@ export function hutong(shop){
   for(const row of returns)folded(shop,row)
   const trees=[]
   for(const [id,x,n,w,d,a] of shadedCourts){
+    if(id===1086)continue // Inside the paved southern basketball sideline.
     const g=frame(shop,x,n,a)
     g.block('grass',0,0,.128,w,d,0,0xc4d4ab,'green')
     const count=w>12?2:1

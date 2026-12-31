@@ -219,5 +219,6 @@ export function buildEastChenGuang(shop){
   for(const side of signs)for(let j=-5;j<=5;j++)
     parking.block('plain',side*5.464,j*2.704,.081,4.446,.091,.01,0xd7d1b8,G)
   redWall(shop,500.018,-627.746,775.743,-629.556,2.216)
-  redWall(shop,805.884,-632.174,843.543,-633.391,2.093)
+  // 1030 shares the hotel frontage. Its flanking walls and the clear
+  // entrance between them are already drawn by wfBeijingHotel.js.
 }

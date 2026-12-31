@@ -21,11 +21,26 @@ import {jingshanFrontBounds} from './landmarks/jingshanFrontBounds.js'
 import {summitBounds} from './landmarks/jingshanSummits.js'
 import {eastDongHuaBounds} from './landmarks/eastDongHuaBounds.js'
 import {eastSouthLanesBounds} from './landmarks/eastSouthLanesBounds.js'
+import {eastLongFuBounds} from './landmarks/eastLongFuBounds.js'
+import {jingshanWestGardenBounds} from './landmarks/jingshanWestGardenBounds.js'
+import {jingshanEastGardenBounds} from './landmarks/jingshanEastGardenBounds.js'
+import {eastNanLuoWestBounds} from './landmarks/eastNanLuoWestBounds.js'
+import {eastNanLuoEastBounds} from './landmarks/eastNanLuoEastBounds.js'
+import {jingshanShouhuangBounds} from './landmarks/jingshanShouhuangBounds.js'
+import {eastJingShanNorthBounds} from './landmarks/eastJingShanNorthBounds.js'
+import {eastLegationBounds} from './landmarks/eastLegationBounds.js'
+import {eastNorthMuseumBounds} from './landmarks/eastNorthMuseumBounds.js'
+import {jingshanNorthWestBounds} from './landmarks/jingshanNorthWestBounds.js'
 import {eastHuangShiBounds} from './landmarks/eastHuangShiBounds.js'
 import {westCoreBounds} from './landmarks/westCoreBounds.js'
 import {westLakeSouthBounds} from './landmarks/westLakeSouthBounds.js'
 import {westLakeNorthBounds} from './landmarks/westLakeNorthBounds.js'
-import {westStageBounds} from './landmarks/westStageBounds.js'
+import {westStageBounds,westStageGardenBounds} from './landmarks/westStageBounds.js'
+import {westCongressBounds} from './landmarks/westCongressBounds.js'
+import {westXinhuaBounds,westXinhuaGardenBounds} from './landmarks/westXinhuaBounds.js'
+import {westHepingmenBounds,westHepingmenGardenBounds} from './landmarks/westHepingmenBounds.js'
+import {westJingshanStreetBounds} from './landmarks/westJingshanStreetBounds.js'
+import {westQianmenBounds,westQianmenGardenBounds} from './landmarks/westQianmenBounds.js'
 import {westMoatNorthBounds} from './landmarks/westMoatNorthBounds.js'
 import {eastSquareSideBounds} from './landmarks/eastSquareSideBounds.js'
 import {shejiSouthBounds} from './landmarks/shejiSouthBounds.js'
@@ -63,6 +78,22 @@ import {wfBeijingHotelBounds} from './landmarks/wfBeijingHotelBounds.js'
 import {wfDengshiBounds} from './landmarks/wfDengshiBounds.js'
 import {wfSouthBounds} from './landmarks/wfSouthBounds.js'
 import {wfGapBounds} from './landmarks/wfGapBounds.js'
+import {wfDamoBounds} from './landmarks/wfDamoBounds.js'
+import {wfCaochangBounds} from './landmarks/wfCaochangBounds.js'
+import {wfZhengyiSouthBounds} from './landmarks/wfZhengyiSouthBounds.js'
+import {wfQianmenEastBounds} from './landmarks/wfQianmenEastBounds.js'
+import {wfQinianWestBounds} from './landmarks/wfQinianWestBounds.js'
+import {wfTainanBounds} from './landmarks/wfTainanBounds.js'
+import {wfNewWorldBounds} from './landmarks/wfNewWorldBounds.js'
+import {wfArchivesBounds} from './landmarks/wfArchivesBounds.js'
+import {wfBJHospitalBounds} from './landmarks/wfBJHospitalBounds.js'
+import {wfTaijiBounds} from './landmarks/wfTaijiBounds.js'
+import {wfLegationBounds} from './landmarks/wfLegationBounds.js'
+import {wfMichaelBounds} from './landmarks/wfMichaelBounds.js'
+import {wfShuaiSouthBounds} from './landmarks/wfShuaiSouthBounds.js'
+import {wfCommerceBounds} from './landmarks/wfCommerceBounds.js'
+import {wfChangAnBounds} from './landmarks/wfChangAnBounds.js'
+import {wfWangfu77Bounds} from './landmarks/wfWangfu77Bounds.js'
 import {wfCourtsNorthBounds} from './landmarks/wfCourtsNorthBounds.js'
 import {wfDuofuBounds} from './landmarks/wfDuofuBounds.js'
 import {wfSchoolBounds} from './landmarks/wfSchoolBounds.js'
@@ -94,27 +125,58 @@ const palaceSites=[palaceBounds,...moatBounds,...southMoatBounds,...eastMoatBoun
   ...jingshanFrontBounds,
   ...westMoatNorthBounds,
   ...concertBounds,...taimiaoBounds,...shejiSouthBounds,...eastSquareSideBounds]
-const excluded=exclusions([...palaceSites,...[
+// Building-only replacements must not erase mapped lanes or survey trees.
+// The attached garden, paving and portal masks have their own smaller extents.
+const coverStreets=exclusions([...palaceSites,...[
   squareBounds,parkBounds,qianmenBounds,templeBounds,plantBounds,tvBounds,eastBounds,
   westBounds,skylineBounds,northBounds,miaoyingBounds,stationBounds,yongdingBounds,broadcastBounds,
   bnuBounds,buaaBounds,thuBounds,wangfujingBounds,apmBounds,apmStreetBounds,pkuBounds,rucBounds,imperialWestBounds,
   wfIn88Bounds,wfCentralBounds,wfWestBounds,wfMacaoBounds,wfWaldorfBounds,wfUnionBounds,
   archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds,
+  wfDamoBounds,
+  wfCaochangBounds,
+  wfZhengyiSouthBounds,
+  wfQianmenEastBounds,
+  wfQinianWestBounds,
+  wfTainanBounds,
+  wfNewWorldBounds,
+  wfArchivesBounds,
+  wfBJHospitalBounds,
+  wfTaijiBounds,
+  wfLegationBounds,
+  wfMichaelBounds,
+  wfShuaiSouthBounds,
+  wfCommerceBounds,
+  wfChangAnBounds,
+  wfWangfu77Bounds,
   wfCourtsNorthBounds,
   wfDuofuBounds,
   wfSchoolBounds,
   wfGuardianBounds,
   wfCapitalBounds,
   wfEastLanesBounds,
-  wfPressBounds,eastDongHuaBounds,eastSouthLanesBounds,westCoreBounds,westLakeSouthBounds,westLakeNorthBounds,westStageBounds,
+  wfPressBounds,eastDongHuaBounds,eastSouthLanesBounds,westCoreBounds,westLakeSouthBounds,westLakeNorthBounds,
+  eastLongFuBounds,
+  jingshanWestGardenBounds,
+  jingshanEastGardenBounds,
+  eastNanLuoWestBounds,
+  eastNanLuoEastBounds,
+  jingshanShouhuangBounds,
+  eastJingShanNorthBounds,
+  eastLegationBounds,
+  eastNorthMuseumBounds,
+  jingshanNorthWestBounds,
+  westStageGardenBounds,
   eastHuangShiBounds,
   wfDentalBounds,
   wfEastBounds,
   wfSouthwestBounds,
   wfDengshiBounds,wfSouthBounds,wfGapBounds,wfNorthwestBounds
 ].flat()])
-const footways=exclusions([...apmWalkBounds,...wfWalkBounds])
-const excludePlanting=(x,z)=>footways(x,z)||excluded(x,z)
+const buildingOnly=exclusions([...westStageBounds,...westCongressBounds,...westQianmenBounds,...westJingshanStreetBounds,...westHepingmenBounds,...westXinhuaBounds])
+const excluded=(x,z)=>buildingOnly(x,z)||coverStreets(x,z)
+const footways=exclusions([...apmWalkBounds,...wfWalkBounds,...westQianmenGardenBounds,...westHepingmenGardenBounds,...westXinhuaGardenBounds])
+const excludePlanting=(x,z)=>footways(x,z)||coverStreets(x,z)
 const params=new URLSearchParams(location.search)
 const scene=new T.Scene()
 scene.background=new T.Color(0xd3dfdf)
@@ -338,7 +400,7 @@ function footprintLayer(around,d,jobs){
 async function loadTile(i,j,key,tile){
   const data=await cityFile(manifest,key,false)
   if(tiles.get(key)!==tile)return
-  blocks(tile,data,i,j,excluded,data.network,data.survey,excludePlanting,architecture)
+  blocks(tile,data,i,j,excluded,data.network,data.survey,excludePlanting,architecture,coverStreets)
   tile.userData.reviewFaces=reviewFootprints(manifest.version,key,data,linkedSite)
   setMode(tile,mode)
   invalidate(true)
@@ -388,7 +450,7 @@ function distant(near,around,jobs){
         group.userData.job=enqueue(key,group,async()=>{
           const data=await cityFile(manifest,key,true)
           if(horizon.get(key)!==group)return
-          distantBuildings(group,data,excluded,i,j)
+          distantBuildings(group,data,excluded,i,j,excludePlanting)
           setMode(group,mode)
           invalidate()
         }).catch(error=>{
@@ -666,6 +728,26 @@ async function init(){
     const module=await import('./landmarks/westStage.js')
     return module.buildWestStage(ctx)
   }
+  async function buildWestQianmen(ctx){
+    const module=await import('./landmarks/westQianmen.js')
+    return module.buildWestQianmen(ctx)
+  }
+  async function buildWestJingshanStreet(ctx){
+    const module=await import('./landmarks/westJingshanStreet.js')
+    return module.buildWestJingshanStreet(ctx)
+  }
+  async function buildWestHepingmen(ctx){
+    const module=await import('./landmarks/westHepingmen.js')
+    return module.buildWestHepingmen(ctx)
+  }
+  async function buildWestXinhua(ctx){
+    const module=await import('./landmarks/westXinhua.js')
+    return module.buildWestXinhua(ctx)
+  }
+  async function buildWestCongress(ctx){
+    const module=await import('./landmarks/westCongress.js')
+    return module.buildWestCongress(ctx)
+  }
   async function buildEastDongHua(ctx){
     const {buildEastDongHua,eastDongHuaTrees}=await import('./landmarks/eastDongHua.js')
     return buildCourtyardGroup(ctx,buildEastDongHua,eastDongHuaTrees)
@@ -678,12 +760,52 @@ async function init(){
     const {buildEastHuangShi,eastHuangShiTrees}=await import('./landmarks/eastHuangShi.js')
     return buildCourtyardGroup(ctx,buildEastHuangShi,eastHuangShiTrees)
   }
+  async function buildJingshanNorthWest(ctx){
+    const {buildJingshanNorthWest,jingshanNorthWestTrees}=await import('./landmarks/jingshanNorthWest.js')
+    return buildCourtyardGroup(ctx,buildJingshanNorthWest,jingshanNorthWestTrees)
+  }
+  async function buildEastNorthMuseum(ctx){
+    const {buildEastNorthMuseum,eastNorthMuseumTrees}=await import('./landmarks/eastNorthMuseum.js')
+    return buildCourtyardGroup(ctx,buildEastNorthMuseum,eastNorthMuseumTrees)
+  }
+  async function buildEastLegation(ctx){
+    const {buildEastLegation,eastLegationTrees}=await import('./landmarks/eastLegation.js')
+    return buildCourtyardGroup(ctx,buildEastLegation,eastLegationTrees)
+  }
+  async function buildEastJingShanNorth(ctx){
+    const {buildEastJingShanNorth,eastJingShanNorthTrees}=await import('./landmarks/eastJingShanNorth.js')
+    return buildCourtyardGroup(ctx,buildEastJingShanNorth,eastJingShanNorthTrees)
+  }
+  async function buildJingshanShouhuang(ctx){
+    const {buildJingshanShouhuang,jingshanShouhuangTrees}=await import('./landmarks/jingshanShouhuang.js')
+    return buildCourtyardGroup(ctx,buildJingshanShouhuang,jingshanShouhuangTrees)
+  }
+  async function buildEastNanLuoEast(ctx){
+    const {buildEastNanLuoEast,eastNanLuoEastTrees}=await import('./landmarks/eastNanLuoEast.js')
+    return buildCourtyardGroup(ctx,buildEastNanLuoEast,eastNanLuoEastTrees)
+  }
+  async function buildEastNanLuoWest(ctx){
+    const {buildEastNanLuoWest,eastNanLuoWestTrees}=await import('./landmarks/eastNanLuoWest.js')
+    return buildCourtyardGroup(ctx,buildEastNanLuoWest,eastNanLuoWestTrees)
+  }
+  async function buildJingshanEastGarden(ctx){
+    const {buildJingshanEastGarden,jingshanEastGardenTrees}=await import('./landmarks/jingshanEastGarden.js')
+    return buildCourtyardGroup(ctx,buildJingshanEastGarden,jingshanEastGardenTrees)
+  }
+  async function buildJingshanWestGarden(ctx){
+    const {buildJingshanWestGarden,jingshanWestGardenTrees}=await import('./landmarks/jingshanWestGarden.js')
+    return buildCourtyardGroup(ctx,buildJingshanWestGarden,jingshanWestGardenTrees)
+  }
+  async function buildEastLongFu(ctx){
+    const {buildEastLongFu,eastLongFuTrees}=await import('./landmarks/eastLongFu.js')
+    return buildCourtyardGroup(ctx,buildEastLongFu,eastLongFuTrees)
+  }
   async function buildCourtyardGroup(ctx,build,trees){
     const {workshop}=await import('./landmarks/palaceSurface.js')
     const [ox,oz]=ctx.xy(116.390987,39.91238),c=Math.cos(.0415),s=Math.sin(.0415)
     const shop=await workshop(ctx,ox,oz,c,s)
     await build(shop)
-    ctx.trees(trees.map(([a,b,h,r])=>[ox+c*a-s*b,.11,oz-s*a-c*b,h,r]))
+    ctx.trees(trees.map(([a,b,h,r,species])=>[ox+c*a-s*b,.11,oz-s*a-c*b,h,r,species]))
     await shop.finish()
   }
   async function buildApm(ctx){
@@ -780,6 +902,70 @@ async function init(){
     const module=await import('./landmarks/wfCourtsNorth.js')
     return module.buildWfCourtsNorth(ctx)
   }
+  async function buildWfWangfu77(ctx){
+    const module=await import('./landmarks/wfWangfu77.js')
+    return module.buildWfWangfu77(ctx)
+  }
+  async function buildWfChangAn(ctx){
+    const module=await import('./landmarks/wfChangAn.js')
+    return module.buildWfChangAn(ctx)
+  }
+  async function buildWfCommerce(ctx){
+    const module=await import('./landmarks/wfCommerce.js')
+    return module.buildWfCommerce(ctx)
+  }
+  async function buildWfShuaiSouth(ctx){
+    const module=await import('./landmarks/wfShuaiSouth.js')
+    return module.buildWfShuaiSouth(ctx)
+  }
+  async function buildWfMichael(ctx){
+    const module=await import('./landmarks/wfMichael.js')
+    return module.buildWfMichael(ctx)
+  }
+  async function buildWfLegation(ctx){
+    const module=await import('./landmarks/wfLegation.js')
+    return module.buildWfLegation(ctx)
+  }
+  async function buildWfTaiji(ctx){
+    const module=await import('./landmarks/wfTaiji.js')
+    return module.buildWfTaiji(ctx)
+  }
+  async function buildWfBJHospital(ctx){
+    const module=await import('./landmarks/wfBJHospital.js')
+    return module.buildWfBJHospital(ctx)
+  }
+  async function buildWfArchives(ctx){
+    const module=await import('./landmarks/wfArchives.js')
+    return module.buildWfArchives(ctx)
+  }
+  async function buildWfNewWorld(ctx){
+    const module=await import('./landmarks/wfNewWorld.js')
+    return module.buildWfNewWorld(ctx)
+  }
+  async function buildWfTainan(ctx){
+    const module=await import('./landmarks/wfTainan.js')
+    return module.buildWfTainan(ctx)
+  }
+  async function buildWfQinianWest(ctx){
+    const module=await import('./landmarks/wfQinianWest.js')
+    return module.buildWfQinianWest(ctx)
+  }
+  async function buildWfQianmenEast(ctx){
+    const module=await import('./landmarks/wfQianmenEast.js')
+    return module.buildWfQianmenEast(ctx)
+  }
+  async function buildWfZhengyiSouth(ctx){
+    const module=await import('./landmarks/wfZhengyiSouth.js')
+    return module.buildWfZhengyiSouth(ctx)
+  }
+  async function buildWfCaochang(ctx){
+    const module=await import('./landmarks/wfCaochang.js')
+    return module.buildWfCaochang(ctx)
+  }
+  async function buildWfDamo(ctx){
+    const module=await import('./landmarks/wfDamo.js')
+    return module.buildWfDamo(ctx)
+  }
   async function buildWfGap(ctx){
     const module=await import('./landmarks/wfGap.js')
     return module.buildWfGap(ctx)
@@ -831,10 +1017,25 @@ async function init(){
     [buildPalace,palaceSites],[buildSquare,squareBounds],[buildParks,parkBounds],
     [buildJingshanPavilions,summitBounds,66],[buildEastDongHua,eastDongHuaBounds,44],
     [buildEastSouthLanes,eastSouthLanesBounds,44],
+    [buildEastLongFu,eastLongFuBounds,96],
+    [buildJingshanWestGarden,jingshanWestGardenBounds,45],
+    [buildJingshanEastGarden,jingshanEastGardenBounds,50],
+    [buildEastNanLuoWest,eastNanLuoWestBounds,58],
+    [buildEastNanLuoEast,eastNanLuoEastBounds,58],
+    [buildJingshanShouhuang,jingshanShouhuangBounds,48],
+    [buildEastJingShanNorth,eastJingShanNorthBounds,46],
+    [buildEastLegation,eastLegationBounds,60],
+    [buildEastNorthMuseum,eastNorthMuseumBounds,60],
+    [buildJingshanNorthWest,jingshanNorthWestBounds,58],
     [buildEastHuangShi,eastHuangShiBounds,46],
     [buildWestCore,westCoreBounds,44],[buildWestLakeSouth,westLakeSouthBounds,44],
     [buildWestLakeNorth,westLakeNorthBounds,72],
     [buildWestStage,westStageBounds,90],
+    [buildWestCongress,westCongressBounds,85],
+    [buildWestXinhua,westXinhuaBounds,62],
+    [buildWestHepingmen,westHepingmenBounds,58],
+    [buildWestJingshanStreet,westJingshanStreetBounds,53],
+    [buildWestQianmen,westQianmenBounds,68],
     [buildTemple,templeBounds],[buildQianmen,qianmenBounds],[buildSkyline,skylineBounds],
     [buildDashi,[[sites.dashi.slice(3,5)]],10],[buildMiaoying,miaoyingBounds],
     [buildStation,stationBounds],[buildYongding,yongdingBounds],
@@ -851,6 +1052,22 @@ async function init(){
     [buildWfDengshi,wfDengshiBounds,42],
     [buildWfSouth,wfSouthBounds,50],
     [buildWfGap,wfGapBounds,26],
+    [buildWfDamo,wfDamoBounds,18],
+    [buildWfCaochang,wfCaochangBounds,24],
+    [buildWfZhengyiSouth,wfZhengyiSouthBounds,24],
+    [buildWfQianmenEast,wfQianmenEastBounds,36],
+    [buildWfQinianWest,wfQinianWestBounds,30],
+    [buildWfTainan,wfTainanBounds,46],
+    [buildWfNewWorld,wfNewWorldBounds,45],
+    [buildWfArchives,wfArchivesBounds,46],
+    [buildWfBJHospital,wfBJHospitalBounds,42],
+    [buildWfTaiji,wfTaijiBounds,38],
+    [buildWfLegation,wfLegationBounds,80],
+    [buildWfMichael,wfMichaelBounds,42],
+    [buildWfShuaiSouth,wfShuaiSouthBounds,31],
+    [buildWfCommerce,wfCommerceBounds,52],
+    [buildWfChangAn,wfChangAnBounds,48],
+    [buildWfWangfu77,wfWangfu77Bounds,43],
     [buildWfCourtsNorth,wfCourtsNorthBounds,32],
     [buildWfDuofu,wfDuofuBounds,32],
     [buildWfSchool,wfSchoolBounds,32],
@@ -881,6 +1098,22 @@ async function init(){
       [buildWfDengshi,'tianlun'],
       [buildWfSouth,'wfSouth'],
       [buildWfGap,'wfGap'],
+      [buildWfDamo,'wfDamo'],
+      [buildWfCaochang,'wfCaochang'],
+      [buildWfZhengyiSouth,'wfZhengyiSouth'],
+      [buildWfQianmenEast,'wfQianmenEast'],
+      [buildWfQinianWest,'wfQinianWest'],
+      [buildWfTainan,'wfTainan'],
+      [buildWfNewWorld,'wfNewWorld'],
+      [buildWfArchives,'wfArchives'],
+      [buildWfBJHospital,'wfBJHospital'],
+      [buildWfTaiji,'wfTaiji'],
+      [buildWfLegation,'wfLegation'],
+      [buildWfMichael,'wfMichael'],
+      [buildWfShuaiSouth,'wfShuaiSouth'],
+      [buildWfCommerce,'wfCommerce'],
+      [buildWfChangAn,'wfChangAn'],
+      [buildWfWangfu77,'wfWangfu77'],
       [buildWfCourtsNorth,'wfCourtsNorth'],
       [buildWfDuofu,'wfDuofu'],
       [buildWfSchool,'wfSchool'],
@@ -921,7 +1154,7 @@ async function init(){
     sites.point=['街区检查','北京市','512 米格网',...start,920,-12,55]
     go('point',true)
   }else go(site,true)
-  window.beijing={go,orbit,scene,camera,renderer,tiles,horizon,manifest,mode:switchMode,excluded}
+  window.beijing={go,orbit,scene,camera,renderer,tiles,horizon,manifest,mode:switchMode,excluded,coverStreets,excludePlanting}
 }
 function reportError(error){
   $('loading').hidden=false

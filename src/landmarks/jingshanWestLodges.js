@@ -40,7 +40,7 @@ export const westLodgeTrees=[
 
 // Hard gable roof. The two eaves, end courses, ridge and raised cover
 // tiles occupy distinct depths. Ribs continue to the top of each slope.
-function panRoof(g,w,d,eave,rise,body=grey,kick=.15){
+export function panRoof(g,w,d,eave,rise,body=grey,kick=.15){
   const a=w/2,b=d/2,tiles=Math.round(w/.263),dx=w/tiles
   for(const k of signs){
     const p=(x,t,h=0)=>[x,k*b*(1-t),eave+rise*t*(1-kick+kick*t)+h]
@@ -71,7 +71,7 @@ function panRoof(g,w,d,eave,rise,body=grey,kick=.15){
 
 // Sash rails, recessed glazing, a projecting sill and either the small
 // timber lattice or split metal sashes of the corner building.
-function windowBay(g,x,n,z,w,h,c,wooden,blind=0){
+export function windowBay(g,x,n,z,w,h,c,wooden,blind=0){
   const s=wooden?.067:.053
   g.block('plain',x,n,z,w,.114,h,dark,B)
   for(const k of signs){
@@ -89,10 +89,10 @@ function windowBay(g,x,n,z,w,h,c,wooden,blind=0){
   g.block('slab',x,n-.107,z-.104,w+.172,.287,.102,plinth,B,1.61)
 }
 
-function yardRange(shop,x,n,a,w,d,e,h,count,door,roof,wall,facade=wood){
+export function yardRange(shop,x,n,a,w,d,e,h,count,door,roof,wall,facade=wood){
   const g=frame(shop,x,n,a),b=d/2-.332,span=(w-.682)/count
   g.block('slab',0,0,.108,w-.217,b*2+.076,.553,plinth,B,1.264)
-  g.block('plaster',0,0,.661,w-.306,b*2,e-.803,wall,B)
+  g.block('lime',0,0,.661,w-.306,b*2,e-.803,wall,B)
   for(const side of signs){
     const f=frame(g,0,0,side>0?0:pi)
     const front=side>0
@@ -126,11 +126,11 @@ function cornerHouse(shop){
   // twice at its southern end and the north cross wing is deeper.
   const g=frame(shop,-231.993,1092.727,-.0169)
   g.block('slab',0,0,.114,10.409,37.621,.704,0x99968d,B,1.68)
-  g.block('plaster',0,0,.818,10.214,37.438,5.358,0xb4a18a,B)
+  g.block('lime',0,0,.818,10.214,37.438,5.358,0xb4a18a,B)
   g.block('slab',8.982,10.543,.119,10.611,16.464,.723,plinth,B,1.79)
-  g.block('plaster',8.982,10.543,.842,10.447,16.367,5.258,0xa89780,B)
+  g.block('lime',8.982,10.543,.842,10.447,16.367,5.258,0xa89780,B)
   g.block('slab',6.029,-3.593,.138,3.227,13.036,.571,plinth,B,1.64)
-  g.block('plaster',6.029,-3.593,.71,3.121,12.939,4.506,0xa59682,B)
+  g.block('lime',6.029,-3.593,.71,3.121,12.939,4.506,0xa59682,B)
   for(const [x,n,w,a,count,door] of [
     [-5.118,0,37.438,west,13,11],[0,-18.728,10.165,0,4,1],
     [9.738,2.408,8.663,0,3,-1],[3.937,18.777,20.125,pi,7,-1],
@@ -182,10 +182,11 @@ function lantern(g,x,n,h){
   g.drum('plain',x,n,h+.226,.009,.009,.303,dark,B,6)
 }
 
-function screen(g,a,b,n,h,col){
+export function screen(g,a,b,n,h,col){
   const x=(a+b)/2,w=b-a
   g.block('slab',x,n,.098,w,.518,.42,0x978d7f,W,1.061)
-  g.block('plaster',x,n,.518,w,.427,h-.518,col,W)
+  const cinnabar=(col>>16)>1.4*((col>>8)&255)
+  g.block(cinnabar?'plaster':'lime',x,n,.518,w,.427,h-.518,col,W)
   g.block('plain',x,n,h-.198,w,.536,.15,0x776f65,W)
   panRoof(frame(g,x,n,0),w+.013,.827,h+.082,.222,0x66645d)
 }
@@ -195,7 +196,7 @@ function westPortal(shop,n,important){
   const half=important?1.695:1.963,h=important?2.947:3.257
   for(const k of signs){
     g.block('slab',k*half,0,.101,.513,.84,.473,0x827e74,W)
-    g.block('plaster',k*half,0,.574,.447,.797,h-.512,important?0xa8523d:0x978974,W)
+    g.block(important?'plaster':'lime',k*half,0,.574,.447,.797,h-.512,important?0xa8523d:0x978974,W)
     g.block('plain',k*(half-.303),-.089,.321,.152,.227,h-.502,wood,B)
     const span=half-.376
     g.block('plain',k*span/2,.023,.343,span-.012,.133,h-.625,red,B)
@@ -209,7 +210,7 @@ function westPortal(shop,n,important){
     g.drum('base',k*(half-.285),-.462,.159,.162,.155,.214,plinth,B,8)
     if(important)lantern(g,k*(half+.24),-.681,2.453)
   }
-  g.block('plaster',0,0,h-.307,2*half+.471,.771,.449,important?0x9a4533:0x938474,W)
+  g.block(important?'plaster':'lime',0,0,h-.307,2*half+.471,.771,.449,important?0x9a4533:0x938474,W)
   g.block('plain',0,-.442,h-.335,2*half+.253,.142,.167,wood,B)
   panRoof(g,2*half+.912,1.407,h+.147,.387,0x5e5f5b)
   g.block('slab',0,-.344,.157,2*half-.417,1.231,.176,0xbdb4a5,B,1.07)
@@ -256,11 +257,11 @@ function westYards(shop){
   lane.block('slab',0,2.957,.153,161.47,.382,.066,plinth,G,1.141)
 }
 
-function lowCover(shop,x,n,w,d,h,colour,pitch,slats){
+export function lowCover(shop,x,n,w,d,h,colour,pitch,slats){
   const f=frame(shop,x,n,-.013)
   const span=w/slats
   f.block('slab',0,0,.137,w-.371,d-.38,.319,brick,B,1.567)
-  f.block('plaster',0,0,.455,w-.45,d-.446,h-.466,0xb5aa97,B)
+  f.block('lime',0,0,.455,w-.45,d-.446,h-.466,0xb5aa97,B)
   for(let j=0;j<slats;j++){
     const u=span*(j+.5-slats*.5)
     if(j===0){

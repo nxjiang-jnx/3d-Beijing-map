@@ -135,12 +135,18 @@ function westBlock(shop){
     }
     for(let i=0;i<6;i++){
       const u=side*(4.217+i*1.642)
-      f.block('plain',u,-7.146,9.192,1.025,.412,7.683,0x476068,B)
-      f.block('plain',u,-6.886,9.27,.061,.078,7.473,0x8c9287,B)
+      f.block('plain',u,-6.413,9.192,1.025,.312,7.683,0x476068,B)
+      f.block('plain',u,-6.208,9.27,.061,.078,7.473,0x8c9287,B)
     }
   }
   f.block('base',0,-6.804,8.335,31.356,.589,10.334,0xd8cbbb,B,3.215)
   f.block('plain',0,-6.419,9.957,6.641,.327,6.416,0xc7baa4,B)
+  for(let k=0;k<20;k++){
+    const pt=(j,r)=>[r*Math.cos(Math.PI*j/10),-6.195,13.149+r*Math.sin(Math.PI*j/10)]
+    f.quad('plain',[pt(k,1.935),pt(k+1,1.935),pt(k+1,2.357),pt(k,2.357)],0xb29a76,B)
+  }
+  f.block('plain',0,-6.139,12.103,2.608,.142,.566,0xac946d,B)
+  f.block('plain',0,-6.133,12.669,1.739,.143,.391,0xb69c73,B)
   for(let i=-8;i<=8;i++){
     f.block('plain',i*1.755,-6.459,1.228,.142,.37,6.616,0x9a835d,B)
     if(i<8)f.block('plain',(i+.5)*1.755,-6.481,1.257,1.563,.227,6.326,0x4a4942,B)

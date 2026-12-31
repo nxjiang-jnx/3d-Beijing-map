@@ -6,6 +6,9 @@ const palaceFrame=[116.390987,39.91238,.0415]
 const frames={
   buildPalace:palaceFrame,
   buildJingshanPavilions:palaceFrame,
+  buildJingshanNorthWest:palaceFrame,
+  buildJingshanShouhuang:palaceFrame,
+  buildEastJingShanNorth:palaceFrame,
   buildEastDongHua:palaceFrame,
   buildWestCore:palaceFrame,
   buildSquare:[116.3912162,39.9073,2.2*Math.PI/180],

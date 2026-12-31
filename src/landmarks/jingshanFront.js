@@ -43,7 +43,7 @@ function tablet(g,n,z,title,w,h){
   glyph(g,0,n-.196,z,w-.498,h-.332,[...title].reverse().join(''),0xe9bd72)
 }
 
-function column(g,x,n,b,h,r){
+export function column(g,x,n,b,h,r){
   g.drum('base',x,n,b,r*1.44,r*1.41,.14,stone,B,12)
   g.drum('plain',x,n,b+.14,r*1.409,r*1.062,.104,pale,B,14)
   g.drum('column',x,n,b+.241,r,r*.961,h-b-.198,0xd68f7f,B,16)
@@ -52,7 +52,7 @@ function column(g,x,n,b,h,r){
 
 // Lion and cub (west), lion and pierced ball (east). The carved pedestals
 // face south. The planted front paw and the raised paw have different poses.
-function guardian(g,k){
+export function guardian(g,k){
   for(const [y,h,w,d,m,c] of [
     [.168,.212,1.789,2.025,'slab',stone],[.38,.18,1.658,1.957,'base',pale],
     [.56,.667,1.495,1.797,'panel',stone],[1.227,.11,1.625,1.888,'slab',pale],
@@ -94,7 +94,7 @@ function guardian(g,k){
   }
 }
 
-function roofWall(shop,a,b){
+export function roofWall(shop,a,b){
   const length=Math.hypot(b[0]-a[0],b[1]-a[1]),angle=Math.atan2(b[1]-a[1],b[0]-a[0])
   const f=frame(shop,(a[0]+b[0])/2,(a[1]+b[1])/2,angle)
   f.block('base',0,0,.092,length,1.436,.836,0x958979,W,2.08)
@@ -108,7 +108,7 @@ function roofWall(shop,a,b){
   f.block('plain',0,0,4.904,length,.249,.191,0xb58a4a,R)
 }
 
-function lintels(g,span,n,h,count){
+export function lintels(g,span,n,h,count){
   const step=span/count
   g.block('tieLower',0,n,h-.827,span+.382,.509,.38,0xe4ca9e,B,step)
   g.block('tie',0,n,h-.453,span+.548,.617,.416,0xe4e6d3,B,step)

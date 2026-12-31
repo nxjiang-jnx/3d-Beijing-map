@@ -203,6 +203,15 @@ function paving(k){
   // The short spur north of the curved shopfront is paved in paler blocks.
   k.cap('granite',[[-7,-67.9],[32.6,-67.9],[32.6,-62.1],[23.5,-60],
     [13.6,-53.9],[6.4,-45.4],[3.8,-35.8],[3.9,-1],[-7,-1]],.166,0xd7cbbb,ground)
+  // Continue the sidewalk around the Jinyu Hutong corner beneath the
+  // overhanging awnings. Keep the raised curb off the traffic lane.
+  k.cap('granite',[[32.6,-67.9],[68,-67.9],[70.38,-69.1],[107.3,-69.1],
+    [107.3,-66.61],[70.4,-66.61],[70.4,-61.9],[32.6,-61.9]],.167,0xccbcaa,ground)
+  for(const [a,b,z] of [[32.61,67.95,-67.93],[70.44,107.3,-69.12]]){
+    slab((a+b)/2,z,b-a,.29,.182,0x968d82,'granite')
+    slab((a+b)/2,z+1.02,b-a,.37,.18,0xcdb174,'paver')
+    for(let i=a+.1;i<b-.6;i+=1.2)slab(i,z,.038,.33,.187,0x524d45)
+  }
   for(const z of [-60.4,-52.4,-44.4,-36.4,-28.4,-20.4,-12.4,-4.4]){
     for(let x=-5.2;x<3.8;x+=3.2)slab(x,z,.55,.55,.182,0x877d70)
   }

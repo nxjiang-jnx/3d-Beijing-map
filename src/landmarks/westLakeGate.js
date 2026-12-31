@@ -104,8 +104,8 @@ function streetHall(shop){
   g.block('court',0,-14.671,.161,69.141,21.162,0,0xe3dbc9,'ground',1.291)
 }
 
-export function ballCourt(court,w=27.482,d=14.562){
-  court.block('plain',0,0,.173,w,d,.019,0x767477,'ground')
+export function ballCourt(court,w=27.482,d=14.562,paint=0x767477){
+  court.block('plain',0,0,.173,w,d,.019,paint,'ground')
   const line=(x,n,u,v)=>court.block('plain',x,n,.192,u,v,.009,0xd9d6c8,'ground')
   const arc=(x,r,start=0,end=2*N)=>{
     const pt=(j,l)=>[x+l*Math.cos(start+j*(end-start)/40),l*Math.sin(start+j*(end-start)/40),.203]

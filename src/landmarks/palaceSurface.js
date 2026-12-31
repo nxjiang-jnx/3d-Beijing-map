@@ -7,7 +7,7 @@ import {indexLevels,distantGrid,distantDrum,useDistant} from './palaceDetail.js'
 // Keep the photographs in separate materials for independent texel scales,
 // repeat modes, relief and attribution. Geometry is batched by semantic class.
 const roof=new Set(['glaze','clay','ridge','endTile','guardians','chiwen','rafter','rafterEnd'])
-const relief={paver:.16,slab:.14,plaster:.045,base:.11,panel:.08,post:.1,glaze:.09,
+const relief={paver:.16,slab:.14,plaster:.045,lime:.038,base:.11,panel:.08,post:.1,glaze:.09,
   tie:.027,tieLower:.028,rafter:.06,dougong:.18,carving:.32,bronze:.13,door:.04,ridge:.15,clay:.048}
 const uv=[[0,0],[1,0],[1,1],[0,1]]
 export const signs=[-1,1]
@@ -62,6 +62,16 @@ function greyTile(shader){
     vec3 sampleTile = texture2D(map, vMapUv).rgb;
     float value = dot(sampleTile, vec3(.2126,.7152,.0722));
     diffuseColor.rgb *= .36 + 1.58 * value;
+  `)
+}
+
+// Retain the cracks and the falloff of the plaster sample without
+// transferring the vermilion pigment to a grey or limewashed facade.
+function limewash(shader){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+    vec3 plasterSample=texture2D(map,vMapUv).rgb;
+    float tooth=dot(plasterSample,vec3(.63,.29,.08));
+    diffuseColor.rgb *= clamp(.72+.72*tooth,.72,1.11);
   `)
 }
 
@@ -144,7 +154,7 @@ export async function workshop({group},ox,oz,c,s){
   function wall(mat,p,z,h,col,kind,spacing=0){
     p.forEach(([x,n],i)=>{
       const [a,b]=p[(i+1)%p.length]
-      if(mat==='plaster'){
+      if(mat==='plaster'||mat==='lime'){
         const u=Math.abs(a-x)>Math.abs(b-n)?x:n,v=Math.abs(a-x)>Math.abs(b-n)?a:b
         quad(mat,[[x,n,z],[a,b,z],[a,b,z+h],[x,n,z+h]],col,kind,(v-u)/26,h/13.6,u/26,z/13.6)
         return
@@ -240,7 +250,19 @@ export async function workshop({group},ox,oz,c,s){
         if(!cityMaterial('grass'))await initSurfaces()
         return
       }
-      const id=mat==='court'?'paver':mat==='path'?'slab':mat==='clay'?'glaze':mat
+      if(mat==='shouCoffer'||mat==='hedge'||mat==='peony'){
+        if(!sharedTextures.has(mat))sharedTextures.set(mat,
+          import('./jingshanPainting.js').then(({paintGarden})=>{
+            const tex=new T.CanvasTexture(paintGarden(mat))
+            tex.colorSpace=T.SRGBColorSpace
+            tex.anisotropy=8
+            tex.wrapT=tex.wrapS=T.RepeatWrapping
+            return tex
+          }).catch(error=>{sharedTextures.delete(mat);throw error}))
+        textures.set(mat,await sharedTextures.get(mat))
+        return
+      }
+      const id=mat==='court'?'paver':mat==='path'?'slab':mat==='clay'?'glaze':mat==='lime'?'plaster':mat
       if(!sharedTextures.has(id))sharedTextures.set(id,
         loader.loadAsync('./data/palace/'+id+'.webp').catch(error=>{sharedTextures.delete(id);throw error}))
       const tex=await sharedTextures.get(id)
@@ -259,6 +281,7 @@ export async function workshop({group},ox,oz,c,s){
         bumpMap:relief[id]?map:null,bumpScale:relief[id]??0,
       })
       if(id==='clay')material.onBeforeCompile=greyTile
+      if(id==='lime')material.onBeforeCompile=limewash
       if(id==='liuli')liuli(material)
       if(id==='court'||id==='path'){
         material.onBeforeCompile=joints

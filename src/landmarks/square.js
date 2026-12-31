@@ -1,4 +1,7 @@
 import * as THREE from 'three'
+import {memorialGarden} from './westCongressSculptures.js'
+import {memorial,monument} from './westCongressMemorial.js'
+import {portico,museum} from './westCongressFacades.js'
 import {gateFacade,gateMaterials} from './gate.js'
 import {batch,glazedRoofs} from './gateArchitecture.js'
 import {buildQianmenTowers} from './qianmenTowers.js'
@@ -91,8 +94,8 @@ export function squareKit(ctx) {
       box(x+(side?0:a),y,z+(side?a:0),0.34,1.26,0.34,white,kind)
     }
   }
-  function tree(x,z,r) {
-    ctx.trees?.([[ox+c*x+s*z,0,oz+c*z-s*x,2.93*r,r,'cypress']])
+  function tree(x,z,r,form='cypress') {
+    ctx.trees?.([[ox+c*x+s*z,0,oz+c*z-s*x,2.93*r,r,form]])
   }
   // Optional facade panels are drawn at runtime. The geometry path also runs
   // without a DOM for metric checks and server-side scene export.
@@ -529,39 +532,15 @@ export function buildSquare(ctx) {
   }
   inscription('人民英雄永垂不朽',1,24,mz-3.03,3.49,18.9,Math.PI,'#f6c658','#ada696',true)
 
+  monument(kit,mz)
+
   // Mausoleum. 44 square granite columns, open ambulatory, stepped terraces.
   const mx=2.3, nz=689.2
   steps(mx,nz,106,110,0.16,2.34,12)
   steps(mx,nz,91,94,2.5,1.5,8,white)
   box(mx,4,nz,64,19.4,64,limestone)
-  for(const sign of both) {
-    box(mx,4,nz+sign*32.12,22,14.6,0.4,glass)
-    for(let i=-3;i<=3;i++) box(mx+3.1*i,4,nz+sign*32.46,0.43,14.8,0.33,bronze)
-    box(mx,18.8,nz+sign*32.55,26,3.55,0.66,0x80664a)
-    inscription('毛主席纪念堂',mx,20.6,nz+sign*32.91,23,3.45,sign===1?0:Math.PI,'#f6c658','#80664a')
-    for(let i=0;i<12;i++) {
-      const t=75*(i/11-0.5)
-      box(mx+t,4,nz+sign*37.5,2.24,19.2,2.24,0xd5b692)
-      if (i>0&&i<11) box(mx+sign*37.5,4,nz+t,2.24,19.2,2.24,0xd5b692)
-    }
-    for(let j=0;j<2;j++) for(let k=0;k<15;k++) tree(sign*(84+12*j),666+k*9,3.5+0.43*Math.cos(k))
-    for(let j=0;j<7;j++) {
-      tree(sign*(43+j*9.7),563,3.4)
-      tree(sign*(47+j*9.4),808,3.6)
-      tree(sign*(80+j*4.3),596+j*5.8,3.7)
-    }
-    for(const [offset,z,w,d] of [[94,721,31,139],[70,804,78,28],[72,567,75,21],
-      [93,602,33,48],[37,608,45,25],[33,759,32,13]])
-      box(sign*offset,0.16,z,w,0.27,d,0x5e7e42,'ground')
-    for(const dz of both) {
-      const u=sign*42, z=dz<0?570:771
-      box(u,0.16,z,5.4,1.33,14.3,0xa78465)
-      for(let i=0;i<7;i++) {
-        const h=2.6+2.9*Math.sin(i*Math.PI/7)
-        add(crown,0xa77d61,'building',u+Math.sin(i),1.46+h/2,z+1.79*(i-3),1.6,h/1.6,1.58)
-      }
-    }
-  }
+  memorial(kit,mx,nz)
+  memorialGarden(kit)
   for(const [y,w,h,col] of [[23,82,1.4,white],[24.4,81.5,1.6,limestone],
     [26,82.4,0.6,0xa88240],[26.6,66.8,6.9,0xd0ba96],[33.5,68,1.5,0x9b763e],
     [35,58,0.56,limestone],[35.56,50,1.44,0xb3a386]])
@@ -621,18 +600,7 @@ export function buildSquare(ctx) {
   // East portico, twelve 25 m tall fluted columns facing the square.
   for(let j=0;j<17;j++) box(-235.5-j*1.15,0,414,1.17,0.27*(j+1),117-j*0.51,stone)
   box(-262,0,414,18,4.59,110,stone)
-  box(-270.2,4.6,414,2,26,101,0x927553)
-  windows(-268.88,414,96,13,[5,17],true,9)
-  for(let j=0;j<12;j++) {
-    const z=366.7+j*8.6
-    column(-257.5,4.6,z,1.62,1.1,stone)
-    column(-257.5,5.7,z,1.12,23.5,white)
-    column(-257.5,28.2,z,1.56,1,stone)
-  }
-  box(-262,29.2,414,21,4.2,110,stone)
-  box(-262,33.4,414,22,1,111,0xaf8854,'roof')
-  for(let i=-7;i<=7;i++) box(-251.45,30.45,414+i*6.5,0.11,1.35,4.43,limestone)
-  emblem(-250.8,31.6,414,2.93,Math.PI/2)
+  portico(kit,emblem)
 
   // National Museum. OSM relations 8848466/7, transverse wings, central
   // 2011 addition, west colonnade, east light well and roof lanterns.
@@ -652,15 +620,11 @@ export function buildSquare(ctx) {
   box(307,4,412,1,37,91,glass)
   box(292,4,412,1,37,92,0x556670)
   for(let i=0;i<16;i++) box(291.3,4,370+i*5.6,1.2,37,0.66,stone)
-  box(257.5,31,411.2,10,8,87,0xc4a77c)
-  inscription('中国国家博物馆',252.45,34.8,411.2,39,5.1,-Math.PI/2,'#5a402b','#c4a77c')
-  cap(257.5,411.2,10,87,38.4,0x936a35)
-  for(let j=0;j<12;j++) box(257.5,4,369.5+j*7.55,5.65,27,2.36,stone)
+  museum(kit,emblem)
   for(let j=0;j<15;j++) box(230+j,0,411,1.02,0.27*(j+1),116-0.46*j,stone)
   for(const sign of both) {
     const z=sign<0?362.3:459.8
     box(257.5,4,z,13.1,35,11.3,0xcbb494)
-    roof(257.5,39,z,14.5,12.9,3,0x936733)
     const mid=sign<0?318:503
     windows(sign<0?257.55:257.05,mid,72,12,[7,16,24],true,5)
     windows(251.22,sign<0?267:554.5,21,4,[7,16,24],true,5)

@@ -57,7 +57,8 @@ function podium(shop){
   const se=[106.99,38.16],cut=[74.19,37.78],elbow=[58.48,37.66]
   const rear=[turn,back,ne,se,cut,elbow,[59.93,295.95]]
   function contour(d){
-    return [...rear,[d,295.86],[d,0],[4+d,0],...arc(d).reverse(),...(d?[[44,-58.04],[44,-62.06]]:[])]
+    const outline=d?[turn,[70.45,-63.8],[106.97,-63.79],...rear.slice(3)]:rear
+    return [...outline,[d,295.86],[d,0],[4+d,0],...arc(d).reverse(),...(d?[[70.4,-58.04]]:[])]
   }
   function skin(ring,h,H){
     edges(ring,(a,b)=>{
@@ -67,7 +68,8 @@ function podium(shop){
   skin(contour(4),.04,12)
   skin(contour(0),12,south)
   shop.cap('metal',rect(2,147.93,4,295.86),12,0xbcae9b,wall)
-  shop.cap('metal',[[4,0],...arc(0).reverse(),[44,-62.06],[44,-58.04],...arc(4),[8,0]],12,0xbcae9b,wall)
+  shop.cap('metal',[[4,0],...arc(0).reverse(),[70.4,-62.1],[70.4,-58.04],...arc(4),[8,0]],12,0xbcae9b,wall)
+  shop.cap('metal',[back,ne,[106.97,-63.79],[70.45,-63.8]],12,0xbcae9b,wall)
   // The recessed vehicle ramp at the inside elbow has no upper floors.
   const ramp=[[61.19,37.69],cut,[74.03,63.69],[61.84,63.18]]
   for(const i of [1,3]){
@@ -182,9 +184,6 @@ function returns(shop){
       }
     }
   }
-  run([44,-62.06],[58.08,-62.08],2,'lane',[],[],26.5)
-  run([58.08,-62.08],[70.4,-62.1],2,'lane',[0])
-  run([70.45,-66.8],[106.97,-66.79],5,'north',[2])
   run([106.97,-66.79],[106.99,38.16],14,'service',[10,11],[5,6])
   run([106.99,38.16],[74.19,37.78],4,'service',[2],[0])
   run([58.48,37.66],[east(111.5),111.5],10,'service',[1],[5,6,7])
@@ -238,7 +237,14 @@ function offices(shop,ring,bays,crownX,crownZ,w,d){
         pane('anodized',s,.046,y-.09,wide+.18,H+.18,bronze)
         for(let t=0;t<4;t++){
           const tint=(i+2*j+t+3*f)%8===3?0x92cbd8:col
-          pane('glass',s+(t-1.5)*wide*.25,.062,y,wide*.25,H,tint)
+          pane('curtain',s+(t-1.5)*wide*.25,.062,y,wide*.25,H,tint)
+          // Reflected outside light is broken by alternating blinds and dark
+          // vent slots. The box above the sill hides their cut edges.
+          const key=(i*7+f*5+j*3+t*2)%13
+          if(key===2||key===8||key===10){
+            const at=s+(t-1.5)*wide*.25,drop=key===10?.85:key===8?.43:1.29
+            pane('louver',at,.082,y+H-drop,wide*.25-.12,drop,0x9aa8a3)
+          }
         }
         for(const t of [-1,0,1])pane('anodized',s+t*wide*.25,.109,y,.094,H,0x979e99)
         pane('metal',s,.12,y+.6,wide,.083,0x97a49d)
@@ -262,19 +268,31 @@ function offices(shop,ring,bays,crownX,crownZ,w,d){
       box('stone',s,.32,deck+17.62,w+.39,.74,.34,light)
       box('anodized',s,.4,deck+17.95,w+.52,1.12,.29,bronze)
       box('stone',s,.54,deck+18.24,w+.64,1.41,.22,light,roof)
-      for(let f=0;f<3;f++)pane('stone',s,.313,deck+3.56+f*3.7,w,.063,clay)
+      for(let f=0;f<3;f++){
+        pane('stone',s,.313,deck+3.56+f*3.7,w,.063,clay)
+        if(!(f||j%2))box('metal',s,.325,deck+3.23,.18,.18,.16,bronze)
+      }
+      for(let k=0;k<3;k++)box('stone',s,.62+k*.15,47.24+k*.19,w*.8+k*.23,.55+k*.26,.2,k===1?clay:light,roof)
     }
     // Turned-up cornice, projecting brackets and narrow metal cap.
     box('stone',l/2,.27,47.88,l+1.09,1.14,.36,light,roof)
     box('stone',l/2,.6,48.23,l+2.18,1.12,.3,light,roof)
     box('metal',l/2,.93,48.52,l+2.88,1.06,.17,bronze,roof)
     const eave=(u,t,h)=>p(u*(l+2*t)-t,t,h)
-    const pt=(u,v)=>eave(u,1.6-2.3*v,48.68+.29*v+.71*v*v)
+    const pt=(u,v)=>eave(u,1.6-2.3*v,48.68+.29*v+.71*v*v+
+      .86*Math.abs(2*u-1)**14*(1-v)**2)
     for(let k=0;k<4;k++){
       const a=k/4,b=(k+1)/4
-      shop.quad('ceramic',[pt(0,a),pt(1,a),pt(1,b),pt(0,b)],tile,roof,l,2.6/4)
+      for(let j=0;j<24;j++){
+        const u=j/24,v=(j+1)/24
+        shop.quad('ceramic',[pt(u,a),pt(v,a),pt(v,b),pt(u,b)],tile,roof,l/24,2.6/4)
+        if(k===0){
+          const down=t=>eave(t,1.6,48.43)
+          shop.quad('stone',[pt(u,0),pt(v,0),down(v),down(u)],light,roof)
+        }
+      }
     }
-    const nRibs=Math.round(l/.57)
+    const nRibs=Math.round(l/.34)
     for(let k=0;k<nRibs;k++){
       const u=k/nRibs,v=u+.069/l
       const rib=(a,b)=>{const p=pt(a,b);p[2]+=.046;return p}
@@ -283,23 +301,27 @@ function offices(shop,ring,bays,crownX,crownZ,w,d){
         shop.quad('ceramic',[rib(u,a),rib(v,a),rib(v,b),rib(u,b)],ridge,roof,.07,.65)
       }
     }
+    for(let j=0;j<nRibs;j++){
+      const u=(j+.5)/nRibs
+      pane('stone',u*(l+2.7)-1.35,1.55,48.25,.12,.22,light,roof)
+    }
     box('stone',l/2,-.75,48.31,l-1.48,.34,1.39,0xb1a798,roof)
   })
   const cap=rect(crownX,crownZ,w,d)
-  shop.extrude('stone',cap,48.32,3.42,peach)
+  shop.extrude('stone',cap,48.32,4.47,peach)
   edges(cap,(a,b)=>{
     const {l,box,pane}=side(shop,a,b)
     box('anodized',l/2,.14,49.72,l,.35,.25,bronze)
     for(let k=1;k<=3;k++){
       const s=l*k/4
-      pane('darkGlass',s,.05,50.02,l*.19,1.56,sky)
-      pane('metal',s,.07,50.02,.09,1.58,bronze)
+      pane('curtain',s,.05,50.02,l*.19,2.56,0xaff5f9)
+      for(const j of [-1,0,1])pane('metal',s+j*l*.048,.07,50.02,.09,2.57,bronze)
       pane('metal',s,.07,51.1,l*.19,.09,bronze)
     }
-    box('stone',l/2,.31,51.61,l+1.24,.88,.34,light,roof)
-    box('metal',l/2,.76,51.92,l+2.5,1.05,.18,bronze,roof)
+    box('stone',l/2,.31,52.61,l+1.24,.88,.34,light,roof)
+    box('metal',l/2,.76,52.92,l+2.5,1.05,.18,bronze,roof)
   })
-  hip(shop,crownX,crownZ,w+3,d+3,52.08,4.16)
+  hip(shop,crownX,crownZ,w+3,d+3,53.08,4.16)
 }
 
 function hip(shop,x,z,w,d,h,rise){

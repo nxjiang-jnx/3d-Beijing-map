@@ -52,7 +52,7 @@ export function cottages(g,rows,flat=[]){
 
 // Use the observed number and position of roof returns, and vary floor
 // spacing and roof profile by block. Window proportions remain inferred.
-function hip(g,w,d,h,rise,col){
+export function hip(g,w,d,h,rise,col){
   const eave=h-rise,a=w/2+.318,b=d/2+.321,r=Math.max(.207,a-b*.836)
   const west=[-r,0,h],east=[r,0,h]
   g.block('plain',0,0,eave-.162,2*a,2*b,.183,0x5e5d57,R)

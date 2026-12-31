@@ -1,3 +1,4 @@
+import {shopfront,shopSigns} from './westQianmenShops.js'
 import {theatreShell} from './theatre.js'
 import * as THREE from 'three'
 import { squareKit, squareWgs84 } from './square.js'
@@ -32,7 +33,9 @@ const arch=[[-14.1,1178],[22.3,1178],[22.3,1182.6],[-14.1,1182.6]]
 export const qianmenBounds=[pool,arch,...shops.map(row=>row[0])].map(pts=>pts.map(squareWgs84))
 
 export function buildQianmen(ctx) {
-  const {add,box,prism,line,column,roof,inscription,crown}=squareKit(ctx)
+  const kit=squareKit(ctx)
+  shopSigns(kit)
+  const {add,box,prism,line,column,roof,inscription,crown}=kit
   const light=0xd0c6b1, charcoal=0x4b5053, teal=0x1e615d, brass=0xc4974d, red=0xa5392a
   const bronzeColor=0x6b5237
   const sides=[-1,1]
@@ -74,6 +77,23 @@ export function buildQianmen(ctx) {
     box(x,h-2.46,1180.4,w,2.3,0.66,teal)
     for(let k=0;k<3;k++) box(x,h-2.54+k*1.02,1180.4,w+0.48,0.19,0.91,brass)
     for(let k=-1;k<=1;k++) box(x+0.29*w*k,h-1.49,1180.4,w*0.22,0.89,0.93,0x265478)
+    const pitch=(w-.752)/6
+    for(const k of sides){
+      const v=1180.4+.563*k
+      for(let i=0;i<6;i++){
+        const u=x+pitch*(i-2.5)
+        box(u,h-.717,v,pitch-.093,.417,.127,0x276057)
+        box(u,h-.584,v+k*.084,pitch-.217,.135,.187,0xb09059)
+        for(const l of sides){
+          box(u+l*pitch*.29,h-.473,v,.218,.244,1.282,0x1d554b)
+          box(u+l*pitch*.29,h-.237,v+.238*k,.325,.159,1.731,0x867845)
+        }
+      }
+      for(let i=-3;i<=3;i++)box(x+pitch*i,h-2.174,v,.094,1.383,.117,0xa98548)
+      for(const y of [h-2.361,h-2.179,h-1.043])box(x,y,v+.125*k,w,.068,.083,0xab873e)
+      for(const l of sides)for(let i=0;i<4;i++)
+        box(x+l*(w/2-.391-.177*i),h-3.298+.182*i,v-k*.166,.418,.319,.57,0x35675f)
+    }
     roof(x,h,1180.4,w+2.15,3.5+j%2,1.47,0x35664f)
   }
   for (const sign of sides) {
@@ -108,7 +128,7 @@ export function buildQianmen(ctx) {
     prism(plan,0,height,tone)
     for(let k=0;k<bays;k++) {
       const z=start+(k+0.5)*width
-      const ornate=(index+k)%3===0
+      const ornate=index===0||index===6||index===7||(index!==5&&(index+k)%3===0)
       const wall=ornate?light:k%2?0xbfad93:0x998778
       const wood=index%3===1?0x7a3826:0x523728
       const u=face-0.2*sign
@@ -128,7 +148,8 @@ export function buildQianmen(ctx) {
         }
       }
       box(u-0.45*sign,3.55,z,0.44,1.08,width-0.28,wood)
-      if(labels[k]) inscription(labels[k],u-0.71*sign,4.09,z,Math.min(width-0.7,labels[k].length*1.54),
+      if(index<3||index>=5&&index<=7)shopfront(kit,index,k,u,z,width,height,sign)
+      if(labels[k]&&index!==0&&index!==6&&(index!==7||k===1)&&index!==2) inscription(labels[k],u-0.71*sign,4.09,z,Math.min(width-0.7,labels[k].length*1.54),
         0.97,-sign*Math.PI/2,'#f7d695','#553426')
       box(u-0.65*sign,4.58,z,1.83,0.24,width-0.08,charcoal,'roof')
       if(ornate) {
