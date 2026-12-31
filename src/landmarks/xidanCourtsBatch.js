@@ -1,3 +1,15 @@
+import * as n0 from './northInfill0.js'
+import * as n1 from './northInfill1.js'
+import * as n2 from './northInfill2.js'
+import * as n3 from './northInfill3.js'
+import * as n4 from './northInfill4.js'
+import * as n5 from './northInfill5.js'
+import * as n6 from './northInfill6.js'
+import * as n7 from './northInfill7.js'
+import * as n8 from './northInfill8.js'
+import * as n9 from './northInfill9.js'
+import * as n10 from './northInfill10.js'
+import * as n11 from './northInfill11.js'
 import * as set5 from './individualSet5.js'
 import * as set6 from './individualSet6.js'
 import * as set7 from './individualSet7.js'
@@ -31,7 +43,8 @@ const rings=lots.map(row=>{
   for(let i=0;i<dm.length;i+=2)points.push([dm[i]/10,dm[i+1]/10])
   return points
 })
-export const bounds=rings.map(r=>r.map(([x,z])=>[116.3908+x/85500,39.914-z/111034]))
+const infill=[n0,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11]
+export const bounds=rings.map(r=>r.map(([x,z])=>[116.3908+x/85500,39.914-z/111034])).concat(infill.flatMap(group=>group.bounds))
 const drawings=new Map()
 for(const group of [individual,set5,set6,set7,set8,set9,set10,set11,set12,set13,set14,set15,set16,set17,set18,set19,set20,set21,set22,set23,set24]){
   for(const id of group.ids){
@@ -45,5 +58,6 @@ export function build(ctx){
     const id=row[0]
     if(!drawings.get(id)?.(shop,row))throw Error('Missing courtyard model '+id)
   }
+  for(const group of infill)group.draw(shop)
   shop.finish()
 }

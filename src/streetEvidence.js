@@ -1652,6 +1652,42 @@ export function addStreetNotes(refs){
   add('jbNeighbor3',
     '金宝街院落共墙。按源轮廓与邻楼接缝限制挑檐，屋形和立面为推算。',
     ['街区地图','https://www.openstreetmap.org/#map=18/39.91808/116.41368'])
+  add('xn0b504 xn0b552 xn0b720 xn0b732 xn0b792 xn0b888 xn0b960 xn0b984 xn0b1020 xn0b1248 xn0b1260 xn0b1272',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91538111/116.37197719'])
+  add('xn1b553 xn1b685 xn1b697 xn1b721 xn1b769 xn1b793 xn1b829 xn1b841 xn1b865 xn1b1093 xn1b1105 xn1b1261 xn1b1285',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91613628258011/116.36685233918128'])
+  add('xn2b554 xn2b686 xn2b698 xn2b722 xn2b758 xn2b770 xn2b794 xn2b818 xn2b854 xn2b926 xn2b950 xn2b962 xn2b1010 xn2b1094 xn2b1250 xn2b1310',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.9161417/116.3670152'])
+  add('xn3b687 xn3b711 xn3b723 xn3b759 xn3b807 xn3b831 xn3b843 xn3b855 xn3b927 xn3b951 xn3b963 xn3b999 xn3b1035',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91823654015887/116.36817894736842'])
+  add('xn4b88 xn4b520 xn4b700 xn4b772 xn4b784 xn4b808 xn4b820 xn4b880 xn4b952 xn4b964 xn4b1024 xn4b1036 xn4b1276 xn4b1300 xn4b1312',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91737014/116.36788129'])
+  add('xn5b269 xn5b545 xn5b557 xn5b701 xn5b725 xn5b797 xn5b809 xn5b833 xn5b857 xn5b929 xn5b941 xn5b965 xn5b1097 xn5b1301',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91759832/116.36789062'])
+  add('xn6b498 xn6b546 xn6b690 xn6b738 xn6b750 xn6b762 xn6b774 xn6b990 xn6b1026 xn6b1038 xn6b1218 xn6b1290 xn6b1302',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91539687/116.37242105'])
+  add('xn7b691 xn7b727 xn7b739 xn7b751 xn7b883 xn7b991 xn7b1003 xn7b1015 xn7b1027 xn7b1039 xn7b1279 xn7b1291 xn7b1303',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91740396234987/116.36854009096815'])
+  add('xn8b524 xn8b560 xn8b692 xn8b752 xn8b800 xn8b860 xn8b956 xn8b1004 xn8b1016 xn8b1256 xn8b1268 xn8b1304',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91644902/116.3719231'])
+  add('xn9b249 xn9b525 xn9b549 xn9b705 xn9b753 xn9b801 xn9b1101 xn9b1269 xn9b1305',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91765744/116.36802105'])
+  add('xn10b526 xn10b550 xn10b562 xn10b766 xn10b790 xn10b802 xn10b826 xn10b838 xn10b994 xn10b1006 xn10b1030 xn10b1246 xn10b1270 xn10b1294',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91688343/116.37248332'])
+  add('xn11b503 xn11b731 xn11b767 xn11b803 xn11b839 xn11b863 xn11b959 xn11b983 xn11b995 xn11b1247 xn11b1259 xn11b1283',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91481869/116.37196638'])
   add('dsGrid dsGridEast dsGridRoof',
     '朝阳门内大街南侧。按 2021、2023 年街景区分弧形玻璃、竖向遮阳与站亭，冬夏影像核对天窗和屋缘。高度、背墙及设备为推算。',
     pano('09002200122104231619073437C'),pano('09002200122301081453426951C'),
