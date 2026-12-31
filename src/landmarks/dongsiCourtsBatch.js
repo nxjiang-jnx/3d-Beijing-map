@@ -1,3 +1,4 @@
+import {drawDongsiPair} from './dongsiBespokePair.js'
 import {faces} from './dongsiCourtsBatchData.js'
 export {views,modeled} from './dongsiCourtsBatchData.js'
 
@@ -81,6 +82,6 @@ export async function build(ctx){
   const {workshop}=await import('./palaceSurface.js')
   const [ox,oz]=ctx.xy(116.3908,39.914)
   const shop=await workshop(ctx,ox,oz,1,0)
-  for(const row of faces)house(shop,row)
+  for(const row of faces)if(!drawDongsiPair(shop,row))house(shop,row)
   await shop.finish()
 }

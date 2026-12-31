@@ -1550,7 +1550,7 @@ export function addStreetNotes(refs){
     '两座平行住宅。原始轮廓及住宅、灰色四坡屋顶标签来自地图。檐高、坡度、楼层和开间按底库估计，未核实背面。',
     ['27号楼','https://www.openstreetmap.org/way/263035030'],['北楼','https://www.openstreetmap.org/way/263035031'])
   add('wfnPalace wfnBank wfnAvenue wfnG215 wfnG32 wfnG34 wfnG187 wfnG184 wfnG13 wfnG15 wfnG16 wfnG14 wfnG0 wfnG21 wfnG33 wfnG235 wfnG236 wfnG188 wfnG198 wfnG3 wfnG168 wfnG135 wfnG20 wfnG233 wfnG158 wfnG243 wfnG185 wfnG22 wfnG27 wfnG237 wfnG240 wfnG153 wfnG142 wfnG137 wfnG245 wfnG242 wfnG141 wfnG25 wfnG31 wfnG143 wfnG205 wfnG238 wfnG39 wfnG26 wfnG244 wfnG171 wfnG9 wfnG164 wfnG167 wfnG10 wfnG11 wfnG17 wfnG18 wfnG19 wfnG23 wfnG24 wfnG28 wfnG29 wfnG30 wfnG139 wfnG140 wfnG145 wfnG156 wfnG159 wfnG162 wfnG163 wfnG165 wfnG166 wfnG169 wfnG170 wfnG177 wfnG190 wfnG191 wfnG193 wfnG195 wfnG196 wfnG197 wfnG199 wfnG209 wfnG212 wfnG231 wfnG234 wfnG239 wfnG241 wfnG294 wfnG386 wfnG146 wfnG160 wfnG161 wfnG186 wfnG203 wfnG204 wfnG206 wfnG208 wfnG210 wfnG211 wfnG216 wfnG218 wfnG230 wfnG258 wfnG12 wfnG154 wfnG155 wfnG157',
-    '西单路口西侧。采用原始分户轮廓，民族文化宫、中国银行等单独处理。其余开间与背立面为推算，39 号面按铺地表示，3 号按低层处理，均待复核。',
+    '西单路口西侧。采用原始分户轮廓，民族文化宫、中国银行等单独处理。其余开间与背立面为推算，39 号面按铺地表示，3 号按底库估高建模，均待复核。',
     ['街区地图','https://www.openstreetmap.org/#map=17/39.90717/116.36423'],
     ['民族文化宫','https://www.openstreetmap.org/way/521039212'],['中国银行','https://www.openstreetmap.org/way/725076904'])
   add('xdNoodles xdNoodleDoors xdHutongGate xdNoodleBlock',

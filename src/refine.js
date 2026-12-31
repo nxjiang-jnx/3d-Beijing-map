@@ -4514,7 +4514,7 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
     const state=scan?.updated?' · '+(manifest.packed?'快照':'更新')+' '+new Date(scan.updated).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}):''
     append(root,'p',count(total)+' 格 · 每格 512 × 512 米 · 已出图 '+count(rendered)+state,'scanNote')
     const linked=!band&&register?'本区 '+count(reviewCount):'复核格内 '+count([...reports.values()].reduce((s,r)=>s+r.linked,0))
-    append(root,'p',linked+' 面关联专门模型 · 整格复核 '+reports.size+' / '+total+' · 人工签收 '+signed+' / '+total,'modeled')
+    append(root,'p',linked+' 面已关联模型 · 整格复核 '+reports.size+' / '+total+' · 人工签收 '+signed+' / '+total,'modeled')
     if(reports.size<candidates.size)append(root,'p','有 '+(candidates.size-reports.size)+' 格报告与目前台账尚未核对，未计入复核。','noteHint')
     if(block<0&&reports.size){
       const links=append(root,'div','','reportLinks')
@@ -4574,11 +4574,13 @@ export function refinement({go,locate,toggle,close,manifest,sites,sources,rings}
         }
         if(!Object.hasOwn(groups,filter)||!groups[filter].length)filter='all'
         if(filter!=='all')permalink.href+='&filter='+filter
-        append(root,'p','本格 '+count(rows.length)+' 个源建筑面，已有 '+count(groups.linked.length)+' 面关联精修模型。')
+        append(root,'p','本格 '+count(rows.length)+' 个源建筑面，已有 '+count(groups.linked.length)+ ' 面已关联模型。')
+        const pending=groups.open.filter(row=>!(row[8]&2)).length
+        append(root,'p','底库待替换 '+count(pending)+' 面 · 隐藏待核 '+count(groups.open.length-pending)+' 面 · 疑点 '+count(groups.notes.length)+' 面。关联可能包含通用构造，不代表已通过零模板验收。','noteHint')
         const filters=append(root,'div','','faceFilters')
         filters.setAttribute('role','group')
         filters.setAttribute('aria-label','按建筑面的复核状态筛选')
-        for(const [key,label] of [['all','全部'],['linked','专门建模'],['notes','有疑点'],['open','待查']]){
+        for(const [key,label] of [['all','全部'],['linked','已关联'],['notes','有疑点'],['open','待查']]){
           if(!groups[key].length&&key!=='all')continue
           const tab=button(filters,label+' '+count(groups[key].length),()=>{
             filter=key

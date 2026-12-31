@@ -1,7 +1,19 @@
+import * as site0 from './xidanSite0.js'
+import * as site1 from './xidanSite1.js'
+import * as site2 from './xidanSite2.js'
+import * as site3 from './xidanSite3.js'
+import * as site4 from './xidanSite4.js'
+import * as site5 from './xidanSite5.js'
+import * as site6 from './xidanSite6.js'
+import * as site7 from './xidanSite7.js'
+import * as site8 from './xidanSite8.js'
+import * as site9 from './xidanSite9.js'
+import * as site10 from './xidanSite10.js'
+import {replaceXidanBespoke} from './xidanBespokeCourts.js'
 import {frame} from './palaceCining.js'
 import {glyph} from './palaceChangyin.js'
 import {hip,hedge} from './westCoreRooms.js'
-import {streetRow,light,edgeFrame,vent} from './westChanganRow.js'
+import {light,edgeFrame,vent} from './westChanganRow.js'
 import {bankSurvey} from './westXinhuaFiveSurvey.js'
 
 // Xidan west, 1_-5_1. Compare Beijing-3 both seasons to street views
@@ -44,7 +56,17 @@ function officeFace(shop,p,i){
 }
 function bank(shop,row){
   const p=row[8]
-  streetRow(shop,row,{height:44.35,levels:11,wall:0xd2c6af,roof:0xb6ada2,skip:[10,11,12]})
+  // Rear bays and parapets are estimates, independent of the entrance lattice.
+  shop.wall('plain',p,.113,44.237,0xd2c6af,B)
+  shop.horizontal('plain',p,44.35,0xb6ada2,R)
+  for(const [side,bays] of [[0,6],[1,5],[5,10],[15,12]]){
+    const [g,w]=edgeFrame(shop,p,side)
+    for(let j=0;j<bays;j++){
+      const u=w*((j+.5)/bays-.5)
+      g.block('plain',u,-.13,6.72,w/bays-.91,.22,33.88,glass,B)
+      for(let k=0;k<9;k++)g.block('plain',u,-.29,9.6+3.63*k,w/bays-.74,.18,.55,pale,B)
+    }
+  }
   for(const i of [10,12])officeFace(shop,p,i)
   const [g,w]=edgeFrame(shop,p,11)
   g.block('plain',0,-.124,.139,w,.594,44.134,glass,B)
@@ -65,7 +87,14 @@ function bank(shop,row){
 const stone=0xbfb7ab
 function palace(shop,row){
   const p=row[8]
-  streetRow(shop,row,{height:15.427,levels:3,wall:0xdad6ca,roof:0xc2bdb1,skip:[3,7,8,9,11]})
+  shop.wall('plain',p,.113,15.314,0xdad6ca,B)
+  shop.horizontal('plain',p,15.427,0xc2bdb1,R)
+  for(const [side,bays] of [[0,8],[5,9],[13,15],[16,9],[17,9],[19,9]]){
+    const [g,w]=edgeFrame(shop,p,side)
+    g.block('plain',0,-.26,14.07,w,.72,.55,stone,B)
+    for(let j=0;j<bays;j++)for(const z of [1.77,6.21,10.37])
+      light(g,w*((j+.5)/bays-.5),z,2.24,2.84,glass,white,3)
+  }
   const f=frame(shop,-2444.612,-515.427,-.04512)
   const tower=frame(f,0,-.881,0)
   tower.block('plain',0,0,14.932,29.473,22.139,38.362,white,B)
@@ -110,7 +139,13 @@ function palace(shop,row){
 }
 function junTai(shop,row){
   const p=row[8],h=37.753
-  streetRow(shop,row,{height:h,levels:9,wall:0xc9c1b7,roof:0xb4ada7,skip:[13,18]})
+  shop.wall('plain',p,.113,h-.113,0xc9c1b7,B)
+  shop.horizontal('plain',p,h,0xb4ada7,R)
+  for(const side of [1,2,12,16]){
+    const [g,w]=edgeFrame(shop,p,side)
+    for(const z of [5.62,16.44,31.68])g.block('plain',0,-.16,z,w,.33,.42,metal,B)
+    for(const k of [-1,1])g.block('plain',k*w*.34,-.15,6.3,2.17,.24,24.97,glass,B)
+  }
   for(const i of [13,18]){
     const [g,w]=edgeFrame(shop,p,i)
     g.block('plain',0,-.514,.118,w,1.337,8.87,glass,B)
@@ -135,7 +170,13 @@ function junTai(shop,row){
 }
 function guesthouse(shop,row){
   const p=row[8],h=41.817
-  streetRow(shop,row,{height:h,levels:12,wall:0xc4ac98,roof:0xb5ae9e,skip:[4]})
+  shop.wall('plain',p,.113,h-.113,0xc4ac98,B)
+  shop.horizontal('plain',p,h,0xb5ae9e,R)
+  for(const [side,bays] of [[0,10],[1,4],[3,10],[5,15]]){
+    const [g,w]=edgeFrame(shop,p,side)
+    for(let j=0;j<bays;j++)for(let level=0;level<10;level++)
+      light(g,w*((j+.5)/bays-.5),6.1+3.39*level,2.01,1.84,glass,stone,2)
+  }
   const [g,w]=edgeFrame(shop,p,4)
   for(let i=-3;i<=3;i++){
     const a=i*w/7
@@ -150,14 +191,30 @@ function guesthouse(shop,row){
     g.drum('plain',8.245*Math.sin(a),-1.013-8.247*Math.cos(a),.164,.114,.113,8.412,stone,B,8)
   }
 }
+const individual=new Map()
+for(const group of [site0,site1,site2,site3,site4,site5,site6,site7,site8,site9,site10]){
+  for(const id of group.ids){
+    if(individual.has(id))throw Error('Duplicate Xidan building '+id)
+    individual.set(id,group.replace)
+  }
+}
 export function avenueWest(shop){
   const custom={184:palace,34:bank,32:junTai,215:guesthouse}
   for(const row of bankSurvey){
     const [id,x,n,w,d,t,h]=row
+    if(replaceXidanBespoke(shop,row))continue
     if(custom[id]){custom[id](shop,row);continue}
     if(id===39){shop.horizontal('plain',row[8],.085,0x86817b,'ground');continue}
     if(id===187){
-      streetRow(shop,row,{height:37.584,levels:9,wall:0xcec7b8,skip:[7]})
+      shop.wall('plain',row[8],.113,37.471,0xcec7b8,B)
+      shop.horizontal('plain',row[8],37.584,0xa7a69e,R)
+      for(const side of [0,1,4,6,8,11,12]){
+        const [g,len]=edgeFrame(shop,row[8],side)
+        for(const z of [4.83,13.7,22.57,31.44]){
+          g.block('plain',0,-.14,z,len-1.7,.18,2.34,glass,B)
+          g.block('plain',0,-.21,z-.32,len-1.1,.43,.29,pale,B)
+        }
+      }
       const f=frame(shop,x-2.962,n-9.432,t)
       f.block('plain',0,.631,.178,53.667,1.568,36.914,0xd4cdbc,B)
       for(let j=-6;j<=6;j++)for(let i=0;i<7;i++)light(f,j*3.873,9.113+i*3.631,2.316,1.638,glass,stone,3)
@@ -166,6 +223,6 @@ export function avenueWest(shop){
       f.block('plain',0,-1.141,8.021,48.867,5.718,.748,pale,B)
       continue
     }
-    streetRow(shop,row,{height:id===3?5.457:h,levels:id===3?1:undefined})
+    if(!individual.get(id)?.(shop,row))throw Error('Missing Xidan building '+id)
   }
 }
