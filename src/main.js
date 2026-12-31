@@ -79,6 +79,9 @@ import {wfMacaoBounds} from './landmarks/wfMacaoBounds.js'
 import {wfWaldorfBounds} from './landmarks/wfWaldorfBounds.js'
 import {wfUnionBounds} from './landmarks/wfUnionBounds.js'
 import {wfDongdanBounds} from './landmarks/wfDongdanBounds.js'
+import {westFiveNextBounds} from './landmarks/westFiveNextBounds.js'
+import {jinbaoNextBounds} from './landmarks/jinbaoNextBounds.js'
+import {dongsiNextBounds,buildDongsiNext} from './landmarks/dongsiNext.js'
 import {xidanShopsBounds} from './landmarks/xidanShopsBounds.js'
 import {wfJinbaoNorthBounds} from './landmarks/wfJinbaoNorthBounds.js'
 import {wfJinbaoBounds} from './landmarks/wfJinbaoBounds.js'
@@ -142,6 +145,7 @@ const coverStreets=exclusions([...palaceSites,...[
   bnuBounds,buaaBounds,thuBounds,wangfujingBounds,apmBounds,apmStreetBounds,pkuBounds,rucBounds,imperialWestBounds,
   wfIn88Bounds,wfCentralBounds,wfWestBounds,wfMacaoBounds,wfWaldorfBounds,wfUnionBounds,
   wfDongdanBounds,wfJinbaoBounds,wfJinbaoNorthBounds,xidanShopsBounds,
+  westFiveNextBounds,jinbaoNextBounds,dongsiNextBounds,
   archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds,
   wfDamoBounds,
   wfCaochangBounds,
@@ -884,6 +888,15 @@ async function init(){
     const module=await import('./landmarks/wfDongdan.js')
     return module.buildWfDongdan(ctx)
   }
+  async function buildWestFiveNext(ctx){
+    const module=await import('./landmarks/westFiveNext.js')
+    return module.buildWestFiveNext(ctx)
+  }
+  async function buildJinbaoNext(ctx){
+    const module=await import('./landmarks/jinbaoNext.js')
+    return module.buildJinbaoNext(ctx)
+  }
+  const buildDongsiPair=ctx=>buildCourtyardGroup(ctx,buildDongsiNext,[])
   async function buildXidanShops(ctx){
     const module=await import('./landmarks/xidanShops.js')
     return module.buildXidanShops(ctx)
@@ -1106,6 +1119,9 @@ async function init(){
     [buildWfJinbao,wfJinbaoBounds,47],
     [buildWfJinbaoNorth,wfJinbaoNorthBounds,70],
     [buildXidanShops,xidanShopsBounds,16],
+    [buildWestFiveNext,westFiveNextBounds,72],
+    [buildJinbaoNext,jinbaoNextBounds,24],
+    [buildDongsiPair,dongsiNextBounds,24],
     [buildWfOriental,wfOrientalBounds,64],
     [buildWfBeijingHotel,wfBeijingHotelBounds,70],
     [buildWfDengshi,wfDengshiBounds,42],
@@ -1156,6 +1172,9 @@ async function init(){
       [buildWfJinbao,'wfJbHotel'],
       [buildWfJinbaoNorth,'wfJnRegent'],
       [buildXidanShops,'xdNoodles'],
+      [buildWestFiveNext,'wfnAvenue'],
+      [buildJinbaoNext,'jinbaoNextPair'],
+      [buildDongsiPair,'dongsiNextBar'],
       [buildEastDongSiSouth,'dsMosqueGate'],
       [buildWfOriental,'oriental'],
       [buildWfBeijingHotel,'beijingHotel'],
