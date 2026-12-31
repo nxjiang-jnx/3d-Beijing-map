@@ -1,3 +1,4 @@
+import {gridSurvey} from './westXinhuaGridSurvey.js'
 // © OpenStreetMap contributors, ODbL. Individual measured outlines in
 // gardens7 across the north and south sides of Xuanwumen East Street.
 const c=Math.cos(.0415),s=Math.sin(.0415)
@@ -760,7 +761,7 @@ const areas=[
   [[-1259.135,-1105.438],[-1300.67,-1103.012],[-1301.426,-1116.393],[-1259.891,-1118.818]],
   [[-1578.538,-1014.508],[-1603.337,-1013.979],[-1603.788,-1036.88],[-1578.984,-1037.309]]
 ]
-export const westXinhuaBounds=areas.map(p=>p.map(geo))
+export const westXinhuaBounds=[...areas,...gridSurvey.map(row=>row[8])].map(p=>p.map(geo))
 export const westXinhuaGardenBounds=[
   [[-1395,-1418],[-1376,-1418],[-1376,-1444],[-1395,-1444]],
   [[-1160,-1579],[-1141,-1579],[-1141,-1595],[-1160,-1595]],

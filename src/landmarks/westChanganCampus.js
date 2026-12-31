@@ -3,10 +3,11 @@ import {glyph} from './palaceChangyin.js'
 import {courtWall,hip} from './westCoreRooms.js'
 import {wing} from './westCongressRooms.js'
 import {campusSurvey} from './westChanganCampusSurvey.js'
+import {smallWesternParadise} from './westChanganParadise.js'
 import {streetRow,light,vent,edgeFrame} from './westChanganRow.js'
 
 // 1_-3_-4. 2019–2023 street views against both 2025 ortho seasons.
-// #1055 and the nearby pavilions at Xiaoxitian are drawn in parks.js.
+// #1055, the pavilions and the four gates have individual footprints.
 const B='building',R='roof',both=[-1,1],Q=Math.PI/2
 const glass=0x4b5962,metal=0x5d5951,cream=0xd6cebd,brick=0xbdada2,slate=0x656f74
 
@@ -99,6 +100,9 @@ function hotel(shop,[id,x,n,w,d,t]){
       for(let j=0;j<(r>23?7:6);j++)for(let i=-2;i<=2;i++)
         light(edge,i*4.203,1.341+j*3.207,2.56,1.651,glass,metal,2)
       for(const s of both)edge.block('plain',s*(b/2-.503),-.144,.187,1.213,1.933,r+.394,0xbfae99,B)
+      const flank=frame(wing,k*b*.5,0,k*Q)
+      for(let i=-5;i<=5;i++)for(let j=0;j<(r>23?4:3);j++)
+        light(flank,i*4.113,10.708+j*3.223,2.044,1.656,glass,metal,2)
     }
     vent(wing,0,.357,r+.455,14.911)
   }
@@ -137,10 +141,11 @@ function redStreet(shop,[id,,,,,,,,p]){
 }
 
 export function campus(shop){
+  smallWesternParadise(shop)
   const special={98:hospital,106:streetHall,204:hotel,213:pool,219:school,323:school,105:redStreet}
   for(const row of campusSurvey){
     const [id,x,n,w,d,t,h,fill,p]=row
-    if([1055,1053,1054,1049,1052].includes(id))continue
+    if([1055,1053,1054,1049,1052,1059].includes(id))continue
     if(special[id]){special[id](shop,row);continue}
     if(id===218){
       const f=frame(shop,x,n,t)

@@ -1,6 +1,7 @@
 // Peking Union Medical College Hospital, Dongdan North and the east end
 // of Shuaifuyuan. OSM contributors (ODbL), Beijing-3 June/December 2025.
 // Source indices in gardens7/1_0. Local coordinates in the Wangfujing frame.
+import {eastBounds} from './wfDongdanEastBounds.js'
 export const dongdanSites={
   137:[[516.05,203.4],[504.47,202.52],[503.79,211],[515.36,211.88]],
   287:[[355.4,434.51],[354.22,461.08],[370.81,461.83],[371.5,447.05],[384.38,447.68],[383.7,462.36],[392.68,462.86],[393.97,436.29]],
@@ -29,4 +30,4 @@ export const translationCourt=[[484.65,272.3],[463.54,272.1],[463.66,256.5],[484
 export const wfDongdanBounds=Object.values(dongdanSites).map(r=>r.map(([x,z])=>[
   116.3908+(1234.3+.99945*x+.03312*z)/85500,
   39.914-(70.6-.03312*x+.99945*z)/111034
-]))
+])).concat(eastBounds)

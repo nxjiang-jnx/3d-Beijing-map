@@ -9,6 +9,7 @@ import {fuyou} from './westChanganFuyou.js'
 import {northCourts} from './westChanganCourts.js'
 import {hospitalDistrict} from './westChanganNorth.js'
 import {campus} from './westChanganCampus.js'
+import {westernBlocks} from './westChanganLibrary.js'
 
 export async function buildWestChangan(ctx){
   const [ox,oz]=ctx.xy(116.390987,39.91238)
@@ -24,5 +25,6 @@ export async function buildWestChangan(ctx){
   northCourts(shop)
   hospitalDistrict(shop)
   campus(shop)
+  westernBlocks(shop)
   await shop.finish()
 }

@@ -11,7 +11,8 @@ const B='building',R='roof',both=[-1,1],Q=Math.PI/2
 const dark=0x474849,stone=0xbbb6ad,metal=0x676664,glass=0x405056,trim=0xacaea5
 
 function brick(f,w,z,h,c){
-  f.quad('path',[[-w/2,0,z],[w/2,0,z],[w/2,0,z+h],[-w/2,0,z+h]],c,B,w/.267,h/.086)
+  f.quad('plain',[[-w/2,-.011,z],[w/2,-.011,z],[w/2,-.011,z+h],[-w/2,-.011,z+h]],c,B)
+  for(let j=1;j<h/.387;j++)f.block('plain',0,-.023,z+j*.387,w,.031,.016,0x887d73,B)
 }
 function panes(f,x,w,z,h,col,frameColor,div){
   f.block('plain',x,-.093,z,w,.194,h,col,B)

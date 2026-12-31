@@ -17,7 +17,7 @@ import {northCourt} from './eastJingShanDetail.js'
 // https://www.sohu.com/a/631707959_121124760
 // https://baijiahao.baidu.com/s?id=1837968268204844100&wfr=spider&for=pc
 const B='building',R='roof',W='wall',G='ground'
-const stone=0xb8b6ac,brick=0x8f8b83,rust=0x8a372b,teal=0x335649,gold=0xcb9a53
+const stone=0xb8b6ac,brick=0x8f8b83,rust=0x8a372b,gold=0xcb9a53
 const rows=[
   [22,1743.18,1006.77,24.45,8.55,-.041,4.11,1.78,7,[1,5]],
   [23,1752.28,985.13,17.92,8.501,1.554,0],
@@ -36,6 +36,27 @@ export const eastDongSiMosqueTrees=[
   [1718.219,995.624,9.78,3.654],
   [1748.211,997.334,8.13,3.172]
 ]
+// The mosque uses grey ridge tiles and upturned ridges. Keep the relief
+// of the eaves, with dark ceramic end caps in place of palace finials.
+function greyRoof(f,w,d,h,rise,top,b=0,spire=false,gable=false){
+  const ridge=0x686a67,cap=0x7c7b75
+  const edge={
+    ...f,
+    grid:(mat,rows,...args)=>mat==='ridge'?f.grid('plain',rows,ridge,R):f.grid(mat,rows,...args),
+    quad:(mat,pts,col,...args)=>f.quad(mat,pts,col===0xe6a943||col===0xeabb5c?cap:col,...args),
+    drum:(mat,x,n,z,r,s,l)=>f.drum('plain',x,n,z,r,s,l,ridge,R,16),
+    block:(mat,x,n,z,w,d,H,col,...args)=>f.block(mat==='ridge'?'plain':mat,x,n,z,w,d,H,
+      mat==='ridge'?ridge:col===0xf0b957||col===0xdd9e4e?cap:col,...args),
+    figure:()=>{}
+  }
+  templeRoof(edge,w,d,h,rise,'grey',top,b,spire,gable)
+  if(spire||b)return
+  for(const k of signs){
+    const tip=k*(top/2+.167)
+    f.block('plain',tip,0,h+rise+.348,.484,.664,.384,ridge,R)
+    f.band('plain',[tip,0,h+rise+.611],[tip+k*.364,0,h+rise+.974],.239,cap,R)
+  }
+}
 function column(f,u,v,z,h,r){
   f.drum('base',u,v,z,r*1.45,r*1.38,.123,stone,B,12)
   f.drum('plain',u,v,z+.123,r,r*.862,h-.123,rust,B,16)
@@ -80,8 +101,6 @@ function gate(shop){
     f.block('base',k*8.565,-3.763,.427,.603,.556,4.085,stone,W,1.251)
   }
   f.block('plain',0,-1.973,3.788,4.401,.546,.623,rust,B)
-  f.block('plain',0,-3.541,3.656,2.913,.128,.673,0x25333e,B)
-  glyph(f,0,-3.617,3.98,2.48,.444,'寺真清四東',0xebc179)
   f.block('base',5.531,-1.946,1.241,2.328,.151,.865,0xe9dfca,B,1.64)
   glyph(f,5.531,-2.029,1.627,1.85,.251,'东四清真寺',0x393027)
   lintel(f,15.493,-3.212,4.516,3)
@@ -125,9 +144,9 @@ function tower(shop){
     column(g,1.241,-2.355,6.106,3.05,.117)
   }
   f.block('base',0,0,4.167,6.882,6.889,.527,0x8c8375,B,1.813)
-  templeRoof(f,8.041,8.031,4.768,1.294,'grey',5.095,5.087)
+  greyRoof(f,8.041,8.031,4.768,1.294,5.095,5.087)
   f.block('plain',0,0,5.959,5.13,5.126,.216,0x923f31,B)
-  templeRoof(f,7.624,7.611,9.322,2.521,'grey',4.139,0,false,true)
+  greyRoof(f,7.624,7.611,9.322,2.521,4.139,0,false,true)
 }
 function hall(shop){
   const f=frame(shop,1669.374,985.937,1.598)
@@ -153,11 +172,11 @@ function hall(shop){
   lintel(f,17.711,-5.645,7.023,3)
   f.block('plain',0,-5.807,6.219,3.826,.325,.697,0x36302c,B)
   f.block('plain',0,-5.984,6.274,3.662,.046,.558,0x242e38,B)
-  templeRoof(f,25.923,14.107,7.228,3.718,'grey',15.769,0,false,true)
+  greyRoof(f,25.923,14.107,7.228,3.718,15.769,0,false,true)
   const rear=frame(f,0,10.731,0)
   rear.block('base',0,0,.069,15.783,7.561,.669,0xb4af9f,B,1.874)
   rear.block('eastMasonry',0,0,.738,15.328,7.201,5.787,brick,W,1.993)
-  templeRoof(rear,16.224,7.709,6.524,2.39,'grey',10.704,0,false,true)
+  greyRoof(rear,16.224,7.709,6.524,2.39,10.704,0,false,true)
   stoneStairs(f,0,-6.817,7.518,.722)
 }
 function innerDoor(shop){
@@ -206,7 +225,7 @@ function forecourt(shop){
   const b=frame(shop,1681.01,994.29,.368)
   b.block('base',0,0,.097,3.661,3.643,.449,stone,B,1.059)
   for(const x of signs)for(const n of signs)column(b,x*1.309,n*1.306,.546,2.666,.105)
-  templeRoof(b,4.192,4.166,3.229,1.727,'grey',.168,0,true)
+  greyRoof(b,4.192,4.166,3.229,1.727,.168,0,true)
 }
 export function buildEastDongSiMosque(shop){
   northCourt(shop,rows,[],[],[],[])

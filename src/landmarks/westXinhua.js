@@ -6,6 +6,7 @@ import {houseRows,folds,buildings,green} from './westXinhuaSurvey.js'
 import {xinhuaBuildings} from './westXinhuaBlocks.js'
 import {xinhuaNorth} from './westXinhuaNorth.js'
 import {streets} from './westXinhuaStreet.js'
+import {xidanCrossing} from './westXinhuaGrid.js'
 
 export async function buildWestXinhua(ctx){
   const [ox,oz]=ctx.xy(116.390987,39.91238)
@@ -21,5 +22,6 @@ export async function buildWestXinhua(ctx){
   streets(shop)
   roofPlant(shop)
   alleys(shop)
+  xidanCrossing(shop)
   await shop.finish()
 }

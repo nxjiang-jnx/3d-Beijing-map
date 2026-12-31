@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {apmShop} from './apmSurface.js'
+import {buildWfDongdanEast} from './wfDongdanEast.js'
 import {line,winding,hipped,equipment} from './wfUnion.js'
 import {dongdanSites as sites,translationCourt} from './wfDongdanBounds.js'
 
@@ -299,4 +300,5 @@ export function buildWfDongdan(ctx){
     equipment(s,x,z,25.73,n,.029)
   }
   s.finish()
+  buildWfDongdanEast(ctx)
 }

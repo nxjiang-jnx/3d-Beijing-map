@@ -627,16 +627,8 @@ export function buildParks(ctx) {
   }))
   finish('五龙亭')
 
-  site(378632,928712,.13,()=>{
-    box('ground',stone,0,0,0,56,.78,56)
-    at(0,.78,0,0,()=>pavilion(37.5,26,4,2,yellow,green))
-    for(let i=0;i<4;i++)at(0,0,0,PI*i/2,()=>{
-      at(23,.78,23,0,()=>pavilion(8,8,4,2,yellow,green,false))
-      wall(-22,25,-7,25,.78,2.1)
-      wall(7,25,22,25,.78,2.1)
-      at(0,.78,25,0,()=>hall(15,5,8,3,1,green,true))
-    })
-  })
+  // The measured corner pavilions and gates at Xiaoxitian are
+  // built with the main hall by westChanganParadise.
   // The Xitian Fanjing halls and towers are built by eastBeiHaiNorth.
   // Retain the park paving, enclosure, planting and Nine Dragon Screen.
   site(382162,930838,.11,()=>{
@@ -664,5 +656,5 @@ export function buildParks(ctx) {
     box('wall',green,0,5.15,0,26,.4,1.88)
     roof(5.55,26.44,2.16,.93,yellow,green,4,24.8)
   })
-  finish('小西天 · 西天梵境 · 九龙壁')
+  finish('西天梵境 · 九龙壁')
 }

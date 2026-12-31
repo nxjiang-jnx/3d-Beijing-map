@@ -8,6 +8,7 @@ import {northViews} from './views/north.js'
 import {southViews} from './views/south.js'
 import {wangfujingViews} from './views/wangfujing.js'
 import {qianmenLanes} from './views/qianmenLanes.js'
+import {xidanViews} from './views/xidan.js'
 
 export const sites={
   jingNorthDisplay:['景山后街 · 公告栏与步道','西城区','景山后街',116.388842242,39.92708435,9.3871,-22.5351,1.4345,1.533],
@@ -142,7 +143,7 @@ export const sites={
   qiWangYard:['绮望楼与景山门','西城区','景山公园',116.390502817,39.922357451,124.4957,-45.7203,37.3909,4.27],
   eastBridges:['东华门内三座石桥','东城区','东华门内',116.394212127,39.914447492,27.5782,-19.6811,38.9479,1.112],
   eastBridgeRail:['中桥与石栏','东城区','东华门内',116.394215657,39.914457142,12.3951,-7.7924,4.1083,1.265],
-  ...northViews,...southViews,...wangfujingViews,...qianmenLanes,
+  ...northViews,...southViews,...wangfujingViews,...qianmenLanes,...xidanViews,
   beichiSouth:['北池子南段','东城区','北池子大街',116.396232474,39.916432491,74.23,38.121,41.543,3.66],
   beichiBank:['北池子临河院落','东城区','北池子大街',116.396099814,39.916745002,83.51,-122.918,28.45,3.62],
   beichiLanes:['北池子夹道','东城区','北池子大街',116.396230325,39.917134434,73.927,42.19,48.471,3.72],
