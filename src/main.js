@@ -85,6 +85,9 @@ import {dongsiNextBounds,buildDongsiNext} from './landmarks/dongsiNext.js'
 import {bounds as xidanCourtsBatchBounds,build as xidanCourtsBatch} from './landmarks/xidanCourtsBatch.js'
 import {bounds as jinbaoCourtsBatchBounds,build as jinbaoCourtsBatch} from './landmarks/jinbaoCourtsBatch.js'
 import {bounds as dongsiCourtsBatchBounds,build as dongsiCourtsBatch} from './landmarks/dongsiCourtsBatch.js'
+import {bounds as xidanRemainderBounds,build as xidanRemainder} from './landmarks/xidanRemainder.js'
+import {bounds as jinbaoRemainderBounds,build as jinbaoRemainder} from './landmarks/jinbaoRemainder.js'
+import {bounds as dongsiRemainderBounds,build as dongsiRemainder} from './landmarks/dongsiRemainder.js'
 import {xidanShopsBounds} from './landmarks/xidanShopsBounds.js'
 import {wfJinbaoNorthBounds} from './landmarks/wfJinbaoNorthBounds.js'
 import {wfJinbaoBounds} from './landmarks/wfJinbaoBounds.js'
@@ -151,6 +154,9 @@ const coverStreets=exclusions([...palaceSites,...[
   xidanCourtsBatchBounds,
   jinbaoCourtsBatchBounds,
   dongsiCourtsBatchBounds,
+  xidanRemainderBounds,
+  jinbaoRemainderBounds,
+  dongsiRemainderBounds,
   westFiveNextBounds,jinbaoNextBounds,dongsiNextBounds,
   archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds,
   wfDamoBounds,
@@ -1128,6 +1134,9 @@ async function init(){
     [xidanCourtsBatch,xidanCourtsBatchBounds,25],
     [jinbaoCourtsBatch,jinbaoCourtsBatchBounds,27],
     [dongsiCourtsBatch,dongsiCourtsBatchBounds,45],
+    [xidanRemainder,xidanRemainderBounds,25],
+    [jinbaoRemainder,jinbaoRemainderBounds,45],
+    [dongsiRemainder,dongsiRemainderBounds,45],
     [buildWestFiveNext,westFiveNextBounds,72],
     [buildJinbaoNext,jinbaoNextBounds,24],
     [buildDongsiPair,dongsiNextBounds,24],
@@ -1184,6 +1193,9 @@ async function init(){
       [xidanCourtsBatch,'xdCourts01'],
       [jinbaoCourtsBatch,'jinbaoCourtsBatch'],
       [dongsiCourtsBatch,'dongsiCourts18'],
+      [xidanRemainder,'xdRem823'],
+      [jinbaoRemainder,'jinbaoRemainderWest'],
+      [dongsiRemainder,'dongsiRemainder148'],
       [buildWestFiveNext,'wfnAvenue'],
       [buildJinbaoNext,'jinbaoNextPair'],
       [buildDongsiPair,'dongsiNextBar'],

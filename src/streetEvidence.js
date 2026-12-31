@@ -1568,6 +1568,15 @@ export function addStreetNotes(refs){
   add('dongsiCourts18 dongsiCourts1019 dongsiCourts26 dongsiCourts42 dongsiCourts147 dongsiCourts132 dongsiCourts156 dongsiCourts1022 dongsiCourts53 dongsiCourts51 dongsiCourts108 dongsiCourts1038 dongsiCourts1029 dongsiCourts536 dongsiCourts544 dongsiCourts571 dongsiCourts578 dongsiCourts549 dongsiCourts540 dongsiCourts569 dongsiCourts782 dongsiCourts777 dongsiCourts714 dongsiCourts518 dongsiCourts493 dongsiCourts484 dongsiCourts522 dongsiCourts325 dongsiCourts646 dongsiCourts472 dongsiCourts326 dongsiCourts458 dongsiCourts1152 dongsiCourts1145 dongsiCourts366 dongsiCourts1119',
     '东四院落。323 号面有双季拟合屋脊候选；其余坡顶与平顶为推断，未核实立面。',
     ['街区地图','https://www.openstreetmap.org/#map=18/39.922115941/116.411961008'])
+  add('xdRem823 xdRem10 xdRem724 xdRem1293',
+    '西单北大街。双季影像边界对照，屋形、墙裙及材质为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91856122/116.36916725'])
+  add('jinbaoRemainderWest jinbaoRemainderEast',
+    '金宝街。原始轮廓与双季影像边缘核对，门窗、屋形及多数高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91825/116.41266'])
+  add('dongsiRemainder148 dongsiRemainder340 dongsiRemainder442 dongsiRemainder517 dongsiRemainder547',
+    '东四。按地图轮廓及两季影像保留凹口和院落，楼层和立面为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.9217093502891/116.40906900584795'])
   add('dsGrid dsGridEast dsGridRoof',
     '朝阳门内大街南侧。按 2021、2023 年街景区分弧形玻璃、竖向遮阳与站亭，冬夏影像核对天窗和屋缘。高度、背墙及设备为推算。',
     pano('09002200122104231619073437C'),pano('09002200122301081453426951C'),
