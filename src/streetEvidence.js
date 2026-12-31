@@ -1652,6 +1652,9 @@ export function addStreetNotes(refs){
   add('jbNeighbor3',
     '金宝街院落共墙。按源轮廓与邻楼接缝限制挑檐，屋形和立面为推算。',
     ['街区地图','https://www.openstreetmap.org/#map=18/39.91808/116.41368'])
+  add('xf0b513 xf0b561 xf1b789 xf1b837 xf2b1221 xf2b1257',
+    '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=17/39.916/116.368'])
   add('xn0b504 xn0b552 xn0b720 xn0b732 xn0b792 xn0b888 xn0b960 xn0b984 xn0b1020 xn0b1248 xn0b1260 xn0b1272',
     '西单北大街。依据原轮廓、邻接关系与双季影像采样。屋形、开口及部分高度为推算。',
     ['街区地图','https://www.openstreetmap.org/#map=18/39.91538111/116.37197719'])

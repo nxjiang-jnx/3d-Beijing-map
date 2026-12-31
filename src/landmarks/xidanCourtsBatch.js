@@ -43,7 +43,10 @@ const rings=lots.map(row=>{
   for(let i=0;i<dm.length;i+=2)points.push([dm[i]/10,dm[i+1]/10])
   return points
 })
-const infill=[n0,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11]
+import * as final0 from './northFinal0.js'
+import * as final1 from './northFinal1.js'
+import * as final2 from './northFinal2.js'
+const infill=[final0,final1,final2,n0,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11]
 export const bounds=rings.map(r=>r.map(([x,z])=>[116.3908+x/85500,39.914-z/111034])).concat(infill.flatMap(group=>group.bounds))
 const drawings=new Map()
 for(const group of [individual,set5,set6,set7,set8,set9,set10,set11,set12,set13,set14,set15,set16,set17,set18,set19,set20,set21,set22,set23,set24]){
