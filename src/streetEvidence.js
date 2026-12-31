@@ -1639,6 +1639,19 @@ export function addStreetNotes(refs){
     ['街区地图','https://www.openstreetmap.org/#map=18/39.90977697/116.37237368'])
   add('xdPartyWall','1266 号与 84 号共墙，保留外轮廓，共墙不设挑窗。层数、入口及窗位为推算。',['原始轮廓','https://www.openstreetmap.org/way/257209918'])
   add('xdHengStrip','306 号源面与横二条道路重叠，按道路净空收窄。树冠遮挡，是否为独立建筑、屋面及高度均待核实。',['横二条','https://www.openstreetmap.org/way/217107637'])
+  add('jbThreeCourts','399、403 号各保留三个源面内孔，与401号共墙不外挑。天井边界、层数和窗格待核。',['街区地图','https://www.openstreetmap.org/#map=19/39.91795/116.41245'])
+  add('jbNeighbor383 jbNeighbor386',
+    '金宝街院落共墙。按源轮廓与邻楼接缝限制挑檐，屋形和立面为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.918268962660086/116.41192280701755'])
+  add('jbNeighbor1 jbNeighbor1Court',
+    '金宝街院落共墙。按源轮廓与邻楼接缝限制挑檐，屋形和立面为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91777/116.41279'])
+  add('jbNeighbor2Court jbNeighbor2Row',
+    '金宝街院落共墙。按源轮廓与邻楼接缝限制挑檐，屋形和立面为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.917239/116.413207'])
+  add('jbNeighbor3',
+    '金宝街院落共墙。按源轮廓与邻楼接缝限制挑檐，屋形和立面为推算。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.91808/116.41368'])
   add('dsGrid dsGridEast dsGridRoof',
     '朝阳门内大街南侧。按 2021、2023 年街景区分弧形玻璃、竖向遮阳与站亭，冬夏影像核对天窗和屋缘。高度、背墙及设备为推算。',
     pano('09002200122104231619073437C'),pano('09002200122301081453426951C'),
