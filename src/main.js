@@ -88,6 +88,12 @@ import {bounds as dongsiCourtsBatchBounds,build as dongsiCourtsBatch} from './la
 import {bounds as xidanRemainderBounds,build as xidanRemainder} from './landmarks/xidanRemainder.js'
 import {bounds as jinbaoRemainderBounds,build as jinbaoRemainder} from './landmarks/jinbaoRemainder.js'
 import {bounds as dongsiRemainderBounds,build as dongsiRemainder} from './landmarks/dongsiRemainder.js'
+import {bounds as innerWave0Bounds,build as innerWave0} from './landmarks/innerWave0.js'
+import {bounds as innerWave4Bounds,build as innerWave4} from './landmarks/innerWave4.js'
+import {bounds as innerWave5Bounds,build as innerWave5} from './landmarks/innerWave5.js'
+import {bounds as innerWave7Bounds,build as innerWave7} from './landmarks/innerWave7.js'
+import {bounds as innerWave10Bounds,build as innerWave10} from './landmarks/innerWave10.js'
+import {bounds as innerWave11Bounds,build as innerWave11} from './landmarks/innerWave11.js'
 import {xidanShopsBounds} from './landmarks/xidanShopsBounds.js'
 import {wfJinbaoNorthBounds} from './landmarks/wfJinbaoNorthBounds.js'
 import {wfJinbaoBounds} from './landmarks/wfJinbaoBounds.js'
@@ -157,6 +163,12 @@ const coverStreets=exclusions([...palaceSites,...[
   xidanRemainderBounds,
   jinbaoRemainderBounds,
   dongsiRemainderBounds,
+  innerWave0Bounds,
+  innerWave4Bounds,
+  innerWave5Bounds,
+  innerWave7Bounds,
+  innerWave10Bounds,
+  innerWave11Bounds,
   westFiveNextBounds,jinbaoNextBounds,dongsiNextBounds,
   archiveBounds,dachengBounds,olympicHallsBounds,cnccPlazaBounds,wfOrientalBounds,wfBeijingHotelBounds,
   wfDamoBounds,
@@ -1137,6 +1149,12 @@ async function init(){
     [xidanRemainder,xidanRemainderBounds,25],
     [jinbaoRemainder,jinbaoRemainderBounds,45],
     [dongsiRemainder,dongsiRemainderBounds,45],
+    [innerWave0,innerWave0Bounds,45],
+    [innerWave4,innerWave4Bounds,45],
+    [innerWave5,innerWave5Bounds,75],
+    [innerWave7,innerWave7Bounds,100],
+    [innerWave10,innerWave10Bounds,75],
+    [innerWave11,innerWave11Bounds,90],
     [buildWestFiveNext,westFiveNextBounds,72],
     [buildJinbaoNext,jinbaoNextBounds,24],
     [buildDongsiPair,dongsiNextBounds,24],
@@ -1196,6 +1214,12 @@ async function init(){
       [xidanRemainder,'xdRem823'],
       [jinbaoRemainder,'jinbaoRemainderWest'],
       [dongsiRemainder,'dongsiRemainder148'],
+      [innerWave0,'iw00'],
+      [innerWave4,'iw4Return'],
+      [innerWave5,'iw5Bank'],
+      [innerWave7,'iw7b84'],
+      [innerWave10,'iw10bCourt'],
+      [innerWave11,'iw11b506'],
       [buildWestFiveNext,'wfnAvenue'],
       [buildJinbaoNext,'jinbaoNextPair'],
       [buildDongsiPair,'dongsiNextBar'],

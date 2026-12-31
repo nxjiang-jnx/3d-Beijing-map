@@ -1577,6 +1577,24 @@ export function addStreetNotes(refs){
   add('dongsiRemainder148 dongsiRemainder340 dongsiRemainder442 dongsiRemainder517 dongsiRemainder547',
     '东四。按地图轮廓及两季影像保留凹口和院落，楼层和立面为推算。',
     ['街区地图','https://www.openstreetmap.org/#map=18/39.9217093502891/116.40906900584795'])
+  add('iw00 iw045 iw048 iw077 iw082 iw0177 iw0181 iw0225 iw0228 iw0231 iw0234 iw0235 iw0283 iw0305 iw0309 iw0311 iw0312 iw0317 iw0318 iw0319 iw0320 iw0322 iw0323 iw0325 iw0328 iw0330 iw0331 iw0332 iw0334 iw0336 iw0338 iw0339 iw0342 iw0343 iw0344 iw0345 iw0346 iw0348 iw0350 iw0355 iw0356 iw0357 iw0358 iw0359 iw0361 iw0382 iw0383 iw0385 iw0391 iw0392 iw0394 iw0398 iw0399 iw0401 iw0402 iw0404 iw0405 iw0408 iw0410 iw0411 iw0412 iw0415 iw0419 iw0423 iw0424 iw0429 iw0431 iw0477 iw0479 iw0494 iw0496 iw0498 iw0500 iw0502',
+    '西单商场周边。按底库轮廓和两季影像采样建模。高度含估算，材质、门窗和屋面细节为推断。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.90979768/116.37279766'])
+  add('iw4Return iw4SouthEast iw4SouthWest iw4NorthWest iw4NorthEast',
+    '前门东侧街巷。按底库轮廓和两季影像采样建模。高度含估算，材质、门窗和屋面细节为推断。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.8997065/116.3975542'])
+  add('iw5Bank iw5Lane iw5North iw5South',
+    '东单南侧。按底库轮廓和两季影像采样建模。高度含估算，材质、门窗和屋面细节为推断。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.90792/116.41367'])
+  add('iw7b84 iw7b609 iw7b1060 iw7b52 iw7b75 iw7b533 iw7b598 iw7b605 iw7b610 iw7b611 iw7b615 iw7b620 iw7b621 iw7b622 iw7b895 iw7b1054 iw7b1055',
+    '华电大厦周边。按底库轮廓和两季影像采样建模。高度含估算，材质、门窗和屋面细节为推断。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.9030781/116.3705146'])
+  add('iw10bCourt iw10bWest iw10bEast iw10bNorth iw10bRidge iw10bHall iw10bPair iw10bCorner iw10bRow iw10bLow',
+    '东四北侧。按底库轮廓和两季影像采样建模。高度含估算，材质、门窗和屋面细节为推断。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.926906/116.41006199'])
+  add('iw11b506 iw11b257 iw11b428 iw11b25 iw11b439 iw11b268 iw11b305 iw11b335 iw11b429 iw11b560 iw11b311 iw11b331 iw11b260 iw11b308 iw11b561 iw11b430 iw11b261 iw11b258 iw11b291 iw11b312 iw11b324 iw11b441 iw11b330 iw11b265 iw11b556 iw11b562 iw11b576 iw11b584 iw11b333 iw11b272 iw11b455 iw11b469 iw11b558',
+    '崇文门周边。按底库轮廓和两季影像采样建模。高度含估算，材质、门窗和屋面细节为推断。',
+    ['街区地图','https://www.openstreetmap.org/#map=18/39.903877425/116.414609942'])
   add('dsGrid dsGridEast dsGridRoof',
     '朝阳门内大街南侧。按 2021、2023 年街景区分弧形玻璃、竖向遮阳与站亭，冬夏影像核对天窗和屋缘。高度、背墙及设备为推算。',
     pano('09002200122104231619073437C'),pano('09002200122301081453426951C'),
